@@ -1,4 +1,9 @@
-# Troubleshooting Guide
+# Historical Troubleshooting Guide
+
+These examples describe the previous deployment. Do not execute old project,
+backend, IAM or credential commands. Use the current
+[deployment guide](deployment_guide.md); state boundaries and cleanup changed.
+
 
 This guide documents real issues encountered while implementing GCP Self-Hosted CI Build Platform for GitHub Actions project across:
 

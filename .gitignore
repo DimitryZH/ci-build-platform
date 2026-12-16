@@ -1,0 +1,37 @@
+# Local operational material and credentials
+/.work/
+/.aws/
+/.codex/
+/.agents/
+SECRETS/
+.env
+.env.*
+*credentials*.json
+*.pem
+*.key
+
+# Terraform state, inputs, plans and provider working directories
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log
+
+# Python/test output and local tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.coverage
+htmlcov/
+.pytest_cache/
+*.log
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

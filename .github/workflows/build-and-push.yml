@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   handoff:
-    if: github.event.workflow_run.conclusion == 'success'
+    # Quarantined until this artifact/workload path receives a separate review.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -41,6 +42,7 @@ jobs:
 
   build:
     needs: handoff
+    if: ${{ false }}
     # A partial rerun can reuse successful needs without rerunning handoff.
     # Route all retry attempts to hosted capacity, where the policy fails explicitly.
     runs-on: ${{ github.run_attempt == 1 && fromJSON('["self-hosted", "gce", "ephemeral"]') || 'ubuntu-latest' }}

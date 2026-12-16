@@ -1,0 +1,64 @@
+name: Platform Smoke
+on:
+  workflow_dispatch:
+    inputs:
+      workload_sha:
+        description: Full lowercase workload commit SHA reviewed by the owner
+        type: string
+        required: true
+      reviewed:
+        description: I reviewed this exact workload commit including its Dockerfile
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: platform-smoke
+  cancel-in-progress: false
+jobs:
+  request:
+    if: github.repository == 'DimitryZH/ci-build-platform' && github.ref == 'refs/heads/main' && github.actor == 'DimitryZH' && github.triggering_actor == 'DimitryZH' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      workload_sha: ${{ steps.policy.outputs.workload_sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate owner dispatch before provisioning credentials
+        id: policy
+        env:
+          DISPATCH_INPUTS: ${{ toJSON(inputs) }}
+        run: python3 ci/owner_execution.py "$RUNNER_TEMP/owner-request.json"
+      - name: Request platform capacity
+        env:
+          CONTROLLER_URL: ${{ secrets.CLOUD_RUN_CONTROLLER_URL }}
+          CONTROLLER_TOKEN: ${{ secrets.CLOUD_RUN_TOKEN }}
+        run: |
+          test -n "$CONTROLLER_URL" && test -n "$CONTROLLER_TOKEN"
+          if ! curl --silent --fail --output /dev/null --max-time 810 -X POST \
+            -H "X-Controller-Token: $CONTROLLER_TOKEN" -H 'Content-Type: application/json' \
+            --data-binary "@$RUNNER_TEMP/owner-request.json" "$CONTROLLER_URL/run"; then
+            echo 'Controller rejected or failed the owner request.' >&2
+            exit 1
+          fi
+  smoke:
+    needs: request
+    runs-on: [self-hosted, gce, ephemeral]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: DimitryZH/ci-build-platform
+          ref: ${{ needs.request.outputs.workload_sha }}
+          path: workload
+          persist-credentials: false
+      - name: Verify platform tools and local sample build
+        run: |
+          python3 --version
+          docker version
+          docker build -t platform-smoke:local workload/application
+          docker image inspect platform-smoke:local >/dev/null

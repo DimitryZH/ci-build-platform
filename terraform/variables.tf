@@ -1,66 +1,46 @@
-variable "project_id" {
-  description = "GCP Project ID"
-  type        = string
-}
-
-variable "region" {
-  description = "Default GCP region"
-  type        = string
-  default     = "us-central1"
-}
-
-variable "environment" {
-  description = "Environment name (dev, stage, prod)"
-  type        = string
-  default     = "dev"
-}
-
-variable "github_org" {
-  description = "GitHub organization or user"
-  type        = string
-}
-
-variable "github_repo" {
-  description = "GitHub repository name"
-  type        = string
-}
-
-variable "zone" {
-  description = "Default GCE zone for runners"
-  type        = string
-  default     = "us-central1-a"
-}
-
-variable "runner_service_account_email" {
-  description = "Service account email used by GCE runners"
-  type        = string
-}
-
-variable "controller_service_account_email" {
-  description = "Service account email used by the Cloud Run controller"
-  type        = string
-}
-
-variable "github_token" {
-  description = "GitHub token used by runners to register with GitHub Actions"
-  type        = string
-  sensitive   = true
-}
-
+variable "project_id" { type = string }
+variable "region" { default = "us-central1" }
+variable "zone" { default = "us-central1-a" }
+variable "environment" { default = "dev" }
+variable "github_org" { type = string }
+variable "github_repo" { type = string }
+variable "runner_service_account_email" { type = string }
+variable "controller_service_account_email" { type = string }
+variable "state_bucket" { type = string }
+variable "runner_subnetwork" { type = string }
+variable "controller_token_secret_id" { type = string }
+variable "github_pat_secret_id" { type = string }
 variable "controller_image" {
-  description = "Container image for the Cloud Run controller"
-  type        = string
+  type = string
+  validation {
+    condition     = can(regex("@sha256:[0-9a-f]{64}$", var.controller_image))
+    error_message = "Use a reviewed controller image pinned by SHA-256 digest."
+  }
 }
-
-variable "controller_token" {
-  description = "Shared secret token used by GitHub to authenticate to the Cloud Run controller"
-  type        = string
-  sensitive   = true
+variable "trusted_workflows_approved" {
+  type        = bool
+  default     = false
+  description = "Remain false until enforceable GitHub trusted-workflow isolation is reviewed."
 }
-
 variable "notification_channels" {
-  description = "List of Monitoring notification channel IDs"
-  type        = list(string)
-  default     = []
+  type    = list(string)
+  default = []
 }
-
+variable "approved_workload_sha" {
+  type        = string
+  default     = ""
+  description = "Owner-reviewed exact platform workload commit; empty keeps provisioning fail-closed."
+  validation {
+    condition     = var.approved_workload_sha == "" || can(regex("^[0-9a-f]{40}$", var.approved_workload_sha))
+    error_message = "Select a full lowercase reviewed commit SHA."
+  }
+}
+variable "approved_workflow_sha" {
+  type        = string
+  default     = ""
+  description = "Owner-reviewed workflow commit on main; independent of the selected workload."
+  validation {
+    condition     = var.approved_workflow_sha == "" || can(regex("^[0-9a-f]{40}$", var.approved_workflow_sha))
+    error_message = "Select a full lowercase reviewed workflow commit SHA."
+  }
+}

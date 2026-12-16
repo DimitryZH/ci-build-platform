@@ -30,8 +30,9 @@ permissions:
 
 jobs:
   request-runner:
-    # The existing workflow_run consumer executes on the default branch.
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    # Legacy integration capacity is quarantined; platform smoke is the sole
+    # reviewed runner entry point. Integration implementation is retained.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
