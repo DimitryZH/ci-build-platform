@@ -1,91 +1,56 @@
-# GitHub Integration
+# GitHub integration and trust boundary
 
-## Purpose
+GitHub Actions requests a runner through a Cloud Run controller, authenticated
+by `X-Controller-Token`. Cloud Run is publicly invokable under the existing
+application authentication model, subject to owner review. Missing, empty and
+incorrect secrets are rejected before cloud access or Terraform execution.
 
-This project provides a GCP-based CI platform that provisions short-lived self-hosted GitHub Actions runners on Google Compute Engine (GCE).
+The controller alone can read the repository-scoped PAT from Secret Manager.
+It calls the repository runner API to obtain short-lived registration/removal
+tokens and reconcile offline registrations. Only those expiring tokens reach
+runner Terraform state and startup metadata. The runner SA has no Secret Manager
+or Terraform state access. The ephemeral runner runs one job; guest cleanup and
+the GCE runtime deadline delete its fresh VM and auto-delete disk.
 
-The integration allows GitHub Actions workflows to request temporary runner capacity from a Cloud Run controller. The controller uses Terraform to provision a GCE runner VM, and the runner registers back with GitHub as an ephemeral self-hosted runner for CI execution.
+Provisioning is disabled by default through `trusted_workflows_approved=false`.
+The selected model retains one public personal repository with only its owner
+as collaborator: PR creation is restricted to collaborators, and all external
+fork workflows require approval. Existing PRs, pending runs and all workflow
+entry points must also be audited; these settings are not retroactive cleanup.
+Unexpected collaborators or invitations are blockers, never silently removed.
 
-## Integration Flow
+The only locally permitted runner entry point is owner-dispatched Platform Smoke
+on main. The controller independently checks live GitHub settings, collaborators,
+run actor/triggering actor, event, attempt, workflow path and current main revision
+before touching runner capacity. A workload SHA selected and acknowledged by the
+owner must exactly match `approved_workload_sha` in the reviewed deployment
+configuration. This pin is empty by default and cannot be opened accidentally.
+The workflow revision must also equal the separately configured
+`approved_workflow_sha`; advancing main does not implicitly approve new workflow
+code. Both pins must be selected in the reviewed platform configuration.
+Run receipts prevent replay. The PAT additionally needs Actions read access for
+run verification; API failures fail closed. Labels/if conditions are not the
+authorization boundary, and a reviewed SHA is not inferred from a branch name.
 
-The implemented workflow follows this sequence:
+Legacy request/build jobs are intentionally quarantined locally with false job
+conditions, preserving their implementation for a separate integration review.
+They cannot consume smoke capacity after these changes are deployed. No legacy
+artifact chain is consumed by platform smoke. Local changes are not proof of
+the live main/image configuration; deployment and runtime verification remain
+separate approval gates.
 
-GitHub Actions workflow -> Cloud Run controller -> Terraform provisions a GCE runner -> runner requests a short-lived GitHub registration token -> runner registers as an ephemeral self-hosted GitHub Actions runner -> one CI workload executes -> runner shuts down after completion.
+`platform-smoke.yml` provides an independent manual platform acceptance path.
+It checks out the owner's explicitly selected pinned workload revision, builds
+only the repository's sample image locally, without publishing or
+calling downstream integrations. No workflow dispatch or GitHub secret update
+is part of the preparation stage.
 
-```mermaid
-flowchart TD
-    A[GitHub Actions workflow] --> B[Cloud Run controller]
-    B --> C[Terraform provisions GCE runner]
-    C --> D[Runner requests short-lived GitHub registration token]
-    D --> E[Runner registers as ephemeral self-hosted runner]
-    E --> F[One CI workload executes]
-    F --> G[Runner shuts down]
-```
+Required Actions secrets remain `CLOUD_RUN_CONTROLLER_URL`, `CLOUD_RUN_TOKEN`,
+`DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. Replace the first two for a new
+environment and verify registry credentials separately. Never reuse credentials
+known to be exposed, and never revoke shared credentials without owner review.
 
-The request workflow calls the Cloud Run controller using the `CLOUD_RUN_CONTROLLER_URL` and `CLOUD_RUN_TOKEN` GitHub secrets. The build workflow is configured to run on a self-hosted runner with the `gce` and `ephemeral` labels. The current repository configuration uses a manual `workflow_dispatch` trigger because the demo GCP infrastructure is not kept running continuously.
-
-## GitHub REST API Usage
-
-The existing GitHub REST API integration is the runner registration-token request in `runner/startup-script.sh`:
-
-```text
-POST /repos/{owner}/{repo}/actions/runners/registration-token
-```
-
-The runner startup script calls this endpoint with the configured GitHub credential. GitHub returns a short-lived registration token, and the script passes that token to the GitHub Actions runner configuration command.
-
-That short-lived token is used only to register the temporary self-hosted runner for the target repository. The reviewed repository files do not show additional GitHub REST API endpoints used by the project.
-
-## Authentication and Secrets
-
-GitHub credentials and Cloud Run controller credentials are treated as secrets and must not be committed to the repository.
-
-The deployment guide describes the relevant configuration:
-
-- `github_token` is provided as a sensitive Terraform variable, commonly through `TF_VAR_github_token`, and is injected into the runner startup script so the runner can request the short-lived registration token.
-- `controller_token` is provided as a sensitive Terraform variable, commonly through `TF_VAR_controller_token`, and must match the `CLOUD_RUN_TOKEN` GitHub secret used by `.github/workflows/request-runner.yml`.
-- `CLOUD_RUN_CONTROLLER_URL` is stored as a GitHub Actions secret and points the workflow to the Cloud Run controller endpoint.
-- Docker registry credentials are also stored as GitHub Actions secrets for the build workflow.
-
-The request workflow sends `X-Controller-Token`, and the controller application compares it with `GITHUB_CONTROLLER_TOKEN`. This is application-level shared-secret validation; it is not Cloud Run IAM caller authentication.
-
-See [`deployment_guide.md`](deployment_guide.md) for the deployment steps and secret configuration details.
-
-No real token values are stored or documented here.
-
-## Security Model
-
-The existing implementation uses the following security-relevant properties:
-
-- Ephemeral GitHub Actions runners are configured with `--ephemeral`.
-- The build workflow targets self-hosted runners labeled `gce` and `ephemeral`.
-- One CI workload is intended to execute on each temporary runner.
-- The runner startup script shuts down the VM after the runner process exits.
-- No active shared runner remains available for additional GitHub Actions jobs after job completion.
-- The Terraform-managed GCE instance resource may remain after shutdown, typically in a stopped state; the `--ephemeral` behavior applies to the GitHub runner registration rather than deleting the VM resource.
-- GitHub credentials and controller credentials are stored outside source code.
-- The deployment model separates the runner service account from the controller service account.
-- GCP IAM roles are assigned to those service accounts for their separate platform responsibilities.
-- Runner shutdown is automated by the startup script.
-
-These properties are based on the current repository implementation and deployment documentation.
-
-## Validation
-
-Successful GitHub Actions runs demonstrate the end-to-end workflow from runner request through execution on a self-hosted ephemeral runner.
-
-See [github-integration-validation.md](github-integration-validation.md) for verified historical workflow-run evidence.
-
-The relevant validation path is:
-
-1. The `Request Ephemeral Runner` workflow calls the Cloud Run controller.
-2. The controller provisions or ensures the GCE runner through Terraform.
-3. The GCE runner starts, requests a short-lived GitHub registration token, and registers with GitHub using the `gce` and `ephemeral` labels.
-4. The `Build and Push Docker Image` workflow runs on `[self-hosted, gce, ephemeral]`.
-5. The runner shuts down after the workload completes.
-
-This file does not include run IDs or validation dates because those are not documented in the reviewed repository files.
-
-## Project Status
-
-This is a working engineering project with an implemented GitHub API integration.
+See [deployment guide](deployment_guide.md) for state boundaries, approvals,
+credentials, recovery and acceptance. Historical runs in
+[validation evidence](github-integration-validation.md) validate an earlier
+environment and do not establish acceptance of a new deployment.

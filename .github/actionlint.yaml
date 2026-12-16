@@ -2,3 +2,12 @@ self-hosted-runner:
   labels:
     - gce
     - ephemeral
+# Deliberate fail-closed quarantine, not accidental always-false job conditions.
+# Keep this exception exact and limited to the two retained legacy workflows.
+paths:
+  .github/workflows/request-runner.yml:
+    ignore:
+      - '^constant expression "false" in condition\. remove the if: section$'
+  .github/workflows/build-and-push.yml:
+    ignore:
+      - '^constant expression "false" in condition\. remove the if: section$'

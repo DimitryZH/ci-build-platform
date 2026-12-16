@@ -15,15 +15,25 @@ The project demonstrates practical Platform Engineering and CI concepts, includi
 - separation between CI infrastructure and downstream CD/runtime systems;
 - explicit documentation and historical validation evidence.
 
-> **Current operating mode:** the demo GCP infrastructure is not kept running continuously. Runner provisioning is triggered manually with `workflow_dispatch`.
+> **Current operating mode:** owner-only deployment preparation. Provisioning is disabled by default. Platform smoke requires a reviewed workload SHA and separate deployment approval; legacy request/build jobs are retained but quarantined.
 
-The manual flow supports the sample and explicit AML Online Shop build requests.
+The retained legacy flow supports sample and explicit AML Online Shop build requests.
 See [Online Shop builds](docs/online-shop-builds.md) for request inputs, immutable
 handoff, publication metadata and post-merge live validation. Initial Online Shop
 live acceptance is pending; [durable evidence](docs/evidence/issue-1/status.json)
 distinguishes offline checks from actual publication.
 
 ## Architecture
+
+Greenfield deployment uses separate bootstrap, platform and runner Terraform
+roots/states. The controller applies only runner state; platform deployment
+creates no VM. Provisioning stays disabled until trusted-workflow isolation
+is reviewed. See [the deployment guide](docs/deployment_guide.md).
+
+The prepared execution path permits only owner-dispatched platform smoke with
+an explicitly reviewed workload SHA. Legacy request/build jobs are quarantined
+pending a separate integration review; their implementation is retained.
+
 
 ### Core Components
 
@@ -33,31 +43,33 @@ distinguishes offline checks from actual publication.
 - **Google Compute Engine (GCE)** — hosts the ephemeral self-hosted runner.
 - **GitHub REST API** — provides the short-lived registration token used by the runner.
 - **Docker** — packages the sample application as a container image.
-- **Container registry** — stores the resulting image; the current workflow uses Docker Hub.
+- **Container registry** — stores controller images and artifacts from the retained Docker Hub integration.
 
 ### High-Level Flow
 
-1. An operator manually starts the **Request Ephemeral Runner** workflow with `workflow_dispatch`.
-2. The workflow sends the Cloud Run controller a request with the shared `X-Controller-Token` header.
-3. The controller invokes Terraform to provision the GCE runner.
-4. During startup, the runner requests a short-lived GitHub registration token.
-5. The runner registers with GitHub as an ephemeral self-hosted runner.
-6. After the request workflow succeeds, the **Build and Push Docker Image** workflow can run on `[self-hosted, gce, ephemeral]`.
-7. The CI job builds and pushes the Docker image.
-8. After the runner process exits, the runner VM is shut down.
+1. After separate deployment approval, the owner dispatches **Platform Smoke** with an explicitly reviewed workload SHA.
+2. The hosted request job validates the dispatch and sends the controller its run ID and selected SHA.
+3. The controller checks the shared token, live GitHub owner/settings/run identity, and its configured workload pin.
+4. The controller obtains short-lived registration tokens and applies only runner Terraform state.
+5. A fresh GCE VM registers as an ephemeral runner for this repository.
+6. The smoke job checks out the selected SHA and builds the sample image locally, without publication.
+7. After the runner exits, cleanup deletes the VM and its auto-delete disk.
 
 ```mermaid
 flowchart TD
-    A[Manual workflow_dispatch] --> B[Request Ephemeral Runner]
-    B --> C[Cloud Run request with X-Controller-Token]
-    C --> D[Terraform]
+    A[Owner dispatch with reviewed SHA] --> B[Platform Smoke request]
+    B --> C[Cloud Run owner and run checks]
+    C --> D[Runner Terraform]
     D --> E[GCE VM with Ephemeral Runner]
     E --> F[GitHub Runner Registration]
-    F --> G[Build and Push Docker Image]
-    G --> H[Runner VM Shutdown]
+    F --> G[Local sample smoke build]
+    G --> H[Runner VM and Disk Deletion]
 ```
 
-### Detailed Flow
+### Retained Legacy Flow
+
+The following request/build chain is preserved for a separate integration review.
+Its workflow jobs are quarantined and do not currently provision or consume runners.
 
 ```mermaid
 sequenceDiagram
@@ -70,12 +82,12 @@ sequenceDiagram
     GH->>CR: 1. Send request with X-Controller-Token
     CR->>TF: 2. Invoke runner provisioning
     TF->>VM: 3. Provision and start the GCE VM
-    VM->>API: 4. Request a short-lived registration token
-    API-->>VM: 5. Return the registration token
+    CR->>API: 4. Request short-lived registration and removal tokens
+    API-->>CR: 5. Pass expiring tokens through runner Terraform
     VM-->>GH: 6. Register as self-hosted, gce, ephemeral
     GH->>GH: 7. Trigger build workflow on request completion
     GH->>VM: 8. If request succeeded, assign CI job to ephemeral runner
-    VM-->>VM: 9. Runner exits and the VM shuts down
+    VM-->>VM: 9. Runner exits and cleanup deletes the VM and disk
 ```
 
 **Note:** Runner registration and request-workflow completion may overlap in time. The build workflow is triggered after the request workflow completes, and the build job runs only after a matching `self-hosted`, `gce`, `ephemeral` runner becomes available.
@@ -84,7 +96,7 @@ sequenceDiagram
 
 This platform integrates with GitHub Actions and the GitHub REST API to provision ephemeral GCE-based self-hosted runners.
 
-During runner startup, the project uses:
+Before runner startup, the controller uses:
 
 `POST /repos/{owner}/{repo}/actions/runners/registration-token`
 
@@ -104,13 +116,13 @@ Runner startup logic lives in [`runner/startup-script.sh`](runner/startup-script
 The current implementation:
 
 - downloads and configures the GitHub Actions runner;
-- requests a short-lived runner registration token through the GitHub REST API;
+- uses a short-lived registration token obtained by the controller;
 - registers the runner with `gce` and `ephemeral` labels;
 - configures the runner as ephemeral;
 - executes the assigned CI workload;
-- shuts down the VM after the runner process exits.
+- deregisters and deletes the VM after the runner process exits.
 
-The GitHub runner registration is ephemeral. The GCE instance remains a Terraform-managed resource and may remain in a stopped state after shutdown.
+The GitHub runner registration is ephemeral. Guest cleanup deletes the fresh VM and its boot disk; a cloud-enforced 90-minute DELETE deadline bounds orphan runtime. Live acceptance is still required.
 
 ### 2. Cloud Run Controller
 
@@ -191,7 +203,8 @@ ci-build-platform/
     ├── providers.tf
     ├── variables.tf
     ├── cloud-run-controller/
-    ├── gce-runners/
+    ├── bootstrap/
+    ├── runner/
     └── monitoring/
 ```
 
@@ -223,13 +236,13 @@ To deploy the platform, you need:
 2. Provision the controller and runner infrastructure.
 3. Build and publish the Cloud Run controller image.
 4. Configure the required GitHub Actions secrets.
-5. Manually run **Request Ephemeral Runner**.
-6. After the request workflow succeeds, allow the build workflow to execute on the registered self-hosted runner.
-7. Verify the produced container image and runner shutdown behavior.
+5. Keep the execution gate false until settings, credentials, workflow/image provenance and the workload pin are reviewed.
+6. After separate deployment and acceptance approval, manually run **Platform Smoke**.
+7. Verify the local sample build, runner removal and VM/disk cleanup, then repeat with fresh capacity.
 
 For detailed deployment instructions, see [`docs/deployment_guide.md`](docs/deployment_guide.md).
 
-## CI Workflow Properties
+## Retained Legacy Workflow Properties (Quarantined)
 
 ### Request Ephemeral Runner
 
@@ -254,7 +267,7 @@ The build workflow:
 
 ### Cleanup
 
-The runner is configured as ephemeral, and the VM shutdown path is initiated after the runner process exits. The Terraform-managed GCE instance resource may remain in a stopped state after shutdown.
+The runner is configured as ephemeral. Normal cleanup deletes the VM and auto-delete disk; stopped leftovers require operator reconciliation.
 
 ## Validation
 
@@ -352,7 +365,9 @@ The architecture is relevant to scenarios that need:
 
 This is a working engineering project with an implemented GitHub REST API integration and documented historical validation.
 
-The demo GCP infrastructure is not kept running continuously. The current repository configuration therefore uses manual runner provisioning through `workflow_dispatch`.
+Owner-only execution is prepared behind a disabled-by-default gate. Historical
+validation of the legacy chain is not acceptance of this new deployment; final
+image, credentials, IAM access and live cleanup still require approved validation.
 
 ## License
 

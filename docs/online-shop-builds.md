@@ -1,5 +1,9 @@
 # Online Shop build producer
 
+> The request/build workflow jobs are currently quarantined while owner-only
+> platform execution is reviewed. The integration implementation and contracts
+> below are retained; this document does not imply that the legacy jobs are enabled.
+
 The producer extends the existing manual runner request -> Cloud Run controller ->
 GCE ephemeral runner -> Docker Hub path. AML owns inventory, Dockerfiles, input
 validation and planning. The sample still builds `application/` and publishes
