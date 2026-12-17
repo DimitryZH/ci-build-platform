@@ -236,8 +236,10 @@ The guest verifies the pinned runner SHA-256, creates its own user, registers
 ephemerally with auto-update disabled, runs one job with a 70-minute limit, then
 attempts deregistration and VM deletion even on setup/job failure. GCE STANDARD
 scheduling sets a 90-minute maximum runtime with DELETE as the independent
-orphan backstop. The boot disk is auto-deleted. An ephemeral GitHub registration
-and a fresh GCE VM are separate properties; neither is established by labels alone.
+orphan backstop. Standard E2 uses `MIGRATE` for host maintenance; this does not
+replace the runtime DELETE deadline. The boot disk is auto-deleted. An ephemeral
+GitHub registration and a fresh GCE VM are separate properties; neither is
+established by labels alone.
 
 Do not automatically retry ambiguous provisioning failures: first inspect VM,
 operation, registration and runner state. A crashed controller can leave a
