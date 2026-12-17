@@ -36,9 +36,10 @@ resource "google_compute_instance" "runner" {
     enable_vtpm                 = true
     enable_integrity_monitoring = true
   }
+  # Standard E2 requires live migration; the DELETE deadline is independent.
   scheduling {
     automatic_restart           = false
-    on_host_maintenance         = "TERMINATE"
+    on_host_maintenance         = "MIGRATE"
     provisioning_model          = "STANDARD"
     instance_termination_action = "DELETE"
     max_run_duration { seconds = 5400 }
