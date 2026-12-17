@@ -10,7 +10,7 @@ in private operational storage, not this public repository.
 | Root | State | Managed resources | Operator |
 |---|---|---|---|
 | `terraform/bootstrap` | Fresh local bootstrap state, backed up privately | Bucket, SA, custom IAM, VPC/subnet, empty secrets | Human bootstrap operator |
-| `terraform` | GCS `platform/<environment>` | Cloud Run, invoker binding, monitoring | Human deployment operator |
+| `terraform` | GCS `platform/<environment>` | Artifact Registry, Cloud Run, invoker binding, monitoring | Human deployment operator |
 | `terraform/runner` | GCS `runner/<environment>` | One named VM and auto-delete boot disk | Controller SA |
 
 Only the runner root and startup script are copied into the controller image.
@@ -101,6 +101,87 @@ Linux/Windows checksums with `terraform providers lock`. Run the local image
 and shell tests before requesting permission to publish. Publish only after
 authorization and use the resulting registry digest for `controller_image`.
 A local image ID is not a published registry digest.
+
+### Controller delivery through Artifact Registry
+
+The canonical platform root owns the private regional Docker repository
+`ci-platform` at **`google_artifact_registry_repository.controller_images`**.
+Its project and location come from the existing `project_id` and `region` inputs.
+Immutable tags and `prevent_destroy` protect reviewed images and the repository.
+The resource is not part of bootstrap or runner state. Keep this exact address
+when an existing platform state already manages the repository: no import,
+recreation or state migration is needed, and its plan must be no-op.
+
+Enable the Artifact Registry API only with approval. The deployment operator
+needs repository creation and image upload/download permissions. The Cloud Run
+service agent needs image download access; the existing service-agent role
+normally provides this within the same project. Verify the actual IAM policy
+before adding grants. Do not grant registry write access to controller or runner
+identities. Do not enable paid scanning as a side effect of controller delivery.
+
+Delivery has three separately reviewed stages:
+
+1. If the repository does not exist, prepare a repository-only plan from
+   `terraform/`, using the private platform/image inputs and the platform backend.
+   A targeted plan for `google_artifact_registry_repository.controller_images`
+   is only a prerequisite step: inspect it and obtain approval before apply.
+   For an already-managed repository, skip creation and require no-op.
+2. After publication approval, push the reviewed **linux/amd64** controller image
+   to the repository. For an already-built verified image, tag its existing
+   image ID and push it without rebuilding. Use a commit-specific tag, never
+   overwrite a reviewed tag, and keep the existing controller image unchanged
+   until the replacement is verified.
+3. Verify the destination manifest digest and image content, then set the private
+   `controller_image` input to the Artifact Registry reference **by digest**.
+   Prepare a full platform plan and obtain deployment approval. A repository
+   apply changes state, so regenerate any earlier full plan after publication.
+
+The following Bash examples assume the isolated GCP configuration from preflight
+and privately supplied `PROJECT_ID`, `REGION`, `REVIEWED_COMMIT_SHA` and
+`VERIFIED_IMAGE_ID`. Set `PUBLISHER_DOCKER_CONFIG` to a new private Docker auth
+directory without a cached
+credential helper; log in to `${REGION}-docker.pkg.dev` as `oauth2accesstoken`
+with a short-lived token from the isolated ADC through `--password-stdin`.
+Never put that token in command arguments or source. Select the local Docker
+engine explicitly if a custom context is unavailable in the new auth directory.
+Remove its auth file after publication; do not modify global Docker credentials.
+
+```bash
+CONTROLLER_REPO="${REGION}-docker.pkg.dev/${PROJECT_ID}/ci-platform/ci-runner-controller"
+CONTROLLER_TAG="${CONTROLLER_REPO}:git-${REVIEWED_COMMIT_SHA}"
+docker image tag "$VERIFIED_IMAGE_ID" "$CONTROLLER_TAG"
+docker --config "$PUBLISHER_DOCKER_CONFIG" push "$CONTROLLER_TAG"
+```
+
+Read the destination digest from the registry and verify its manifest by that
+digest. Confirm the config digest/image ID, architecture, revision label and
+uncompressed RootFS match the reviewed image. A transfer can use a different
+compressed layer representation, so the source registry's manifest digest is
+not proof of the destination digest. Stop on unexpected content differences.
+Set `VERIFIED_DESTINATION_DIGEST` to the complete `sha256:...` destination digest.
+
+```bash
+docker --config "$PUBLISHER_DOCKER_CONFIG" manifest inspect \
+  "${CONTROLLER_REPO}@${VERIFIED_DESTINATION_DIGEST}"
+```
+
+Store the resulting reference only in private environment inputs:
+
+```hcl
+controller_image = "REGION-docker.pkg.dev/PROJECT_ID/ci-platform/ci-runner-controller@sha256:64_HEX_DIGEST"
+trusted_workflows_approved = false
+```
+
+Both the initial repository plan and every subsequent platform plan must use
+the canonical `terraform/` root, the existing approved backend and explicit
+private var files. Do not leave legacy `terraform.tfvars` or auto-loaded inputs
+in that root. After adopting an existing repository, require an authenticated
+no-op plan before changing delivery or deployment. Keep backend metadata, saved
+plans, credentials, environment values and operational reports outside Git.
+
+This delivery path applies only to the controller. Downstream build destinations
+and the retained Docker Hub integration are unchanged. Platform smoke still
+builds its sample locally without publication.
 
 Use bootstrap outputs for the SA emails, subnet, bucket and secret resource IDs.
 No PAT or shared token is accepted by the platform or bootstrap Terraform roots.
