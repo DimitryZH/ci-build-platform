@@ -43,7 +43,7 @@ pending a separate integration review; their implementation is retained.
 - **Google Compute Engine (GCE)** — hosts the ephemeral self-hosted runner.
 - **GitHub REST API** — provides the short-lived registration token used by the runner.
 - **Docker** — packages the sample application as a container image.
-- **Container registry** — stores controller images and artifacts from the retained Docker Hub integration.
+- **Artifact Registry** — stores the controller image, deployed to Cloud Run by verified digest. The retained downstream Docker Hub integration is unchanged.
 
 ### High-Level Flow
 
@@ -153,6 +153,7 @@ Terraform definitions under [`terraform/`](terraform/) manage the infrastructure
 The repository includes modules for:
 
 - Cloud Run controller infrastructure;
+- the private Artifact Registry repository for controller delivery;
 - GCE runner infrastructure;
 - supporting IAM and shared configuration;
 - monitoring-related definitions.
@@ -233,8 +234,8 @@ To deploy the platform, you need:
 ### High-Level Setup
 
 1. Configure the Terraform backend, providers, and variables.
-2. Provision the controller and runner infrastructure.
-3. Build and publish the Cloud Run controller image.
+2. Provision bootstrap infrastructure and, after separate approval, the controller's Artifact Registry repository.
+3. Publish the reviewed controller image to Artifact Registry, verify its digest, then plan and obtain approval for platform deployment. This creates no runner VM.
 4. Configure the required GitHub Actions secrets.
 5. Keep the execution gate false until settings, credentials, workflow/image provenance and the workload pin are reviewed.
 6. After separate deployment and acceptance approval, manually run **Platform Smoke**.
