@@ -112,7 +112,7 @@ def check_capacity_window(run_id, fetch_runs):
             page += 1
 
 
-def materialize(root, revision):
+def materialize(root, revision, workload=WORKLOAD):
     require(not root.exists(), 'source directory must be new')
     run(['git', 'init', str(root)])
     git(root, 'config', 'core.autocrlf', 'false')
@@ -121,7 +121,7 @@ def materialize(root, revision):
     git(root, 'fetch', '--depth=1', 'origin', revision)
     git(root, '-c', 'core.autocrlf=false', 'checkout', '--detach', 'FETCH_HEAD')
     require(git(root, 'rev-parse', 'HEAD').decode().strip() == revision, 'checkout HEAD mismatch')
-    verify_checkout(root, revision)
+    verify_checkout(root, revision, workload)
 
 
 def safe_path(value):
@@ -132,13 +132,13 @@ def safe_path(value):
     return value
 
 
-def verify_checkout(root, revision):
+def verify_checkout(root, revision, workload=WORKLOAD):
     require(git(root, 'rev-parse', 'HEAD').decode().strip() == revision, 'source HEAD mismatch')
     require(not git(root, 'status', '--porcelain', '--untracked-files=all', '--ignored').strip(),
             'source checkout must be clean, including ignored files')
     # Git status normalizes text; compare actual bytes, including the planner itself.
     entries = []
-    for row in git(root, 'ls-tree', '-rz', revision, '--', WORKLOAD).split(b'\0'):
+    for row in git(root, 'ls-tree', '-rz', revision, '--', workload).split(b'\0'):
         if not row:
             continue
         metadata, name = row.split(b'\t')
@@ -249,22 +249,24 @@ class Registry:
 
 
 def build_command(plan, component, tag, metadata=None):
+    workload = plan.get('workloadPath', WORKLOAD)
     command = ['docker', 'buildx', 'build', '--load', '--platform', plan['platform'], '-t', tag,
-               '-f', WORKLOAD + '/' + safe_path(component['dockerfile'])]
+               '-f', workload + '/' + safe_path(component['dockerfile'])]
     if metadata is not None:
         command += ['--metadata-file', str(metadata)]
     if component['target'] is not None:
         command += ['--target', component['target']]
     for key, value in sorted(component['buildArguments'].items()):
         command += ['--build-arg', key + '=' + value]
-    return command + [WORKLOAD + '/' + safe_path(component['buildContext'])]
+    return command + [workload + '/' + safe_path(component['buildContext'])]
 
 
-def _publish(root, data, build, output, execute, registry_factory):
-    plan, destinations = prepare(root, data['selection'])
+def _publish(root, data, build, output, execute, registry_factory, prepare_source=None):
+    plan, destinations = (prepare_source or prepare)(root, data['selection'])
+    workload = plan['workloadPath']
     require(plan == data['plan'] and destinations == data['destinations'] and
             sha(encoded(plan)) == data['planSha256'] and
-            sha((root / WORKLOAD / 'build.contract.json').read_bytes()) == data['contractSha256'],
+            sha((root / workload / 'build.contract.json').read_bytes()) == data['contractSha256'],
             'recomputed plan/contract differs from request')
     request = data['request']
     for c in plan['components']:
@@ -300,8 +302,8 @@ def _publish(root, data, build, output, execute, registry_factory):
         require(image['Id'] == manifest['config']['digest'] == local == built,
                 'retrieved image ID differs from manifest config/built local image ID')
         result = dict(buildResultVersion=1, status='published-and-verified', componentId=c['id'],
-                      sourceRepository=REPOSITORY, sourceRevision=plan['sourceRevision'], workloadPath=WORKLOAD,
-                      contract=dict(version=plan['contractVersion'], path=WORKLOAD + '/build.contract.json',
+                      sourceRepository=plan['repository'], sourceRevision=plan['sourceRevision'], workloadPath=workload,
+                      contract=dict(version=plan['contractVersion'], path=workload + '/build.contract.json',
                                     sha256=data['contractSha256']), planSha256=data['planSha256'],
                       buildContext=c['buildContext'], dockerfile=c['dockerfile'], target=c['target'],
                       effectiveArguments=c['buildArguments'], platform=plan['platform'], request=request, build=build,
@@ -316,9 +318,9 @@ def record_failure(output, error):
           else 'Inspect operation and restricted infrastructure logs'))
 
 
-def publish(root, data, build, output, execute=run, registry_factory=Registry):
+def publish(root, data, build, output, execute=run, registry_factory=Registry, prepare_source=None):
     try:
-        _publish(root, data, build, output, execute, registry_factory)
+        _publish(root, data, build, output, execute, registry_factory, prepare_source)
     except Exception as error:
         record_failure(output, error)
         raise

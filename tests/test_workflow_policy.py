@@ -73,7 +73,7 @@ class WorkflowHarness:
                 args = shlex.split(command.replace('"$RUNNER_TEMP', '"' + str(directory)))
                 args = [expand(arg) for arg in args[2:]]
                 self.operations.append(args[0])
-                with patch.dict(os.environ, env, clear=True), patch('sys.argv', ['online_shop.py'] + args), \
+                with patch.object(os, 'environ', env), patch('sys.argv', ['online_shop.py'] + args), \
                         patch.object(ci, 'github_runs', return_value=self.active_runs):
                     ci.main()
                 if output.exists():

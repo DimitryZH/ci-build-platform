@@ -1,0 +1,19 @@
+{
+  "profile": "trail-supply-v1.0.0-frontend",
+  "version": "1.0.0",
+  "repository": "https://github.com/DimitryZH/application-modernization-lab",
+  "workloadPath": "workloads/trail-supply",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "sourceTag": "trail-supply/v1.0.0",
+  "handoffRevision": "b9f7f5ca943de284cc751441586aa8fb3a47fc99",
+  "releaseRecordSha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0",
+  "contractVersion": 1,
+  "contractSha256": "f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+  "fullPlanSha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8",
+  "selectionPlanSha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9",
+  "platform": "linux/amd64",
+  "components": ["frontend"],
+  "destinations": {
+    "frontend": "docker.io/dmitryzhuravlev/trail-supply-frontend"
+  }
+}

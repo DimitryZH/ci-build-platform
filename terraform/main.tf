@@ -17,6 +17,7 @@ module "cloud_run_controller" {
   trusted_workflows_approved   = var.trusted_workflows_approved
   approved_workload_sha        = var.approved_workload_sha
   approved_workflow_sha        = var.approved_workflow_sha
+  approved_trail_workflow_sha  = var.approved_trail_workflow_sha
 }
 module "monitoring" {
   source                = "./monitoring"

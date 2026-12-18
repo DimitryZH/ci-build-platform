@@ -41,6 +41,7 @@ resource "google_cloud_run_service" "runner_controller" {
             TRUSTED_WORKFLOWS_APPROVED   = tostring(var.trusted_workflows_approved)
             APPROVED_WORKLOAD_SHA        = var.approved_workload_sha
             APPROVED_WORKFLOW_SHA        = var.approved_workflow_sha
+            APPROVED_TRAIL_WORKFLOW_SHA  = var.approved_trail_workflow_sha
           }
           content {
             name  = env.key

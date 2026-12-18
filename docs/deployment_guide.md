@@ -95,6 +95,14 @@ operational version IDs are available.
 
 ## Platform preparation — separate approval
 
+The [Trail Supply frontend profile](trail-supply-builds.md) has a separate
+`approved_trail_workflow_sha` input, empty by default. Keep
+`trusted_workflows_approved=false` while reviewing or deploying its controller
+image/configuration. The exact profile JSON ships inside that image; reviewing
+a workflow alone does not update deployed source/plan/destination policy.
+Preserve the independent Platform Smoke workflow/workload pins. New publication
+and live acceptance require their own authorization after deployment readiness.
+
 Build the controller locally from the reviewed checkout using its allowlisted
 Dockerfile and `.dockerignore`. Keep all provider lockfiles in Git and maintain
 Linux/Windows checksums with `terraform providers lock`. Run the local image

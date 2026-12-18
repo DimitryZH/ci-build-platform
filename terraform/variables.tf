@@ -44,3 +44,12 @@ variable "approved_workflow_sha" {
     error_message = "Select a full lowercase reviewed workflow commit SHA."
   }
 }
+variable "approved_trail_workflow_sha" {
+  type        = string
+  default     = ""
+  description = "Reviewed frontend workflow commit on main; empty disables Trail Supply capacity."
+  validation {
+    condition     = var.approved_trail_workflow_sha == "" || can(regex("^[0-9a-f]{40}$", var.approved_trail_workflow_sha))
+    error_message = "Select a full lowercase reviewed workflow commit SHA."
+  }
+}
