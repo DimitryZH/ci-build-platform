@@ -1,0 +1,44 @@
+{
+  "runId": 50386972197,
+  "manifestDigest": "sha256:4351302653e46f76919af5dda6b6d5e2bacb76d0359a4ba6a42cc2858626ceb3",
+  "configDigest": "sha256:b4bfa7d52bc5cb4a7440d83be387204ec0114e7e4744437d285cd71cec9aec4c",
+  "inspect": {
+    "Id": "sha256:4351302653e46f76919af5dda6b6d5e2bacb76d0359a4ba6a42cc2858626ceb3",
+    "Os": "linux",
+    "Architecture": "amd64",
+    "Config": {
+      "ExposedPorts": {
+        "8080/tcp": {}
+      },
+      "Env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "ONLINE_SHOP_VERSION=e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+        "GOTRACEBACK=single"
+      ],
+      "Entrypoint": [
+        "/src/server"
+      ],
+      "WorkingDir": "/src",
+      "Labels": {
+        "org.opencontainers.image.revision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29"
+      }
+    },
+    "RootFS": {
+      "Type": "layers",
+      "Layers": [
+        "sha256:2dd69b650f9cead8a3ad961bf48dccb68b1f3d0d02a55072703fb494c2a8a521",
+        "sha256:56ff749779cad64b944deca389366ff3fd5fb04e0a93cfcf31115a0e5650893e",
+        "sha256:f65a98594f59b3879b96ddd10769e12e57127a0898596e2c47d4171e92d98454",
+        "sha256:d90ecc26c020542fa954495a0c39522d4cf8598193590529672e76788fa15427",
+        "sha256:c35f080907d09fed31218cdc0ea838f526d61526a02e5c371e1b6322da1f2cb2"
+      ]
+    },
+    "Descriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:4351302653e46f76919af5dda6b6d5e2bacb76d0359a4ba6a42cc2858626ceb3",
+      "size": 1241
+    }
+  },
+  "manifestRaw": "{\n  \"schemaVersion\": 2,\n  \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n  \"config\": {\n    \"mediaType\": \"application/vnd.oci.image.config.v1+json\",\n    \"digest\": \"sha256:b4bfa7d52bc5cb4a7440d83be387204ec0114e7e4744437d285cd71cec9aec4c\",\n    \"size\": 2495\n  },\n  \"layers\": [\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:e1440c0a8593457b690fda79ae7b79e6e6765d91d65c44668951e50e1d05c9bb\",\n      \"size\": 128306\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:a7accf85d4dad7791a0b9a18fd6ec26f3bcdad93a8f6a4ecf32be8f96c55da9b\",\n      \"size\": 91\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:5d6f124cdb95f3f8fd5d9abc620dc3968de227b1704dccf57e82c54c263b5d62\",\n      \"size\": 14238389\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:45490dca0fb25ef08b5f3c0daf695358e12d8f30a5dd437f1780367ee9674c25\",\n      \"size\": 7773\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:aee4024391374443aa2ef7d04dac7135c60447c4c6e159a1b36eb1b5c597bddb\",\n      \"size\": 6672511\n    }\n  ]\n}",
+  "configRaw": "{\"architecture\":\"amd64\",\"config\":{\"ExposedPorts\":{\"8080/tcp\":{}},\"Env\":[\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\"ONLINE_SHOP_VERSION=e6a3be1aedebbca3573e7811bda8ceeb7f986c29\",\"GOTRACEBACK=single\"],\"Entrypoint\":[\"/src/server\"],\"WorkingDir\":\"/src\",\"Labels\":{\"org.opencontainers.image.revision\":\"e6a3be1aedebbca3573e7811bda8ceeb7f986c29\"}},\"created\":\"2026-12-18T21:02:38.186434707Z\",\"history\":[{\"created\":\"2026-12-18T21:02:37.671996154Z\",\"created_by\":\"ARG SOURCE_REVISION=e6a3be1aedebbca3573e7811bda8ceeb7f986c29\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-18T21:02:37.671996154Z\",\"created_by\":\"LABEL org.opencontainers.image.revision=e6a3be1aedebbca3573e7811bda8ceeb7f986c29\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-18T21:02:37.671996154Z\",\"created_by\":\"ENV ONLINE_SHOP_VERSION=e6a3be1aedebbca3573e7811bda8ceeb7f986c29\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-18T21:02:37.671996154Z\",\"created_by\":\"COPY /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-18T21:02:37.720725427Z\",\"created_by\":\"WORKDIR /src\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-18T21:02:38.026469581Z\",\"created_by\":\"COPY /go/bin/frontend /src/server # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-18T21:02:38.075031574Z\",\"created_by\":\"COPY ./templates ./templates # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-18T21:02:38.186434707Z\",\"created_by\":\"COPY ./static ./static # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-18T21:02:38.186434707Z\",\"created_by\":\"ENV GOTRACEBACK=single\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-18T21:02:38.186434707Z\",\"created_by\":\"EXPOSE 8080/tcp\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-18T21:02:38.186434707Z\",\"created_by\":\"ENTRYPOINT [\\\"/src/server\\\"]\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true}],\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:2dd69b650f9cead8a3ad961bf48dccb68b1f3d0d02a55072703fb494c2a8a521\",\"sha256:56ff749779cad64b944deca389366ff3fd5fb04e0a93cfcf31115a0e5650893e\",\"sha256:f65a98594f59b3879b96ddd10769e12e57127a0898596e2c47d4171e92d98454\",\"sha256:d90ecc26c020542fa954495a0c39522d4cf8598193590529672e76788fa15427\",\"sha256:c35f080907d09fed31218cdc0ea838f526d61526a02e5c371e1b6322da1f2cb2\"]}}"
+}

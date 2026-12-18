@@ -74,13 +74,18 @@ class ProducerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ci.safe_path(path)
 
-    def exercise_publication(self, fail=None):
+    def exercise_publication(self, fail=None, store="classic"):
         image = dict(Id='sha256:' + 'c' * 64, Os='linux', Architecture='amd64',
                      Config=dict(Labels={'org.opencontainers.image.revision': REVISION}))
+        config_bytes = b''
+        exported_digest = None
+        built_config = None
         calls = []
         class Registry:
             def __init__(self, repository):
                 self.count = 0
+            def config(self, reference):
+                return b"changed config" if fail == "registry-config-bytes" else config_bytes
             def manifest(self, reference):
                 self.count += 1
                 if fail == 'registry':
@@ -91,9 +96,10 @@ class ProducerTests(unittest.TestCase):
                     return None
                 if fail == 'index':
                     return 'sha256:' + 'd' * 64, dict(schemaVersion=2, manifests=[])
-                config = 'sha256:' + 'e' * 64 if fail == 'published-config' else image['Id']
-                return 'sha256:' + 'd' * 64, dict(schemaVersion=2, config=dict(digest=config))
+                config = 'sha256:' + 'e' * 64 if fail == 'published-config' else built_config
+                return 'sha256:' + 'd' * 64, dict(schemaVersion=2, mediaType='application/vnd.oci.image.manifest.v1+json', config=dict(digest=config))
         def execute(command, cwd=None):
+            nonlocal config_bytes, exported_digest, built_config
             calls.append(command)
             if command[1] == fail or (command[1:3] == ['buildx', 'build'] and fail == 'build'):
                 raise RuntimeError('fake operation failure')
@@ -103,11 +109,21 @@ class ProducerTests(unittest.TestCase):
                 self.assertFalse(metadata.is_relative_to(Path(cwd).resolve() / ci.WORKLOAD))
                 archive = Path(command[command.index('--output') + 1].split('dest=', 1)[1])
                 image['Id'], fields = image_archive(archive, command[command.index('-t') + 1], REVISION)
+                import tarfile
+                with tarfile.open(archive) as tar:
+                    config_bytes = tar.extractfile('blobs/sha256/' + image['Id'].split(':')[1]).read()
+                built_config = image['Id']
+                exported_digest = fields['containerimage.digest']
+                config = json.loads(config_bytes)
+                image['RootFS'] = dict(Type=config['rootfs']['type'], Layers=config['rootfs']['diff_ids'])
                 if fail == 'invalid-build-config':
                     fields['containerimage.config.digest'] = 'invalid'
                 ci.write(metadata, fields)
             if command[1:3] == ['image', 'inspect']:
                 result = copy.deepcopy(image)
+                if store == 'containerd':
+                    result['Id'] = 'sha256:' + 'd' * 64 if '@' in command[-1] else exported_digest
+                    result['Descriptor'] = dict(digest=result['Id'], mediaType='application/vnd.oci.image.manifest.v1+json')
                 if '@' not in command[-1] and fail == 'loaded-config':
                     result['Id'] = 'sha256:' + 'f' * 64
                 if '@' in command[-1] and fail in ('retrieved-config', 'published-config'):
@@ -135,21 +151,25 @@ class ProducerTests(unittest.TestCase):
                     if fail == 'published-config':
                         self.assertIn('published manifest config', diagnostic['diagnostic'])
                     if fail == 'retrieved-config':
-                        self.assertIn('retrieved image ID', diagnostic['diagnostic'])
+                        self.assertIn('inspected image ID', diagnostic['diagnostic'])
                 else:
                     ci.publish(root, self.data, self.reference | dict(runId=20), output, execute, Registry)
                     result = json.loads((output / 'frontend.result.json').read_bytes())
                     self.assertEqual(result['buildResultVersion'], 1)
                     self.assertIn('q10a1-b20a1', result['image']['tag'])
                     self.assertEqual(result['image']['manifestDigest'], 'sha256:' + 'd' * 64)
-                    self.assertNotEqual(result['image']['localImageId'], result['image']['manifestDigest'])
+                    self.assertEqual(result['image']['localImageId'], exported_digest if store == 'containerd' else built_config)
+                    self.assertEqual(result['image']['pulledImageId'], 'sha256:' + 'd' * 64 if store == 'containerd' else built_config)
                     self.assertIsNone(result['image']['indexDigest'])
-                    self.assertEqual(result['image']['localImageId'], result['image']['configDigest'])
+                    self.assertEqual(result['image']['configDigest'], built_config)
                     buildx = json.loads((output / 'frontend.buildx.json').read_bytes())
-                    self.assertEqual(result['image']['localImageId'], buildx['containerimage.config.digest'])
+                    self.assertEqual(result['image']['configDigest'], buildx['containerimage.config.digest'])
                     self.assertEqual(result['sourceRevision'], REVISION)
                     self.assertEqual(result['build']['toolingRevision'], 'a' * 40)
                     self.assertTrue(any(c[1] == 'pull' and '@sha256:' in c[-1] for c in calls))
+
+    def test_containerd_load_and_pull_manifest_ids(self):
+        self.exercise_publication(store='containerd')
 
     def test_successful_metadata(self):
         self.exercise_publication()
@@ -160,7 +180,7 @@ class ProducerTests(unittest.TestCase):
                 self.exercise_publication(failure)
 
     def test_publication_must_match_actual_build(self):
-        for failure in ['published-config', 'retrieved-config', 'loaded-config', 'invalid-build-config']:
+        for failure in ['published-config', 'retrieved-config', 'loaded-config', 'invalid-build-config', 'registry-config-bytes']:
             with self.subTest(failure=failure):
                 self.exercise_publication(failure)
 

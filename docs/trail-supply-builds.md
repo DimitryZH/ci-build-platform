@@ -87,16 +87,22 @@ The producer exports the single-platform build once with
 builder. Before loading, it verifies the OCI-compatible archive: the Buildx
 manifest digest, manifest/config/layer blob hashes and sizes, one image,
 expected tag, platform and source revision. It then loads that exact archive
-and requires the local image ID to equal the verified config digest. The
+and validates the inspected platform, complete config and ordered rootfs diff IDs
+against the verified config. A classic store reports the config digest as `.Id`;
+the observed containerd store reports the single manifest digest instead. The
+latter requires a matching image `Descriptor` digest/media type; unrelated IDs,
+index descriptors and descriptor mismatches fail closed. The
 `containerimage.config.digest` metadata field is optional; if present it must
 be valid and equal the exported config. Missing manifest identity or any
 mismatch fails before load/push. No digest is inferred from a local tag alone.
 
 The push path still hashes raw registry manifest bytes, verifies the published
 config digest, retrieves by manifest digest, pulls the immutable reference and
-checks platform, source label and image ID. The exported build manifest digest
-and published registry manifest digest can differ; both remain separate from
-config/local image ID. No historical digest is reused.
+checks platform, full config, rootfs chain and the store-specific image ID against
+the published manifest/config. Raw registry config bytes are hashed and must equal
+the verified exported config bytes. Exported and registry manifest digests can
+differ; the loaded ID is checked against the export, the pulled ID against the
+registry manifest. No arbitrary ID or historical digest is accepted.
 
 The archive stays outside source contexts and evidence uploads and is removed
 after load/identity verification or failure. It temporarily needs one additional
@@ -109,7 +115,10 @@ files are retained, so their actual byte hashes can be rechecked.
 - `request.json`, `plan.json`, `full-plan.json` and raw `source-release.json`;
 - `frontend.result.json` with existing build-result v1 meanings and additive
   profile, source version, handoff revision, full-plan hash and `buildOutput`
-  manifest/config digests plus retained JSON filenames;
+  manifest/config digests plus retained JSON filenames. `image.configDigest` is
+  always the verified config hash; `localImageId` records the loaded `.Id` and
+  additive `pulledImageId` records the immutable pull `.Id`. These store IDs may
+  be manifest digests and need not equal each other or `configDigest`;
 - Buildx metadata, raw `<component>.export-manifest.json` and
   `<component>.export-config.json`, and Docker operation logs;
 - `publication-index.json` only after verified publication, or `failure.json`
@@ -133,12 +142,16 @@ this slice. Issue #1's original Online Shop publication acceptance remains pendi
 new Trail Supply evidence must not be presented as its historical completion.
 
 The first [live frontend attempt](https://github.com/DimitryZH/ci-build-platform/actions/runs/50351893343)
-failed before push because its OCI-export metadata omitted the previously required
-config digest. The build/import and automatic cleanup were observed, the registry
-remained empty, and the gate returned to false. The archive correction has offline
-regression coverage; a new authorized live publication remains pending. Review
-current-main workflow pins before dispatching the correction. Controller/profile,
-IAM, runner lifecycle and workflow authorization are unchanged by this fix.
+failed before push because OCI-export metadata omitted the required config digest.
+PR #8 added archive verification. The second [attempt 50386972197](https://github.com/DimitryZH/ci-build-platform/actions/runs/50386972197),
+on `dc52656`, verified the export and loaded it, then failed before push because
+containerd's inspected `.Id` was the manifest digest rather than the config hash.
+Both attempts cleaned up automatically and returned the gate to false; the
+repository remained empty. See [sanitized failure evidence](evidence/issue-3/50386972197-1/status.json).
+The store-aware correction has offline regression coverage, including exact raw
+manifest/config hashes from the second attempt. A new authorized live acceptance
+remains pending. Review current-main workflow pins before dispatching the correction.
+Controller/profile, IAM, runner lifecycle and workflow authorization are unchanged.
 
 ## Offline checks
 
