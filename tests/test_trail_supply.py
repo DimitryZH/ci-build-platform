@@ -197,17 +197,21 @@ class FrontendExecutionTests(unittest.TestCase):
         self.assertTrue((evidence / 'failure.json').exists())
         self.assertFalse((evidence / 'publication-index.json').exists())
 
-    def publication(self, fail=None):
+    def publication(self, fail=None, store="classic"):
         output = self.root / ('out-' + str(fail))
         output.mkdir()
         local = 'sha256:' + 'c' * 64
         digest = 'sha256:' + 'd' * 64
         image = dict(Id=local, Os='linux', Architecture='amd64',
                      Config=dict(Labels={'org.opencontainers.image.revision': self.profile['sourceRevision']}))
+        config_bytes = b''
+        export_digest = None
         calls = []
         class Registry:
             def __init__(self, repository):
                 self.count = 0
+            def config(self, reference):
+                return config_bytes
             def manifest(self, reference):
                 self.count += 1
                 if fail == 'registry':
@@ -216,10 +220,10 @@ class FrontendExecutionTests(unittest.TestCase):
                     return (digest, {}) if fail == 'collision' else None
                 if fail == 'digest' and self.count == 3:
                     return None
-                return digest, dict(schemaVersion=2, config=dict(
+                return digest, dict(schemaVersion=2, mediaType='application/vnd.oci.image.manifest.v1+json', config=dict(
                     digest='sha256:' + 'e' * 64 if fail == 'config' else local))
         def execute(command, cwd=None):
-            nonlocal local
+            nonlocal local, config_bytes, export_digest
             calls.append(command)
             if command[1] == fail or (fail == 'build' and command[1] == 'buildx'):
                 raise RuntimeError('operation failed')
@@ -230,7 +234,13 @@ class FrontendExecutionTests(unittest.TestCase):
                 # The failing live metadata shape deliberately omits config.digest.
                 local, fields = image_archive(archive, command[command.index('-t') + 1],
                                               self.profile['sourceRevision'], include_config=False)
+                export_digest = fields['containerimage.digest']
                 image['Id'] = local
+                import tarfile
+                with tarfile.open(archive) as tar:
+                    config_bytes = tar.extractfile('blobs/sha256/' + local.split(':')[1]).read()
+                config = json.loads(config_bytes)
+                image['RootFS'] = dict(Type=config['rootfs']['type'], Layers=config['rootfs']['diff_ids'])
                 if fail == 'metadata-config':
                     fields['containerimage.config.digest'] = 'sha256:' + '0' * 64
                 if fail == 'metadata-manifest':
@@ -238,6 +248,9 @@ class FrontendExecutionTests(unittest.TestCase):
                 producer.write(command[command.index('--metadata-file') + 1], fields)
             if command[1:3] == ['image', 'inspect']:
                 observed = copy.deepcopy(image)
+                if store == 'containerd':
+                    observed['Id'] = digest if '@' in command[-1] else export_digest
+                    observed['Descriptor'] = dict(digest=observed['Id'], mediaType='application/vnd.oci.image.manifest.v1+json')
                 if '@' not in command[-1] and fail == 'loaded-config':
                     observed['Id'] = 'sha256:' + '0' * 64
                 if '@' in command[-1] and fail == 'platform':
@@ -272,6 +285,8 @@ class FrontendExecutionTests(unittest.TestCase):
             self.assertEqual(result['buildResultVersion'], 1)
             self.assertEqual(result['image']['manifestDigest'], digest)
             self.assertEqual(result['image']['configDigest'], local)
+            self.assertEqual(result['image']['localImageId'], export_digest if store == 'containerd' else local)
+            self.assertEqual(result['image']['pulledImageId'], digest if store == 'containerd' else local)
             self.assertFalse(result['buildOutput']['metadataConfigDigestPresent'])
             self.assertEqual(result['buildOutput']['configDigest'], local)
             self.assertEqual('sha256:' + producer.sha((output / result['buildOutput']['configFile']).read_bytes()), local)
@@ -283,6 +298,9 @@ class FrontendExecutionTests(unittest.TestCase):
         self.assertEqual(list(self.root.glob('build-export-*')), [])
         self.assertEqual(list(output.glob('*.tar')), [])
         return output
+
+    def test_containerd_frontend_publication_keeps_distinct_identities(self):
+        self.publication(store='containerd')
 
     def test_publication_verifies_image_and_writes_partial_index(self):
         self.publication()

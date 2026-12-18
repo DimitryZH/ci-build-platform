@@ -143,8 +143,9 @@ Buildx writes `--metadata-file` outside the source/build contexts and exports
 one OCI-compatible Docker archive through the existing container builder.
 The producer hashes its manifest/config/layer blobs, binds the manifest to
 `containerimage.digest`, checks the Docker load entry/tag and platform/revision,
-then loads that exact archive. Its verified config digest must equal the local
-image ID. Optional `containerimage.config.digest` must agree when present;
+then loads that exact archive. Its inspected config/platform/rootfs must match
+the verified config. Classic config IDs and descriptor-backed single-manifest
+containerd IDs are accepted only against their respective verified digests. Optional `containerimage.config.digest` must agree when present;
 missing manifest identity, invalid metadata or a changed local image fails before
 push. Temporary archives are not uploaded as artifacts. Multi-image/index output
 is unsupported. See the [export contract](trail-supply-builds.md#publication-and-metadata).
@@ -153,11 +154,14 @@ After push, the producer hashes raw registry manifest bytes and checks
 `Docker-Content-Digest`, retrieves the manifest by digest, pulls the image by that
 digest and inspects Linux/amd64 and the full OCI revision label. Only single image
 manifests are supported; unexpected indexes fail verification. It requires the
-strict equality `verified exported config digest == captured local image ID == published
-manifest config digest == image ID retrieved by repository@manifestDigest`.
-Different published config with an identical source label/platform still fails;
-the source label alone cannot bind an image to this build. Local/config IDs are
-never compared with the registry manifest digest as interchangeable identities.
+strict equality `verified exported config digest == published manifest config digest`,
+and hashes raw registry config bytes against the exported bytes. Loaded and pulled
+`.Id` values are checked separately against the export and registry identities:
+each must be either the verified config digest or its matching single manifest
+digest with a consistent `Descriptor`. Both inspect results must match the full
+verified config, platform and ordered rootfs diff IDs. Different published config
+with the same source label/platform still fails. `localImageId` and additive
+`pulledImageId` retain actual store IDs; `configDigest` retains the config hash.
 No success record is emitted before all these checks pass. Identity failures
 retain `failure.json`, Buildx metadata and any Docker logs for diagnosis.
 
@@ -206,9 +210,10 @@ The initial durable pending record is `docs/evidence/issue-1/status.json`.
 2. Capture the request URL/attempt and the resulting build URL/attempt. Download
    their exact artifacts. Verify metadata identity against run details and
    independently pull `repository@manifestDigest`; inspect platform/revision and
-   confirm its image ID equals result `localImageId` and `configDigest`. Compare
-   the retained exported config bytes/digest and registry manifest's config digest
-   against those IDs. Keep the registry manifest digest as a separate identity.
+   confirm its image ID against the verified config digest or descriptor-backed
+   registry manifest digest. Compare raw export/registry config bytes and hashes;
+   inspect full config, platform and rootfs chain. Record actual loaded and pulled
+   IDs separately from the config and registry manifest digests.
 3. Observe runner deregistration via GitHub Actions runner settings/API. Separately
    confirm VM and auto-delete disk absence and ephemeral IP release using
    authorized GCP access. Record sanitized timestamps/observations; Actions

@@ -20,6 +20,24 @@ def digest(value):
     return value
 
 
+def inspect_identity(image, manifest_digest, manifest, config_digest, config):
+    """Accept classic config IDs or descriptor-backed containerd manifest IDs."""
+    image_id = digest(image.get('Id'))
+    require(manifest['config']['digest'] == config_digest, 'manifest config identity mismatch')
+    descriptor = image.get('Descriptor')
+    if descriptor is not None:
+        require(descriptor.get('digest') == manifest_digest and
+                descriptor.get('mediaType') == manifest['mediaType'] and
+                descriptor['mediaType'] in IMAGE_TYPES, 'inspected manifest descriptor mismatch')
+    require(image_id == config_digest or (image_id == manifest_digest and descriptor is not None),
+            'inspected image ID differs from verified config/manifest identity')
+    require(image.get('Os') == config['os'] and image.get('Architecture') == config['architecture'] and
+            image.get('Config') == config['config'] and
+            image.get('RootFS') == dict(Type=config['rootfs']['type'], Layers=config['rootfs']['diff_ids']),
+            'inspected platform/config/layer chain differs from verified config')
+    return image_id
+
+
 def verify(archive, metadata, tag, platform, revision, output, component_id):
     """Bind Buildx manifest metadata to config/layer bytes, then to Docker load."""
     exported = digest(metadata.get('containerimage.digest'))

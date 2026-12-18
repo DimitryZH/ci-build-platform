@@ -254,6 +254,16 @@ class Registry:
                 return None
             raise
 
+    def config(self, digest):
+        build_output.digest(digest)
+        request = urllib.request.Request('https://registry-1.docker.io/v2/' + self.name + '/blobs/' + digest,
+                                         headers={'Authorization': 'Bearer ' + self.token})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            raw = response.read(16 * 1024 * 1024 + 1)
+        require(len(raw) <= 16 * 1024 * 1024 and 'sha256:' + sha(raw) == digest,
+                'registry config blob hash mismatch')
+        return raw
+
 
 def build_command(plan, component, tag, metadata, archive):
     workload = plan.get('workloadPath', WORKLOAD)
@@ -292,26 +302,33 @@ def _publish(root, data, build, output, execute, registry_factory, prepare_sourc
             exported = build_output.verify(archive, json.loads(metadata.read_bytes()), full_tag,
                                            plan['platform'], plan['sourceRevision'], output, c['id'])
             built = exported['configDigest']
+            export_manifest = json.loads((output / exported['manifestFile']).read_bytes())
+            config_bytes = (output / exported['configFile']).read_bytes()
+            config = json.loads(config_bytes)
             execute(['docker', 'load', '--input', str(archive)])
-            local = json.loads(execute(['docker', 'image', 'inspect', full_tag]))[0]['Id']
-            require(local == built, 'loaded local image ID differs from exported config digest')
+            local = build_output.inspect_identity(
+                json.loads(execute(['docker', 'image', 'inspect', full_tag]))[0],
+                exported['manifestDigest'], export_manifest, built, config)
         execute(['docker', 'push', full_tag])
         published = registry.manifest(tag)
         require(published is not None, 'published manifest missing')
         digest, manifest = published
-        require(manifest.get('schemaVersion') == 2 and 'config' in manifest and 'manifests' not in manifest,
+        require(manifest.get('schemaVersion') == 2 and manifest.get('mediaType') in build_output.IMAGE_TYPES and
+                'config' in manifest and 'manifests' not in manifest,
                 'expected a single image manifest, not an index')
-        require(manifest['config'].get('digest') == local,
-                'published manifest config digest differs from built local image ID')
+        require(manifest['config'].get('digest') == built,
+                'published manifest config digest differs from verified build config')
         require(registry.manifest(digest) == published, 'manifest not retrievable by digest')
+        published_config = registry.config(built)
+        require('sha256:' + sha(published_config) == built and published_config == config_bytes,
+                'published config bytes differ from verified build config')
         immutable = repository + '@' + digest
         execute(['docker', 'pull', '--platform', plan['platform'], immutable])
         image = json.loads(execute(['docker', 'image', 'inspect', immutable]))[0]
         require(image['Os'] + '/' + image['Architecture'] == plan['platform'] and
                 image['Config']['Labels'].get('org.opencontainers.image.revision') == plan['sourceRevision'],
                 'published platform/source label mismatch')
-        require(image['Id'] == manifest['config']['digest'] == local == built,
-                'retrieved image ID differs from manifest config/built local image ID')
+        pulled = build_output.inspect_identity(image, digest, manifest, built, config)
         result = dict(buildResultVersion=1, status='published-and-verified', componentId=c['id'],
                       sourceRepository=plan['repository'], sourceRevision=plan['sourceRevision'], workloadPath=workload,
                       contract=dict(version=plan['contractVersion'], path=workload + '/build.contract.json',
@@ -320,7 +337,7 @@ def _publish(root, data, build, output, execute, registry_factory, prepare_sourc
                       effectiveArguments=c['buildArguments'], platform=plan['platform'], request=request, build=build,
                       buildOutput=exported,
                       image=dict(repository=repository, tag=tag, manifestDigest=digest, indexDigest=None,
-                                 localImageId=local, configDigest=image['Id']))
+                                 localImageId=local, pulledImageId=pulled, configDigest=built))
         write(output / (c['id'] + '.result.json'), result)
 
 

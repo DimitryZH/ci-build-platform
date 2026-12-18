@@ -1,0 +1,52 @@
+{
+  "evidenceVersion": 1,
+  "runId": 50386972197,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50386972197",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "dc52656f6125a197682de2481fddcd9c92383678",
+  "profile": "trail-supply-v1.0.0-frontend",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "failed-before-push",
+  "failure": {
+    "diagnostic": "loaded local image ID differs from exported config digest",
+    "exportManifestDigest": "sha256:4351302653e46f76919af5dda6b6d5e2bacb76d0359a4ba6a42cc2858626ceb3",
+    "exportConfigDigest": "sha256:b4bfa7d52bc5cb4a7440d83be387204ec0114e7e4744437d285cd71cec9aec4c",
+    "dockerInspectId": "sha256:4351302653e46f76919af5dda6b6d5e2bacb76d0359a4ba6a42cc2858626ceb3",
+    "rawExportHashesVerified": true
+  },
+  "publication": {
+    "pushReached": false,
+    "repositoryTags": 0,
+    "verifiedRegistryDigest": null,
+    "result": null,
+    "index": null
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "7785825101287006356",
+    "diskId": "4455553527787823252",
+    "runnerId": 25,
+    "vmAndDiskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteOperationCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "runtimeGate": false,
+    "controllerReady": true,
+    "healthHttp": 200,
+    "readyRevision": "ci-runner-controller-00015-59r",
+    "readyTrafficPercent": 100,
+    "workflowPins": "dc52656f6125a197682de2481fddcd9c92383678",
+    "canonicalPlan": "no-op",
+    "iamUnchanged": true,
+    "secretsUnchanged": true
+  },
+  "limitations": [
+    "No verified frontend publication or registry digest exists.",
+    "This evidence does not establish successful corrected publication or complete workload acceptance."
+  ]
+}
