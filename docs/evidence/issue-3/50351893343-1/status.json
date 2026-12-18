@@ -1,0 +1,40 @@
+{
+  "evidenceVersion": 1,
+  "status": "failed-before-publication",
+  "runId": 50351893343,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50351893343",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "workflowToolingRevision": "149f9b3a4192cfe2a95ef73faaf603a2a8f14961",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "profile": "trail-supply-v1.0.0-frontend",
+  "hostedRequestPassed": true,
+  "dockerLoginPassed": true,
+  "dockerBuildAndImportCompleted": true,
+  "failure": {
+    "diagnostic": "missing/invalid Buildx config digest for single-platform load",
+    "errorType": "ValueError",
+    "status": "failed"
+  },
+  "observedMetadataKeys": [
+    "buildx.build.provenance",
+    "buildx.build.ref",
+    "containerimage.descriptor",
+    "containerimage.digest",
+    "image.name"
+  ],
+  "dockerPushReached": false,
+  "verifiedRegistryDigest": null,
+  "registryTagCountAfter": 0,
+  "publicationResult": null,
+  "publicationIndex": null,
+  "freshVmDiskRunnerObserved": true,
+  "automaticCleanupIndependentlyVerified": true,
+  "manualResourceDeletion": false,
+  "finalGate": false,
+  "finalHealthHttp": 200,
+  "canonicalPlanNoOp": true,
+  "iamAndSecretsUnchanged": true,
+  "rerunOrRedispatch": false,
+  "rawLogs": "retained privately; not included here"
+}

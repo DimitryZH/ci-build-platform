@@ -14,6 +14,7 @@ import yaml
 from ci import trail_supply as trail
 from ci import online_shop as producer
 from test_owner_execution import controller, config, responses
+from build_output_fixtures import image_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -218,16 +219,27 @@ class FrontendExecutionTests(unittest.TestCase):
                 return digest, dict(schemaVersion=2, config=dict(
                     digest='sha256:' + 'e' * 64 if fail == 'config' else local))
         def execute(command, cwd=None):
+            nonlocal local
             calls.append(command)
             if command[1] == fail or (fail == 'build' and command[1] == 'buildx'):
                 raise RuntimeError('operation failed')
             if command[1] == 'buildx':
                 self.assertIn(self.profile['workloadPath'] + '/src/frontend', command)
                 self.assertIn('SOURCE_REVISION=' + self.profile['sourceRevision'], command)
-                producer.write(command[command.index('--metadata-file') + 1],
-                               {'containerimage.config.digest': local})
+                archive = Path(command[command.index('--output') + 1].split('dest=', 1)[1])
+                # The failing live metadata shape deliberately omits config.digest.
+                local, fields = image_archive(archive, command[command.index('-t') + 1],
+                                              self.profile['sourceRevision'], include_config=False)
+                image['Id'] = local
+                if fail == 'metadata-config':
+                    fields['containerimage.config.digest'] = 'sha256:' + '0' * 64
+                if fail == 'metadata-manifest':
+                    fields['containerimage.digest'] = 'sha256:' + '0' * 64
+                producer.write(command[command.index('--metadata-file') + 1], fields)
             if command[1:3] == ['image', 'inspect']:
                 observed = copy.deepcopy(image)
+                if '@' not in command[-1] and fail == 'loaded-config':
+                    observed['Id'] = 'sha256:' + '0' * 64
                 if '@' in command[-1] and fail == 'platform':
                     observed['Architecture'] = 'arm64'
                 if '@' in command[-1] and fail == 'revision':
@@ -240,6 +252,10 @@ class FrontendExecutionTests(unittest.TestCase):
             self.assertTrue((output / 'failure.json').exists())
             self.assertFalse((output / 'frontend.result.json').exists())
             self.assertFalse((output / 'publication-index.json').exists())
+            if fail in ('metadata-config', 'metadata-manifest', 'loaded-config', 'load'):
+                self.assertFalse(any(c[1] == 'push' for c in calls))
+            if fail in ('metadata-config', 'metadata-manifest'):
+                self.assertFalse(any(c[1] == 'load' for c in calls))
         else:
             producer.write(output / 'plan.json', self.plan)
             producer.write(output / 'full-plan.json', self.full)
@@ -256,18 +272,24 @@ class FrontendExecutionTests(unittest.TestCase):
             self.assertEqual(result['buildResultVersion'], 1)
             self.assertEqual(result['image']['manifestDigest'], digest)
             self.assertEqual(result['image']['configDigest'], local)
+            self.assertFalse(result['buildOutput']['metadataConfigDigestPresent'])
+            self.assertEqual(result['buildOutput']['configDigest'], local)
+            self.assertEqual('sha256:' + producer.sha((output / result['buildOutput']['configFile']).read_bytes()), local)
             self.assertEqual(result['image']['tag'], 'sha-' + self.profile['sourceRevision'] + '-q123a1-b123a1')
             self.assertEqual(index['results'][0]['sha256'], producer.sha((output / 'frontend.result.json').read_bytes()))
             for key in ('fullPlan', 'selectionPlan'):
                 self.assertEqual(index[key]['sha256'], producer.sha((output / index[key]['path']).read_bytes()))
             self.assertTrue(any(c[1] == 'pull' and '@' + digest in c[-1] for c in calls))
+        self.assertEqual(list(self.root.glob('build-export-*')), [])
+        self.assertEqual(list(output.glob('*.tar')), [])
         return output
 
     def test_publication_verifies_image_and_writes_partial_index(self):
         self.publication()
 
     def test_failed_publication_never_emits_success(self):
-        for failure in ('build', 'push', 'pull', 'registry', 'collision', 'digest', 'config', 'platform', 'revision'):
+        for failure in ('build', 'load', 'push', 'pull', 'registry', 'collision', 'digest', 'config',
+                        'platform', 'revision', 'metadata-config', 'metadata-manifest', 'loaded-config'):
             with self.subTest(failure=failure):
                 self.publication(failure)
 

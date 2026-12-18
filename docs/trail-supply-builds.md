@@ -1,8 +1,9 @@
 # Trail Supply frontend producer
 
 Related to [issue #3](https://github.com/DimitryZH/ci-build-platform/issues/3).
-This first slice selects exactly one component. Deployment, registry publication
-and live acceptance remain pending. Legacy Online Shop workflows stay quarantined;
+This first slice selects exactly one component. The controller is deployed with
+execution disabled; corrected-producer publication and live acceptance remain
+pending. Legacy Online Shop workflows stay quarantined;
 their publication history does not establish Trail Supply artifact identity.
 The [offline status record](evidence/issue-3/status.json) contains validation
 results and explicit pending live gates, not a publication index.
@@ -81,18 +82,36 @@ version alias is written. An existing tag fails before building. Only registry
 404 means absent; authorization, throttling and network errors fail closed.
 The preflight is not a registry-enforced immutability policy against other writers.
 
-The existing producer builds with `--load`, compares Buildx config digest to
-the local image ID, pushes, hashes the returned manifest bytes, verifies its
-config digest, retrieves by manifest digest, pulls that immutable reference and
-checks platform, source label and image ID. Manifest digest and config/local ID
-remain separate. No historical digest is reused.
+The producer exports the single-platform build once with
+`--output type=docker,dest=<temporary archive>` using the existing container
+builder. Before loading, it verifies the OCI-compatible archive: the Buildx
+manifest digest, manifest/config/layer blob hashes and sizes, one image,
+expected tag, platform and source revision. It then loads that exact archive
+and requires the local image ID to equal the verified config digest. The
+`containerimage.config.digest` metadata field is optional; if present it must
+be valid and equal the exported config. Missing manifest identity or any
+mismatch fails before load/push. No digest is inferred from a local tag alone.
+
+The push path still hashes raw registry manifest bytes, verifies the published
+config digest, retrieves by manifest digest, pulls the immutable reference and
+checks platform, source label and image ID. The exported build manifest digest
+and published registry manifest digest can differ; both remain separate from
+config/local image ID. No historical digest is reused.
+
+The archive stays outside source contexts and evidence uploads and is removed
+after load/identity verification or failure. It temporarily needs one additional
+image archive's disk space; retain the existing disk/deadline bounds and measure
+larger selections before enabling them. Small raw export manifest/config JSON
+files are retained, so their actual byte hashes can be rechecked.
 
 `trail-supply-evidence-<run-id>-1` retains:
 
 - `request.json`, `plan.json`, `full-plan.json` and raw `source-release.json`;
 - `frontend.result.json` with existing build-result v1 meanings and additive
-  profile, source version, handoff revision and full-plan hash;
-- Buildx metadata and Docker operation logs;
+  profile, source version, handoff revision, full-plan hash and `buildOutput`
+  manifest/config digests plus retained JSON filenames;
+- Buildx metadata, raw `<component>.export-manifest.json` and
+  `<component>.export-config.json`, and Docker operation logs;
 - `publication-index.json` only after verified publication, or `failure.json`
   for caught failures.
 
@@ -112,6 +131,14 @@ Mutable base tags and external dependency repositories prevent byte-identical
 image guarantees. Redis and downstream release composition/deployment are outside
 this slice. Issue #1's original Online Shop publication acceptance remains pending;
 new Trail Supply evidence must not be presented as its historical completion.
+
+The first [live frontend attempt](https://github.com/DimitryZH/ci-build-platform/actions/runs/50351893343)
+failed before push because its OCI-export metadata omitted the previously required
+config digest. The build/import and automatic cleanup were observed, the registry
+remained empty, and the gate returned to false. The archive correction has offline
+regression coverage; a new authorized live publication remains pending. Review
+current-main workflow pins before dispatching the correction. Controller/profile,
+IAM, runner lifecycle and workflow authorization are unchanged by this fix.
 
 ## Offline checks
 

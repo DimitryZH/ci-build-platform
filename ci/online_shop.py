@@ -8,8 +8,15 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
+
+# Keep direct legacy CLI invocation working as well as python -m ci.trail_supply.
+if __package__:
+    from . import build_output
+else:
+    import build_output
 
 sys.dont_write_bytecode = True
 REPOSITORY = 'https://github.com/DimitryZH/application-modernization-lab'
@@ -248,12 +255,11 @@ class Registry:
             raise
 
 
-def build_command(plan, component, tag, metadata=None):
+def build_command(plan, component, tag, metadata, archive):
     workload = plan.get('workloadPath', WORKLOAD)
-    command = ['docker', 'buildx', 'build', '--load', '--platform', plan['platform'], '-t', tag,
+    command = ['docker', 'buildx', 'build', '--platform', plan['platform'], '-t', tag,
                '-f', workload + '/' + safe_path(component['dockerfile'])]
-    if metadata is not None:
-        command += ['--metadata-file', str(metadata)]
+    command += ['--metadata-file', str(metadata), '--output', 'type=docker,dest=' + str(archive)]
     if component['target'] is not None:
         command += ['--target', component['target']]
     for key, value in sorted(component['buildArguments'].items()):
@@ -278,12 +284,17 @@ def _publish(root, data, build, output, execute, registry_factory, prepare_sourc
         full_tag = repository + ':' + tag
         metadata = (output / (c['id'] + '.buildx.json')).resolve()
         require(not metadata.exists(), 'build metadata path must be new')
-        execute(build_command(plan, c, full_tag, metadata), cwd=root)
-        built = json.loads(metadata.read_bytes()).get('containerimage.config.digest')
-        require(isinstance(built, str) and re.fullmatch('sha256:[0-9a-f]{64}', built),
-                'missing/invalid Buildx config digest for single-platform load')
-        local = json.loads(execute(['docker', 'image', 'inspect', full_tag]))[0]['Id']
-        require(local == built, 'loaded local image ID differs from Buildx config digest')
+        # The archive is the output of this exact build. Keep it outside both
+        # build contexts and evidence uploads; retain only its verified JSON.
+        with tempfile.TemporaryDirectory(prefix='build-export-', dir=output.parent) as directory:
+            archive = (Path(directory) / 'image.tar').resolve()
+            execute(build_command(plan, c, full_tag, metadata, archive), cwd=root)
+            exported = build_output.verify(archive, json.loads(metadata.read_bytes()), full_tag,
+                                           plan['platform'], plan['sourceRevision'], output, c['id'])
+            built = exported['configDigest']
+            execute(['docker', 'load', '--input', str(archive)])
+            local = json.loads(execute(['docker', 'image', 'inspect', full_tag]))[0]['Id']
+            require(local == built, 'loaded local image ID differs from exported config digest')
         execute(['docker', 'push', full_tag])
         published = registry.manifest(tag)
         require(published is not None, 'published manifest missing')
@@ -307,6 +318,7 @@ def _publish(root, data, build, output, execute, registry_factory, prepare_sourc
                                     sha256=data['contractSha256']), planSha256=data['planSha256'],
                       buildContext=c['buildContext'], dockerfile=c['dockerfile'], target=c['target'],
                       effectiveArguments=c['buildArguments'], platform=plan['platform'], request=request, build=build,
+                      buildOutput=exported,
                       image=dict(repository=repository, tag=tag, manifestDigest=digest, indexDigest=None,
                                  localImageId=local, configDigest=image['Id']))
         write(output / (c['id'] + '.result.json'), result)

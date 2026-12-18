@@ -28,6 +28,8 @@ handoff, publication metadata and post-merge live validation. Initial Online Sho
 live acceptance is pending; [durable evidence](docs/evidence/issue-1/status.json)
 distinguishes offline checks from actual publication.
 
+See the [release roadmap](ROADMAP.md) for scope and acceptance gates.
+
 ## Architecture
 
 Greenfield deployment uses separate bootstrap, platform and runner Terraform

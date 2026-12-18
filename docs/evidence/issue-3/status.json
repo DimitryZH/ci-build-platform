@@ -1,7 +1,7 @@
 {
-  "evidenceVersion": 1,
+  "evidenceVersion": 2,
   "issue": "https://github.com/DimitryZH/ci-build-platform/issues/3",
-  "scope": "frontend-only offline implementation",
+  "scope": "frontend build-output metadata correction; live publication remains pending",
   "profile": "trail-supply-v1.0.0-frontend",
   "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
   "handoffRevision": "b9f7f5ca943de284cc751441586aa8fb3a47fc99",
@@ -9,27 +9,37 @@
   "fullPlanSha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8",
   "selectionPlanSha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9",
   "offlineValidation": {
-    "testsRun": 71,
-    "testsPassed": 66,
-    "testsSkipped": 5,
+    "uniqueTestsPassed": 76,
+    "hostDiscovery": {
+      "testsRun": 76,
+      "passed": 71,
+      "skippedLinuxStartup": 5
+    },
+    "linuxStartup": {
+      "testsRun": 5,
+      "passed": 5,
+      "skipped": 0,
+      "network": "none"
+    },
     "pinnedSourceChecksExecuted": true,
+    "localDockerArchiveExportVerifyLoadInspect": "passed on scratch fixture; no application image build",
+    "optionalConfigDigestAbsentRegression": "passed",
     "actionlint": "passed",
-    "terraformFormat": "passed",
-    "platformTerraformValidate": "passed",
     "diffCheck": "passed"
   },
-  "controllerDeployment": "pending",
-  "frontendPublication": "pending",
+  "controllerDeployment": "verified-with-execution-disabled",
+  "frontendPublication": "pending-after-failed-pre-push-attempt",
   "verifiedManifestDigest": null,
   "publicationIndex": null,
   "freshCapacityAfterPublication": "pending",
   "completeElevenComponentPublication": "pending",
   "limitations": [
-    "Linux-only startup tests were skipped on the validation host; Docker Linux engine was unavailable.",
-    "Registry and workflow publication tests use fakes; no image was built or published.",
-    "No workflow dispatch, runner provisioning or Terraform apply was performed.",
-    "Runtime gate remains false; the frontend workflow approval pin defaults to empty.",
-    "A verified frontend result will still be a partial set, not a complete or approved release.",
-    "Issue #1 Online Shop publication acceptance is not completed by this work."
-  ]
+    "The first live attempt failed before push; no Trail Supply image digest/result/index exists.",
+    "The corrected producer has not been executed in live acceptance.",
+    "Build-output and registry identities remain distinct; metadata is not approved-release provenance.",
+    "Larger component selections need measured archive disk headroom within existing limits.",
+    "Issue #1 original Online Shop publication acceptance remains uncompleted."
+  ],
+  "lastLiveAttempt": "50351893343-1/status.json",
+  "runtimeGate": false
 }

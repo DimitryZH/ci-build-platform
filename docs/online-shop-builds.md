@@ -139,19 +139,21 @@ not provide compare-and-set tag publication here: out-of-band writers with push
 access must not race these reserved tags. Registry-side immutable tag policies
 can further restrict those writers.
 
-Buildx writes `--metadata-file` outside the source/build contexts. Its
-`containerimage.config.digest` must be a lowercase SHA-256 digest and equal the
-image ID inspected under the unique local tag immediately after `--load`. This
-binds the captured local image to this build's export. Missing/invalid metadata
-or a changed local tag fails before push. The supported exporter is the
-[single-platform Docker load](https://docs.docker.com/reference/cli/docker/buildx/build/#load-the-single-platform-build-result-to-docker-images---load);
-multi-platform/index exports are not supported.
+Buildx writes `--metadata-file` outside the source/build contexts and exports
+one OCI-compatible Docker archive through the existing container builder.
+The producer hashes its manifest/config/layer blobs, binds the manifest to
+`containerimage.digest`, checks the Docker load entry/tag and platform/revision,
+then loads that exact archive. Its verified config digest must equal the local
+image ID. Optional `containerimage.config.digest` must agree when present;
+missing manifest identity, invalid metadata or a changed local image fails before
+push. Temporary archives are not uploaded as artifacts. Multi-image/index output
+is unsupported. See the [export contract](trail-supply-builds.md#publication-and-metadata).
 
 After push, the producer hashes raw registry manifest bytes and checks
 `Docker-Content-Digest`, retrieves the manifest by digest, pulls the image by that
 digest and inspects Linux/amd64 and the full OCI revision label. Only single image
 manifests are supported; unexpected indexes fail verification. It requires the
-strict equality `Buildx config digest == captured local image ID == published
+strict equality `verified exported config digest == captured local image ID == published
 manifest config digest == image ID retrieved by repository@manifestDigest`.
 Different published config with an identical source label/platform still fails;
 the source label alone cannot bind an image to this build. Local/config IDs are
@@ -205,7 +207,7 @@ The initial durable pending record is `docs/evidence/issue-1/status.json`.
    their exact artifacts. Verify metadata identity against run details and
    independently pull `repository@manifestDigest`; inspect platform/revision and
    confirm its image ID equals result `localImageId` and `configDigest`. Compare
-   the retained Buildx config digest and the registry manifest's config digest
+   the retained exported config bytes/digest and registry manifest's config digest
    against those IDs. Keep the registry manifest digest as a separate identity.
 3. Observe runner deregistration via GitHub Actions runner settings/API. Separately
    confirm VM and auto-delete disk absence and ephemeral IP release using

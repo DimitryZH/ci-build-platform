@@ -1,0 +1,16 @@
+{
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.oci.image.manifest.v1+json",
+    "digest": "sha256:3a74be99350afa454338169d8b6904bf17504e6993346e2561f60c385018da74",
+    "size": 1241,
+    "annotations": {
+      "org.opencontainers.image.created": "2026-12-18T17:43:41Z"
+    },
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  },
+  "containerimage.digest": "sha256:3a74be99350afa454338169d8b6904bf17504e6993346e2561f60c385018da74",
+  "image.name": "docker.io/dmitryzhuravlev/trail-supply-frontend:sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q50351893343a1-b50351893343a1"
+}
