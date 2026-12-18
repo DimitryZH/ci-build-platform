@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from ci import online_shop as ci
+from build_output_fixtures import image_archive
 
 REVISION = '87c39c498ebf4b7f9b7347f7b317aae27a0630f3'
 
@@ -63,11 +64,12 @@ class ProducerTests(unittest.TestCase):
 
     def test_argument_array_and_target(self):
         c = self.plan['components'][0]
-        command = ci.build_command(self.plan, c, 'example:tag')
+        command = ci.build_command(self.plan, c, 'example:tag', Path('metadata.json'), Path('image.tar'))
         self.assertIn('SKAFFOLD_GO_GCFLAGS=all=-N -l', command)
         self.assertNotIn('--target', command)
         c['target'] = 'final'
-        self.assertEqual(ci.build_command(self.plan, c, 'tag')[10:12], ['--target', 'final'])
+        command = ci.build_command(self.plan, c, 'tag', Path('metadata.json'), Path('image.tar'))
+        self.assertEqual(command[command.index('--target') + 1], 'final')
         for path in ['../escape', '/abs', 'a/../b', 'C:/abs', 'a\\b']:
             with self.assertRaises(ValueError):
                 ci.safe_path(path)
@@ -96,11 +98,14 @@ class ProducerTests(unittest.TestCase):
             if command[1] == fail or (command[1:3] == ['buildx', 'build'] and fail == 'build'):
                 raise RuntimeError('fake operation failure')
             if command[1:3] == ['buildx', 'build']:
-                self.assertIn('--load', command)
+                self.assertNotIn('--load', command)
                 metadata = Path(command[command.index('--metadata-file') + 1])
                 self.assertFalse(metadata.is_relative_to(Path(cwd).resolve() / ci.WORKLOAD))
-                digest = 'invalid' if fail == 'invalid-build-config' else image['Id']
-                ci.write(metadata, {'containerimage.config.digest': digest})
+                archive = Path(command[command.index('--output') + 1].split('dest=', 1)[1])
+                image['Id'], fields = image_archive(archive, command[command.index('-t') + 1], REVISION)
+                if fail == 'invalid-build-config':
+                    fields['containerimage.config.digest'] = 'invalid'
+                ci.write(metadata, fields)
             if command[1:3] == ['image', 'inspect']:
                 result = copy.deepcopy(image)
                 if '@' not in command[-1] and fail == 'loaded-config':
