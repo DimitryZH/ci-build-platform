@@ -1,0 +1,87 @@
+name: Trail Supply Frontend
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Exact reviewed source, frontend selection and publication destination
+        type: choice
+        options: [trail-supply-v1.0.0-frontend]
+        required: true
+      reviewed:
+        description: I reviewed the exact profile, source planner and Dockerfile
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: platform-runner
+  cancel-in-progress: false
+jobs:
+  request:
+    if: github.repository == 'DimitryZH/ci-build-platform' && github.ref == 'refs/heads/main' && github.actor == 'DimitryZH' && github.triggering_actor == 'DimitryZH' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Reject unreviewed requests, reruns and active capacity chains
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python3 -B -m ci.trail_supply policy --phase request
+      - name: Verify pinned source, release record and both plans before capacity
+        run: python3 -B -m ci.trail_supply request --source "$RUNNER_TEMP/trail-source" --output "$RUNNER_TEMP/trail-request"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: trail-supply-request-${{ github.run_id }}-1
+          path: ${{ runner.temp }}/trail-request/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Request reviewed capacity
+        env:
+          CONTROLLER_URL: ${{ secrets.CLOUD_RUN_CONTROLLER_URL }}
+          CONTROLLER_TOKEN: ${{ secrets.CLOUD_RUN_TOKEN }}
+        run: |
+          test -n "$CONTROLLER_URL" && test -n "$CONTROLLER_TOKEN"
+          if ! curl --silent --fail --output /dev/null --max-time 810 -X POST \
+            -H "X-Controller-Token: $CONTROLLER_TOKEN" -H 'Content-Type: application/json' \
+            --data-binary "@$RUNNER_TEMP/trail-request/controller.json" "$CONTROLLER_URL/run"; then
+            echo 'Controller rejected or failed the request; verify cleanup before a fresh dispatch.' >&2
+            exit 1
+          fi
+  build:
+    needs: request
+    # Partial reruns must fail on hosted capacity before artifacts or credentials.
+    runs-on: ${{ github.run_attempt == 1 && fromJSON('["self-hosted", "gce", "ephemeral"]') || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Reject partial reruns and invalid owner context
+        id: policy
+        run: python3 -B -m ci.trail_supply policy --phase build
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: trail-supply-request-${{ github.run_id }}-1
+          path: ${{ runner.temp }}/trail-request
+      - name: Revalidate request, source bytes and plan before registry credentials
+        run: python3 -B -m ci.trail_supply validate --handoff "$RUNNER_TEMP/trail-request/request.json" --source "$RUNNER_TEMP/trail-build" --output "$RUNNER_TEMP/trail-evidence"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build frontend and verify published image identity
+        run: python3 -B -m ci.trail_supply build --handoff "$RUNNER_TEMP/trail-request/request.json" --source "$RUNNER_TEMP/trail-build" --output "$RUNNER_TEMP/trail-evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && steps.policy.outcome == 'success'
+        with:
+          name: trail-supply-evidence-${{ github.run_id }}-1
+          path: ${{ runner.temp }}/trail-evidence/
+          if-no-files-found: warn
+          retention-days: 90

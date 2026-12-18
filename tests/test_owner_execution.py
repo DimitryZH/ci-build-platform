@@ -153,14 +153,17 @@ class WorkflowOwnerPolicyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 owner_execution.prepare(self.env|{key:value},self.inputs)
 
-    def test_all_legacy_jobs_quarantined_and_only_smoke_can_use_runner(self):
+    def test_legacy_jobs_quarantined_and_smoke_contract_preserved(self):
         paths=list((ROOT/'.github/workflows').glob('*.yml'))
-        self.assertEqual({p.name for p in paths},{'request-runner.yml','build-and-push.yml','platform-smoke.yml'})
+        self.assertEqual({p.name for p in paths},{'request-runner.yml','build-and-push.yml',
+                                                'platform-smoke.yml','trail-supply.yml'})
         for p in paths:
             workflow=yaml.safe_load(p.read_text())
-            if p.name!='platform-smoke.yml':
+            if p.name in ('request-runner.yml', 'build-and-push.yml'):
                 self.assertTrue(all(job.get('if')=='${{ false }}' for job in workflow['jobs'].values()))
                 continue
+            if p.name == 'trail-supply.yml':
+                continue  # Covered by the frontend workflow harness.
             triggers=workflow.get('on',workflow.get(True))
             self.assertEqual(set(triggers),{'workflow_dispatch'})
             job=workflow['jobs']['smoke']

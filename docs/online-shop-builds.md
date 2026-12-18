@@ -16,27 +16,14 @@ Use the configured controller and runner infrastructure, existing Actions secret
 `DOCKERHUB_TOKEN`, and Docker Hub push permission for the selected existing
 repositories. Public Docker Hub pull/token endpoints must be reachable. Runner
 requires Python 3.10+, Git and Docker with Linux/amd64 support. The updated startup
-template installs Python, bounds idle/active runner lifetime to 90 minutes and
-stops the VM through an EXIT trap, including failure paths. Existing provisioned
-templates are not automatically updated by this PR; deployment of that template
-through the normal reviewed infrastructure process is a prerequisite for those
-cleanup improvements. No Terraform deployment was performed for implementation.
-The Online Shop job installs Buildx with `docker/setup-buildx-action` and uses
-`docker buildx build --load` for upstream BuildKit cache mounts. The single-platform
-result is loaded into the local Docker store before the explicit push.
-
-The controller currently runs only `terraform init` and `terraform apply`.
-`terraform/gce-runners/main.tf` declares one persistent named VM and has no
-`desired_status` or explicit start operation. An unchanged apply is not evidence
-that an existing `TERMINATED` VM will boot. Before a fresh request after shutdown,
-the platform operator must establish a working create/start/re-registration path
-through the normal authorized infrastructure process. If that prerequisite cannot
-be established, stop and leave live acceptance pending; repeated dispatches will
-not repair it. This correction does not change Terraform or the controller.
-The deployed controller image/startup metadata were not inspected or updated:
-whether they match the repository's Python/EXIT/timeout template is unknown.
-Verify template version, Python availability, clean runner state and a new
-ephemeral registration for each execution; do not assume a stopped VM is reusable.
+template installs Python, bounds the guest runner to 70 minutes and removes its
+registration on EXIT before deleting the VM. The auto-delete boot disk and
+5400-second GCE DELETE deadline bound residual capacity. The controller uses
+runner-only Terraform with forced replacement, fresh short-lived registration
+and removal tokens, and no persistent stopped-VM restart path. The deployed
+image/template still requires review before any newly authorized live execution.
+See [Trail Supply builds](trail-supply-builds.md) for the separate reviewed
+frontend profile; it does not enable the legacy jobs below.
 
 Dispatch only reviewed requests from the default branch. The selected AML
 revision's Python planner and Dockerfiles execute code; a commit hash establishes
@@ -210,10 +197,10 @@ The initial durable pending record is `docs/evidence/issue-1/status.json`.
 ## Live validation and cleanup
 
 1. After normal review/merge, confirm the default-branch correction revision.
-   Separately confirm controller/secret readiness, deployed startup metadata and
-   the create/start/re-registration prerequisites above. A merge does not repair
-   a stopped VM's lifecycle. Then dispatch the pinned SHA with frontend only using
-   the command above. Do not dispatch solely to exercise a known unavailable flow.
+   The legacy jobs remain quarantined and are not authorized by the separate
+   Trail Supply profile. Review controller authorization and the exact deployed
+   image/template before enabling any legacy path; do not dispatch the command
+   above while those prerequisites remain unmet.
 2. Capture the request URL/attempt and the resulting build URL/attempt. Download
    their exact artifacts. Verify metadata identity against run details and
    independently pull `repository@manifestDigest`; inspect platform/revision and
@@ -221,12 +208,12 @@ The initial durable pending record is `docs/evidence/issue-1/status.json`.
    the retained Buildx config digest and the registry manifest's config digest
    against those IDs. Keep the registry manifest digest as a separate identity.
 3. Observe runner deregistration via GitHub Actions runner settings/API. Separately
-   check VM status `TERMINATED` using authorized GCP access and inspect serial or
-   shutdown logs. Record sanitized timestamps/observations; Actions success alone
-   does not establish VM shutdown. The VM resource persists by design.
+   confirm VM and auto-delete disk absence and ephemeral IP release using
+   authorized GCP access. Record sanitized timestamps/observations; Actions
+   success alone does not establish cleanup. A stopped VM is not clean capacity.
 4. If the consumer gate rejects a handoff or capacity never registers, inspect
    restricted controller/serial logs. The updated startup script bounds orphan
-   lifetime; older deployed templates may require normal operator shutdown.
+   lifetime; forced termination may rely on the absolute GCE DELETE deadline.
    Cancellation, forced termination or loss of the runner can interrupt artifact
    upload; inspect registry state before retrying and record the gap.
 5. Commit sanitized durable evidence and explicitly reassess each live acceptance
@@ -238,5 +225,5 @@ metadata/artifacts and controller capacity, and use disposable local Git
 repositories. Workflow tests read the actual YAML, execute the production policy,
 request and validation CLI, and check routing, artifact names, rejection ordering,
 cross-request isolation and fresh-dispatch recovery with restored capacity.
-They do not prove that the deployed controller restarts a stopped VM, or provide
-new live evidence for the correction. Run actionlint and `git diff --check` too.
+They do not prove deployed lifecycle behavior or provide new live publication
+evidence. Run actionlint and `git diff --check` too.

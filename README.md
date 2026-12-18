@@ -17,6 +17,11 @@ The project demonstrates practical Platform Engineering and CI concepts, includi
 
 > **Current operating mode:** owner-only deployment preparation. Provisioning is disabled by default. Platform smoke requires a reviewed workload SHA and separate deployment approval; legacy request/build jobs are retained but quarantined.
 
+The frontend-only [Trail Supply profile](docs/trail-supply-builds.md) adds a
+separately pinned manual execution path. It verifies the selected source release,
+build inputs and Docker Hub publication identity. Its controller workflow pin is
+empty by default; deployment and live publication acceptance remain pending.
+
 The retained legacy flow supports sample and explicit AML Online Shop build requests.
 See [Online Shop builds](docs/online-shop-builds.md) for request inputs, immutable
 handoff, publication metadata and post-merge live validation. Initial Online Shop
@@ -30,9 +35,9 @@ roots/states. The controller applies only runner state; platform deployment
 creates no VM. Provisioning stays disabled until trusted-workflow isolation
 is reviewed. See [the deployment guide](docs/deployment_guide.md).
 
-The prepared execution path permits only owner-dispatched platform smoke with
-an explicitly reviewed workload SHA. Legacy request/build jobs are quarantined
-pending a separate integration review; their implementation is retained.
+Prepared execution paths are owner-dispatched Platform Smoke and the separately
+reviewed Trail Supply frontend profile. They share singleton runner capacity.
+Legacy request/build jobs remain quarantined; their implementation is retained.
 
 
 ### Core Components

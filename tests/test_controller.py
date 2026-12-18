@@ -167,7 +167,10 @@ class ControllerTests(unittest.TestCase):
         process.wait.return_value = 0
         process.__enter__ = Mock(return_value=process)
         process.__exit__ = Mock(return_value=False)
-        with patch.dict(os.environ, {'GITHUB_PAT': 'inherited-pat', 'TF_LOG': 'TRACE'}), \
+        # Replacing the mapping avoids dropping inherited empty Git config values
+        # when patch.dict restores the Windows process environment.
+        with patch.object(controller.os, 'environ', dict(os.environ) | {
+                'GITHUB_PAT': 'inherited-pat', 'TF_LOG': 'TRACE'}), \
                 patch.object(controller.subprocess, 'Popen', return_value=process) as popen:
             controller.Terraform().provision(self.config, self.cloud, ('reg', 'remove'))
         self.assertEqual(popen.call_count, 2)

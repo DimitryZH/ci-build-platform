@@ -1,6 +1,7 @@
 """Single runner lifecycle. Only the runner root is present in the runtime image."""
 from flask import Flask, request, jsonify
 import hmac
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+TRAIL_PROFILE = json.loads((Path(__file__).with_name('trail-profile.json')).read_bytes())
+TRAIL_PROFILE_SHA256 = hashlib.sha256(
+    (json.dumps(TRAIL_PROFILE, sort_keys=True, indent=2) + '\n').encode()).hexdigest()
 
 
 class Busy(Exception):
@@ -77,12 +82,23 @@ class Cloud:
         owner = 'DimitryZH'
         if self.repo != owner + '/ci-build-platform' or not isinstance(body, dict):
             raise UntrustedRequest()
-        if set(body) != {'run_id', 'workload_sha'} or type(body['run_id']) is not int or body['run_id'] <= 0:
+        if type(body.get('run_id')) is not int or body['run_id'] <= 0:
             raise UntrustedRequest()
-        approved = self.config.get('APPROVED_WORKLOAD_SHA', '')
-        workflow_sha = self.config.get('APPROVED_WORKFLOW_SHA', '')
-        if (not re.fullmatch('[0-9a-f]{40}', approved) or body['workload_sha'] != approved or
-                not re.fullmatch('[0-9a-f]{40}', workflow_sha)):
+        if set(body) == {'run_id', 'workload_sha'}:
+            approved = self.config.get('APPROVED_WORKLOAD_SHA', '')
+            workflow_sha = self.config.get('APPROVED_WORKFLOW_SHA', '')
+            workflow_path = '.github/workflows/platform-smoke.yml'
+            if not re.fullmatch('[0-9a-f]{40}', approved) or body['workload_sha'] != approved:
+                raise UntrustedRequest()
+        else:
+            # The image contains the reviewed source/plan/destination allowlist.
+            # A caller cannot authorize another source by supplying its own hash.
+            if type(body.get('request_version')) is not int or body != dict(request_version=2, run_id=body['run_id'],
+                            profile=TRAIL_PROFILE['profile'], profile_sha256=TRAIL_PROFILE_SHA256):
+                raise UntrustedRequest()
+            workflow_sha = self.config.get('APPROVED_TRAIL_WORKFLOW_SHA', '')
+            workflow_path = '.github/workflows/trail-supply.yml'
+        if not re.fullmatch('[0-9a-f]{40}', workflow_sha):
             raise UntrustedRequest()
         base = 'https://api.github.com/repos/' + self.repo
         repo = self.call(base, github=True)
@@ -108,7 +124,7 @@ class Cloud:
                 run.get('actor', {}).get('login') != owner or run.get('triggering_actor', {}).get('login') != owner or
                 run.get('repository', {}).get('full_name') != self.repo or
                 run.get('head_repository', {}).get('full_name') != self.repo or
-                run.get('path') != '.github/workflows/platform-smoke.yml' or run.get('head_branch') != 'main' or
+                run.get('path') != workflow_path or run.get('head_branch') != 'main' or
                 run.get('head_sha') != workflow_sha or
                 run.get('head_sha') != main.get('commit', {}).get('sha')):
             raise UntrustedRequest()

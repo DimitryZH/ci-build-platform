@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: platform-smoke
+  group: platform-runner
   cancel-in-progress: false
 jobs:
   request:

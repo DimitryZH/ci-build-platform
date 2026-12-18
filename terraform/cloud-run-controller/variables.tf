@@ -14,3 +14,4 @@ variable "controller_image" { type = string }
 variable "trusted_workflows_approved" { type = bool }
 variable "approved_workload_sha" { type = string }
 variable "approved_workflow_sha" { type = string }
+variable "approved_trail_workflow_sha" { type = string }
