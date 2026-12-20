@@ -14,9 +14,10 @@ import urllib.request
 
 # Keep direct legacy CLI invocation working as well as python -m ci.trail_supply.
 if __package__:
-    from . import build_output
+    from . import build_output, git_diagnostics
 else:
     import build_output
+    import git_diagnostics
 
 sys.dont_write_bytecode = True
 REPOSITORY = 'https://github.com/DimitryZH/application-modernization-lab'
@@ -41,12 +42,14 @@ def write(path, value):
     Path(path).write_bytes(encoded(value))
 
 
-def run(args, cwd=None):
+def run(args, cwd=None, input=None, git_stage='git'):
+    if args[0] == 'git':
+        return git_diagnostics.run(args, cwd=cwd, input=input, stage=git_stage)
     return subprocess.check_output(args, cwd=cwd, stderr=subprocess.PIPE)
 
 
-def git(root, *args):
-    return run(['git', '-C', str(root), *args])
+def git(root, *args, stage='git'):
+    return run(['git', '-C', str(root), *args], git_stage=stage)
 
 
 def selection(inputs):
@@ -121,13 +124,13 @@ def check_capacity_window(run_id, fetch_runs):
 
 def materialize(root, revision, workload=WORKLOAD):
     require(not root.exists(), 'source directory must be new')
-    run(['git', 'init', str(root)])
-    git(root, 'config', 'core.autocrlf', 'false')
-    git(root, 'config', 'core.hooksPath', '/dev/null')
-    git(root, 'remote', 'add', 'origin', REPOSITORY + '.git')
-    git(root, 'fetch', '--depth=1', 'origin', revision)
-    git(root, '-c', 'core.autocrlf=false', 'checkout', '--detach', 'FETCH_HEAD')
-    require(git(root, 'rev-parse', 'HEAD').decode().strip() == revision, 'checkout HEAD mismatch')
+    run(['git', 'init', str(root)], git_stage='source-init')
+    git(root, 'config', 'core.autocrlf', 'false', stage='source-config')
+    git(root, 'config', 'core.hooksPath', '/dev/null', stage='source-config')
+    git(root, 'remote', 'add', 'origin', REPOSITORY + '.git', stage='source-remote')
+    git(root, 'fetch', '--depth=1', 'origin', revision, stage='source-fetch')
+    git(root, '-c', 'core.autocrlf=false', 'checkout', '--detach', 'FETCH_HEAD', stage='source-checkout')
+    require(git(root, 'rev-parse', 'HEAD', stage='source-head').decode().strip() == revision, 'checkout HEAD mismatch')
     verify_checkout(root, revision, workload)
 
 
@@ -140,21 +143,20 @@ def safe_path(value):
 
 
 def verify_checkout(root, revision, workload=WORKLOAD):
-    require(git(root, 'rev-parse', 'HEAD').decode().strip() == revision, 'source HEAD mismatch')
-    require(not git(root, 'status', '--porcelain', '--untracked-files=all', '--ignored').strip(),
+    require(git(root, 'rev-parse', 'HEAD', stage='source-head').decode().strip() == revision, 'source HEAD mismatch')
+    require(not git(root, 'status', '--porcelain', '--untracked-files=all', '--ignored', stage='source-status').strip(),
             'source checkout must be clean, including ignored files')
     # Git status normalizes text; compare actual bytes, including the planner itself.
     entries = []
-    for row in git(root, 'ls-tree', '-rz', revision, '--', workload).split(b'\0'):
+    for row in git(root, 'ls-tree', '-rz', revision, '--', workload, stage='source-tree').split(b'\0'):
         if not row:
             continue
         metadata, name = row.split(b'\t')
         mode, kind, oid = metadata.decode().split()
         require(mode in ('100644', '100755') and kind == 'blob', 'non-regular workload input')
         entries.append((name, oid))
-    batch = subprocess.run(['git', '-C', str(root), 'cat-file', '--batch'],
-                           input=''.join(oid + '\n' for _, oid in entries).encode(),
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True).stdout
+    batch = run(['git', '-C', str(root), 'cat-file', '--batch'],
+                input=''.join(oid + '\n' for _, oid in entries).encode(), git_stage='source-blobs')
     offset = 0
     for name, oid in entries:
         end = batch.index(b'\n', offset)
@@ -173,7 +175,8 @@ def prepare(root, request):
     spec = importlib.util.spec_from_file_location('aml_plan', planner)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    plan = module.plan(root, revision, request['components'], request['platform'], request['buildArguments'])
+    with git_diagnostics.operation('legacy-plan-git'):
+        plan = module.plan(root, revision, request['components'], request['platform'], request['buildArguments'])
     require(plan['planVersion'] == 1 and plan['contractVersion'] == 1 and
             plan['repository'] == REPOSITORY and plan['workloadPath'] == WORKLOAD and
             plan['sourceRevision'] == revision and plan['toolingRevision'] == revision and
@@ -342,9 +345,12 @@ def _publish(root, data, build, output, execute, registry_factory, prepare_sourc
 
 
 def record_failure(output, error):
-    write(output / 'failure.json', dict(status='failed', errorType=type(error).__name__,
+    record = dict(status='failed', errorType=type(error).__name__,
           diagnostic=str(error) if isinstance(error, ValueError)
-          else 'Inspect operation and restricted infrastructure logs'))
+          else 'Inspect operation and restricted infrastructure logs')
+    if isinstance(error, git_diagnostics.GitError):
+        record['git'] = error.details
+    write(output / 'failure.json', record)
 
 
 def publish(root, data, build, output, execute=run, registry_factory=Registry, prepare_source=None):

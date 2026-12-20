@@ -148,10 +148,34 @@ on `dc52656`, verified the export and loaded it, then failed before push because
 containerd's inspected `.Id` was the manifest digest rather than the config hash.
 Both attempts cleaned up automatically and returned the gate to false; the
 repository remained empty. See [sanitized failure evidence](evidence/issue-3/50386972197-1/status.json).
-The store-aware correction has offline regression coverage, including exact raw
-manifest/config hashes from the second attempt. A new authorized live acceptance
-remains pending. Review current-main workflow pins before dispatching the correction.
-Controller/profile, IAM, runner lifecycle and workflow authorization are unchanged.
+The store-aware correction was accepted in [run 50408381980](https://github.com/DimitryZH/ci-build-platform/actions/runs/50408381980):
+frontend publication, independent raw manifest/config checks, immutable pull and
+automatic cleanup passed; the gate returned to false. Its index remains partial,
+1/11, complete=false. See [publication evidence](evidence/issue-3/50408381980-1/status.json).
+
+The later [run 50676310478](https://github.com/DimitryZH/ci-build-platform/actions/runs/50676310478)
+failed in hosted source checks before capacity or publication. The only original
+diagnostic is `CalledProcessError`; neither the failing Git command nor stderr
+was retained, so the root cause cannot be established retrospectively. GCP
+preflight and gate-on/off applies succeeded. See [failure evidence](evidence/issue-3/50676310478-1/status.json).
+
+Git failures now report an allowlisted stage, numeric exit code (null if Git could
+not start) and fixed category
+(dns, tls, authentication, missing-ref, transport, local-repository, unclassified,
+or process-unavailable). Stage labels distinguish source setup/fetch/checkout,
+release tag/handoff reads and full/selection planner Git failures. Categories are
+hints derived from bounded stderr matching, not proof of root cause. Commands,
+URLs, paths, refs, stdout, stderr, environment and credentials are never copied
+into the diagnostic. Unknown messages remain unclassified. No automatic retry,
+login, TLS bypass or identity-policy change is introduced.
+
+Hosted request Git failures retain only `failure.json` as
+`trail-supply-request-failure-<run-id>-1` for 30 days. It contains fixed diagnostic
+metadata, not a valid request/controller payload. The separate upload uses
+`failure()`; normal request upload, controller capacity request and build remain
+blocked by the failed request. Build-side failures retain the same safe Git fields
+through the existing evidence path. The failure artifact is not a success record.
+Review current-main workflow pins before any separately authorized dispatch.
 
 ## Offline checks
 

@@ -45,9 +45,9 @@ def source_metadata(root, fetch=True):
     """Resolve the release tag and read the record without changing the source checkout."""
     if fetch:
         producer.git(root, 'fetch', '--depth=1', 'origin',
-                     'refs/tags/' + PROFILE['sourceTag'] + ':refs/tags/' + PROFILE['sourceTag'])
-        producer.git(root, 'fetch', '--depth=1', 'origin', PROFILE['handoffRevision'])
-    resolved = producer.git(root, 'rev-parse', 'refs/tags/' + PROFILE['sourceTag'] + '^{commit}')
+                     'refs/tags/' + PROFILE['sourceTag'] + ':refs/tags/' + PROFILE['sourceTag'], stage='release-tag-fetch')
+        producer.git(root, 'fetch', '--depth=1', 'origin', PROFILE['handoffRevision'], stage='handoff-fetch')
+    resolved = producer.git(root, 'rev-parse', 'refs/tags/' + PROFILE['sourceTag'] + '^{commit}', stage='release-tag-resolve')
     producer.require(resolved.decode().strip() == PROFILE['sourceRevision'], 'source tag drift')
     raw = release_bytes(root)
     producer.require(producer.sha(raw) == PROFILE['releaseRecordSha256'], 'release record drift')
@@ -62,7 +62,7 @@ def source_metadata(root, fetch=True):
 
 def release_bytes(root):
     return producer.git(root, 'show', PROFILE['handoffRevision'] + ':' +
-                        PROFILE['workloadPath'] + '/source-release.json')
+                        PROFILE['workloadPath'] + '/source-release.json', stage='release-record-read')
 
 
 def plans(root):
@@ -74,8 +74,10 @@ def plans(root):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     contract = json.loads((root / workload / 'build.contract.json').read_bytes())
-    full = module.plan(root, revision, [c['id'] for c in contract['components']], PROFILE['platform'])
-    selected = module.plan(root, revision, PROFILE['components'], PROFILE['platform'])
+    with producer.git_diagnostics.operation('full-plan-git'):
+        full = module.plan(root, revision, [c['id'] for c in contract['components']], PROFILE['platform'])
+    with producer.git_diagnostics.operation('selection-plan-git'):
+        selected = module.plan(root, revision, PROFILE['components'], PROFILE['platform'])
     for plan, expected_hash in ((full, PROFILE['fullPlanSha256']),
                                 (selected, PROFILE['selectionPlanSha256'])):
         producer.require(producer.sha(producer.encoded(plan)) == expected_hash, 'plan identity mismatch')
@@ -171,10 +173,14 @@ def main():
                 workflow, page, os.environ['GH_READ_TOKEN']))
         return
     if args.operation == 'request':
-        producer.materialize(args.source, PROFILE['sourceRevision'], PROFILE['workloadPath'])
-        source_metadata(args.source)
-        data = envelope(args.source, reference)
         args.output.mkdir(parents=True, exist_ok=False)
+        try:
+            producer.materialize(args.source, PROFILE['sourceRevision'], PROFILE['workloadPath'])
+            source_metadata(args.source)
+            data = envelope(args.source, reference)
+        except producer.git_diagnostics.GitError as error:
+            producer.record_failure(args.output, error)
+            raise
         producer.write(args.output / 'request.json', data)
         producer.write(args.output / 'controller.json', controller_request(reference))
         return
