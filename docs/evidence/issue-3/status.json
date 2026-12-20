@@ -9,10 +9,10 @@
   "fullPlanSha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8",
   "selectionPlanSha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9",
   "offlineValidation": {
-    "uniqueTestsPassed": 89,
+    "uniqueTestsPassed": 91,
     "hostDiscovery": {
-      "testsRun": 89,
-      "passed": 84,
+      "testsRun": 91,
+      "passed": 86,
       "skippedLinuxStartup": 5
     },
     "linuxStartup": {
@@ -31,9 +31,27 @@
     "terraformFmt": "passed",
     "safeGitDiagnosticsRegression": "passed",
     "linuxGitDiagnostics": {
-      "testsRun": 8,
+      "testsRun": 10,
       "passed": 8,
+      "skippedPinnedPlannerTests": 2,
       "network": "none"
+    },
+    "pinnedPlannerSpawnFailures": {
+      "testsRun": 2,
+      "passed": 2,
+      "executedOn": "host with Git and pinned offline source",
+      "stages": [
+        "full-plan-git",
+        "selection-plan-git"
+      ],
+      "errors": [
+        "FileNotFoundError",
+        "PermissionError",
+        "OSError"
+      ],
+      "safeFailureArtifact": true,
+      "nullExitCode": true,
+      "originalExceptionSuppressed": true
     }
   },
   "controllerDeployment": "verified-with-execution-disabled",

@@ -38,12 +38,11 @@ def operation(stage):
         yield
     except subprocess.CalledProcessError as error:
         raise GitError(stage, error.returncode, category(error.stderr)) from None
+    except OSError:
+        raise GitError(stage, None, 'process-unavailable') from None
 
 
 def run(command, cwd=None, input=None, stage='git'):
     with operation(stage):
-        try:
-            return subprocess.run(command, cwd=cwd, input=input, stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE, check=True).stdout
-        except OSError:
-            raise GitError(stage, None, 'process-unavailable') from None
+        return subprocess.run(command, cwd=cwd, input=input, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, check=True).stdout

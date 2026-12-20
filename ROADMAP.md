@@ -1,6 +1,6 @@
 # CI Build Platform Roadmap
 
-Last reviewed: 2026-12-18. Current main: `149f9b3a4192cfe2a95ef73faaf603a2a8f14961` (merged PR #7).
+Reviewed main baseline: `939580a50752b4329c4a6b18a426830af76faae4` (merged PR #9). PR #10 adds offline-validated Git failure diagnostics; its live acceptance remains pending.
 
 ## Release direction
 
@@ -11,7 +11,7 @@ The target is a capability commitment, not a release announcement. Changes merge
 | Track | Current status | Completion gate |
 |---|---|---|
 | Platform foundation and runner lifecycle | Accepted for sample smoke | Two successful fresh-capacity cycles with independently observed automatic cleanup |
-| Trail Supply frontend | Implementation merged in PR #7; Linux startup tests passed; controller deployed with execution disabled; live frontend publication pending | Real build, push, digest verification, retained results and cleanup |
+| Trail Supply frontend | Publication verified in run 50408381980, partial 1/11; later run 50676310478 failed before capacity; gate=false | Preserve verified publication evidence and accept another fresh-capacity cycle under separate authorization |
 | Complete Trail Supply publication | Pending; tracked by issue #3 | All 11 source components, complete publication index and reusable source/build associations |
 | Two-build concurrency | Planned; design and implementation pending | Two overlapping builds, a third accepted request waiting at capacity, execution isolation and cleanup |
 | v0.2.0 publication | Pending | Both complete Trail Supply publication and concurrent-execution acceptance |
@@ -67,15 +67,13 @@ Selected application baseline:
 
 The checked-in reviewed profile and AML contract/planner are authoritative. Do not copy these coordination values into a second executable inventory.
 
-Preparation verified at current main: all five Linux startup tests passed in the
-locally built controller with networking disabled. The local linux/amd64 image,
-embedded source/profile hashes, non-root execution, runner Terraform validation
-and closed-gate behavior passed. The controller image has since been published to Artifact Registry and verified
-by manifest digest. The reviewed gate-false deployment plan has been applied; Cloud Run is Ready
-with the verified digest and current-main workflow pins. Canonical platform
-plan is no-op. No frontend application image has been built or published.
-The historical offline status record retains its original skipped-test context;
-new operational evidence remains private until the next appropriate evidence PR.
+Platform preparation and deployment were verified before the accepted frontend run:
+all five Linux startup tests passed in the local controller with networking disabled.
+The controller image was published to Artifact Registry and deployed by verified
+digest. At the latest operational check, Cloud Run was Ready with gate=false,
+both workflow pins at the reviewed main baseline, no capacity or active locks,
+and canonical Terraform no-op. Sanitized publication and failure evidence are
+retained in this PR; raw operational logs remain private.
 
 Frontend publication acceptance passed in [run 50408381980](https://github.com/DimitryZH/ci-build-platform/actions/runs/50408381980) on `939580a`, including independent manifest/config verification, immutable pull and automatic cleanup. Its index remains partial, frontend 1/11, complete=false; this does not complete issue #3 or establish a new release.
 
@@ -85,11 +83,11 @@ Earlier attempts [50351893343](https://github.com/DimitryZH/ci-build-platform/ac
 
 Remaining work:
 
-1. Keep execution disabled while resolving publication prerequisites and preparing a separately authorized frontend acceptance step. Controller deployment is complete; it is not live application acceptance.
-2. Reconfirm exact merged workflow/source identities and publication credentials at execution time. Scoped Docker Hub pull/push grant was observed and both Actions publisher secrets were updated from the validated owner-supplied PAT. The public frontend repository now exists and is empty. These prerequisites are ready; live publication still requires a separate bounded acceptance authorization.
-3. Run one explicitly authorized frontend dispatch on fresh capacity. Verify push, manifest retrieval by digest, config/image identity, platform and OCI source revision.
-4. Retain actual request/build identities, plans, result files and failure evidence. The frontend index remains explicitly partial: **1 of 11**.
-5. Independently observe automatic VM, disk, address and runner cleanup and absence of live locks. Then validate another fresh dispatch under a separate bounded acceptance step.
+1. Keep execution disabled while reviewing and merging the safe Git diagnostics. They address an evidence gap, not a proven cause or successful rerun of 50676310478.
+2. Reconfirm the merged main, both reviewed workflow pins, controller digest/health and publication credentials before a separately authorized cycle. The public frontend repository contains the verified run-specific publication; existing PAT pull/push access was checked without changing credentials.
+3. Under separate authorization, perform one fresh frontend dispatch and verify source checks, build/push, manifest/config identities, retained artifacts and normal automatic cleanup. Do not rerun or redispatch on failure.
+4. Preserve the successful run 50408381980 associations and the later failed cycle separately. Every frontend-only index remains explicitly partial: **1 of 11**. A missing or failed diagnostic artifact cannot establish successful acceptance.
+5. Complete the remaining fresh-capacity acceptance and proceed through the reviewed all-eleven-component publication track below. No complete workload acceptance or release readiness is claimed.
 
 Acceptance requires executed evidence. Offline registry fakes and a merged workflow are not live publication acceptance. Do not retry an ambiguous provisioning/publication failure automatically.
 

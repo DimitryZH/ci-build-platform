@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -111,3 +112,66 @@ class GitDiagnosticTests(unittest.TestCase):
         self.assertNotIn('if', capacity)  # Default success() blocks a failed request.
         self.assertLess(steps.index(diagnostic), steps.index(capacity))
         self.assertEqual(workflow['jobs']['build']['needs'], 'request')
+
+
+@unittest.skipUnless(os.environ.get('TRAIL_SUPPLY_SOURCE'), 'Set TRAIL_SUPPLY_SOURCE to a pinned offline checkout')
+class PinnedPlannerSpawnTests(unittest.TestCase):
+    def exercise(self, failing_call, stage):
+        source = Path(os.environ['TRAIL_SUPPLY_SOURCE']).resolve()
+        original = trail.importlib.util.module_from_spec
+        for error_type in (FileNotFoundError, PermissionError, OSError):
+            with self.subTest(stage=stage, error=error_type.__name__), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                event = root / 'event.json'
+                event.write_text('{"inputs": {}}')
+                output = root / 'output'
+                calls = []
+
+                def module_from_spec(spec):
+                    module = original(spec)
+                    real_exec = spec.loader.exec_module
+
+                    def execute(target):
+                        real_exec(target)
+                        real_plan = target.plan
+
+                        def plan(*args, **kwargs):
+                            calls.append(len(calls) + 1)
+                            if len(calls) == failing_call:
+                                # Inject at the real pinned planner's Git spawn,
+                                # after ordinary checkout verification passed.
+                                with patch.object(target.subprocess, 'check_output', side_effect=error_type(SECRET)):
+                                    return real_plan(*args, **kwargs)
+                            return real_plan(*args, **kwargs)
+
+                        target.plan = plan
+
+                    spec.loader.exec_module = execute
+                    return module
+
+                with patch.object(sys, 'argv', ['trail', 'request', '--source', str(source), '--output', str(output)]), \
+                        patch.object(trail.os, 'environ', dict(trail.os.environ, GITHUB_EVENT_PATH=str(event))), \
+                        patch.object(trail, 'policy', return_value={}), \
+                        patch.object(producer, 'materialize'), \
+                        patch.object(trail, 'source_metadata'), \
+                        patch.object(trail.importlib.util, 'module_from_spec', side_effect=module_from_spec):
+                    try:
+                        trail.main()
+                    except diag.GitError as error:
+                        rendered = ''.join(traceback.format_exception(error))
+                        self.assertEqual(error.details, dict(stage=stage, exitCode=None, category='process-unavailable'))
+                        self.assertTrue(error.__suppress_context__)
+                    else:
+                        self.fail('Planner spawn failure did not fail the request safely')
+                self.assertEqual(len(calls), failing_call)
+                self.assertEqual([p.name for p in output.iterdir()], ['failure.json'])
+                record = json.loads((output / 'failure.json').read_bytes())
+                self.assertEqual(record['git'], dict(stage=stage, exitCode=None, category='process-unavailable'))
+                self.assertEqual(record['status'], 'failed')
+                self.assertNotIn(SECRET, rendered + json.dumps(record))
+
+    def test_full_planner_spawn_failure_retains_safe_request_artifact(self):
+        self.exercise(1, 'full-plan-git')
+
+    def test_selection_planner_spawn_failure_retains_safe_request_artifact(self):
+        self.exercise(2, 'selection-plan-git')
