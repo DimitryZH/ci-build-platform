@@ -2,3 +2,7 @@
 *.tf text eol=lf
 *.hcl text eol=lf
 Dockerfile text eol=lf
+
+# Preserve exact retained evidence bytes across Windows/Linux checkouts.
+docs/evidence/issue-3/50408381980-1/*.json -text
+docs/evidence/issue-3/50694286565-1/*.json -text

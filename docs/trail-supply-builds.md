@@ -159,6 +159,14 @@ diagnostic is `CalledProcessError`; neither the failing Git command nor stderr
 was retained, so the root cause cannot be established retrospectively. GCP
 preflight and gate-on/off applies succeeded. See [failure evidence](evidence/issue-3/50676310478-1/status.json).
 
+A later new dispatch [50694286565](https://github.com/DimitryZH/ci-build-platform/actions/runs/50694286565)
+on `5e4d56f` passed the frontend path on another fresh runner/VM/disk, independently
+verified its registry digest/config and cleaned up automatically. Both cycles are
+retained in the [sanitized evidence bundle](evidence/issue-3/README.md), each with
+partial frontend-only index (1/11), final gate=false and canonical Terraform no-op.
+The successful request skipped the Git-failure artifact branch; its deliberate
+live acceptance remains pending and the older failure's cause remains unknown.
+
 Git failures now report an allowlisted stage, numeric exit code (null if Git could
 not start) and fixed category
 (dns, tls, authentication, missing-ref, transport, local-repository, unclassified,

@@ -1,0 +1,134 @@
+{
+  "evidenceVersion": 2,
+  "runId": 50694286565,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50694286565",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "5e4d56f80ce7b5d12158460e60ae642b1ab32ca1",
+  "profile": "trail-supply-v1.0.0-frontend",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "frontend-publication-verified",
+  "image": {
+    "configDigest": "sha256:83d298f0b5d8642b90acc9e9103292064a8e0d26311c836246fb8cdccd4c778d",
+    "indexDigest": null,
+    "localImageId": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
+    "manifestDigest": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
+    "pulledImageId": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-frontend",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q50694286565a1-b50694286565a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "candidateId": "trail-supply-1.0.0-candidate-50694286565",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "frontend"
+    ],
+    "expectedComponentCount": 11
+  },
+  "artifacts": [
+    {
+      "id": 17393587151,
+      "name": "trail-supply-request-50694286565-1",
+      "digest": "sha256:7b78220bad692d172d963891f761fadfcd62aecc3cb302c909bfeb4cf46655ac",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17393383435,
+      "name": "trail-supply-evidence-50694286565-1",
+      "digest": "sha256:d9bc7e38cbb28deef9c5292f503677120cd3be0498c920bee9a49da90397ab54",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "buildx-identity.json",
+      "sha256": "0590a30a8bdbeecd5b5145c0c2aea4b3eed4160dde58c044de4dcfac8ed139fd"
+    },
+    {
+      "path": "frontend.export-config.json",
+      "sha256": "83d298f0b5d8642b90acc9e9103292064a8e0d26311c836246fb8cdccd4c778d"
+    },
+    {
+      "path": "frontend.export-manifest.json",
+      "sha256": "217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987"
+    },
+    {
+      "path": "frontend.result.json",
+      "sha256": "599f24ef60ecf835677684098fdcf467bcce58cd7eb47653302c6257de1b95ea"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe"
+    },
+    {
+      "path": "registry-manifest.json",
+      "sha256": "217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "f2cf871a0a001d9992293c1336e108ed85a13efa69dc066cc9f30878c7e7fa35"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:83d298f0b5d8642b90acc9e9103292064a8e0d26311c836246fb8cdccd4c778d",
+    "operatorInspectAbsentDefaultsNormalized": [
+      "User",
+      "Cmd",
+      "Volumes",
+      "OnBuild"
+    ]
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "6655093686948715924",
+    "diskId": "6276355460673428884",
+    "runnerId": 27,
+    "vmCreatedAt": "2026-12-20T15:23:39.556-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:ae721374af590091fee35b6ebe2515f0740398154943a4e4e4d676db7361a754",
+    "bothWorkflowPins": "5e4d56f80ce7b5d12158460e60ae642b1ab32ca1",
+    "iamUnchanged": true,
+    "secretsUnchanged": true
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "gitFailureDiagnosticBranch": "not-exercised-on-success",
+  "limitations": [
+    "Frontend only, partial 1/11 and complete=false; no complete workload/runtime acceptance or release.",
+    "Raw logs, full Buildx environment, credentials, state/tfplans and cloud resource URLs remain private."
+  ]
+}

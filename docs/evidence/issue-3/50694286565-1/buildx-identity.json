@@ -1,0 +1,13 @@
+{
+  "containerimage.digest": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
+  "containerimage.config.digest": "sha256:83d298f0b5d8642b90acc9e9103292064a8e0d26311c836246fb8cdccd4c778d",
+  "containerimage.descriptor": {
+    "digest": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
+    "size": 1241,
+    "mediaType": "application/vnd.oci.image.manifest.v1+json",
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  }
+}

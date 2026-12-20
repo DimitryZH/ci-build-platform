@@ -1,6 +1,6 @@
 # CI Build Platform Roadmap
 
-Reviewed main baseline: `939580a50752b4329c4a6b18a426830af76faae4` (merged PR #9). PR #10 adds offline-validated Git failure diagnostics; its live acceptance remains pending.
+Reviewed main baseline: `5e4d56f80ce7b5d12158460e60ae642b1ab32ca1` (owner-merged PR #10). Successful frontend cycles 50408381980 and 50694286565 are retained as sanitized evidence; component coverage remains partial 1/11. The Git-failure diagnostic branch has not been exercised live.
 
 ## Release direction
 
@@ -11,7 +11,7 @@ The target is a capability commitment, not a release announcement. Changes merge
 | Track | Current status | Completion gate |
 |---|---|---|
 | Platform foundation and runner lifecycle | Accepted for sample smoke | Two successful fresh-capacity cycles with independently observed automatic cleanup |
-| Trail Supply frontend | Publication verified in run 50408381980, partial 1/11; later run 50676310478 failed before capacity; gate=false | Preserve verified publication evidence and accept another fresh-capacity cycle under separate authorization |
+| Trail Supply frontend | Two successful cycles with distinct fresh capacity, verified publication and automatic cleanup; partial 1/11; gate=false | Completed for the frontend slice; extend through reviewed all-eleven publication |
 | Complete Trail Supply publication | Pending; tracked by issue #3 | All 11 source components, complete publication index and reusable source/build associations |
 | Two-build concurrency | Planned; design and implementation pending | Two overlapping builds, a third accepted request waiting at capacity, execution isolation and cleanup |
 | v0.2.0 publication | Pending | Both complete Trail Supply publication and concurrent-execution acceptance |
@@ -73,21 +73,23 @@ The controller image was published to Artifact Registry and deployed by verified
 digest. At the latest operational check, Cloud Run was Ready with gate=false,
 both workflow pins at the reviewed main baseline, no capacity or active locks,
 and canonical Terraform no-op. Sanitized publication and failure evidence are
-retained in this PR; raw operational logs remain private.
+retained in the [frontend evidence bundle](docs/evidence/issue-3/README.md); raw operational logs remain private.
 
 Frontend publication acceptance passed in [run 50408381980](https://github.com/DimitryZH/ci-build-platform/actions/runs/50408381980) on `939580a`, including independent manifest/config verification, immutable pull and automatic cleanup. Its index remains partial, frontend 1/11, complete=false; this does not complete issue #3 or establish a new release.
 
-The later fresh acceptance [run 50676310478](https://github.com/DimitryZH/ci-build-platform/actions/runs/50676310478) failed in hosted source checks before capacity. Only `CalledProcessError` was retained, so the exact Git cause remains unconfirmed. No new image was published; gate=false, Cloud Run Ready, empty capacity and canonical Terraform no-op were verified. Safe Git diagnostics and offline regression address the evidence gap; no successful rerun is claimed.
+Between the successful cycles, fresh acceptance [run 50676310478](https://github.com/DimitryZH/ci-build-platform/actions/runs/50676310478) failed in hosted source checks before capacity. Only `CalledProcessError` was retained, so the exact Git cause remains unconfirmed. No new image was published; gate=false, Cloud Run Ready, empty capacity and canonical Terraform no-op were verified. Safe Git diagnostics and offline regression were merged in PR #10. Its exact historical cause remains unknown; no rerun of this failed attempt was performed.
+
+A new dispatch [run 50694286565](https://github.com/DimitryZH/ci-build-platform/actions/runs/50694286565) on `5e4d56f` passed source preparation, build/push, independent raw manifest/config and immutable-pull checks, and automatic cleanup. Its VM, disk and runner IDs differ from run 50408381980, completing the subsequent fresh-capacity criterion for the frontend slice. Both runs returned gate=false, Cloud Run Ready and canonical Terraform no-op. Both publication indexes remain partial, frontend 1/11, complete=false. The successful request did not execute the Git-failure diagnostic branch and does not prove the cause of 50676310478.
 
 Earlier attempts [50351893343](https://github.com/DimitryZH/ci-build-platform/actions/runs/50351893343) and [50386972197](https://github.com/DimitryZH/ci-build-platform/actions/runs/50386972197) failed before push on Buildx metadata and Docker store identity checks, respectively. Both cleaned up automatically and returned the gate to false; their corrections were merged in PRs #8 and #9.
 
 Remaining work:
 
-1. Keep execution disabled while reviewing and merging the safe Git diagnostics. They address an evidence gap, not a proven cause or successful rerun of 50676310478.
-2. Reconfirm the merged main, both reviewed workflow pins, controller digest/health and publication credentials before a separately authorized cycle. The public frontend repository contains the verified run-specific publication; existing PAT pull/push access was checked without changing credentials.
-3. Under separate authorization, perform one fresh frontend dispatch and verify source checks, build/push, manifest/config identities, retained artifacts and normal automatic cleanup. Do not rerun or redispatch on failure.
-4. Preserve the successful run 50408381980 associations and the later failed cycle separately. Every frontend-only index remains explicitly partial: **1 of 11**. A missing or failed diagnostic artifact cannot establish successful acceptance.
-5. Complete the remaining fresh-capacity acceptance and proceed through the reviewed all-eleven-component publication track below. No complete workload acceptance or release readiness is claimed.
+1. Keep gate=false outside separately authorized executions. Preserve both successful frontend cycles and the intervening failed cycle as distinct evidence.
+2. Extend the accepted frontend path to all eleven source components under the reviewed publication scope below. Use measured capacity/disk/deadline requirements and keep run/source/image associations for every component.
+3. Maintain truthful partial indexes until all eleven components have actual verified results. Two frontend publications still cover one component.
+4. Keep the historical Git cause unconfirmed. Deliberate live acceptance of the diagnostic failure branch remains pending; do not inject failures or dispatch automatically.
+5. Complete all-eleven publication and the separate bounded two-build concurrency track before claiming CI v0.2.0 readiness. No complete workload/runtime acceptance or release is claimed.
 
 Acceptance requires executed evidence. Offline registry fakes and a merged workflow are not live publication acceptance. Do not retry an ambiguous provisioning/publication failure automatically.
 

@@ -1,9 +1,11 @@
 {
-  "evidenceVersion": 1,
+  "evidenceVersion": 2,
   "runId": 50408381980,
   "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50408381980",
   "attempt": 1,
+  "dispatchCount": 1,
   "main": "939580a50752b4329c4a6b18a426830af76faae4",
+  "profile": "trail-supply-v1.0.0-frontend",
   "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
   "status": "frontend-publication-verified",
   "image": {
@@ -16,32 +18,80 @@
     "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q50408381980a1-b50408381980a1"
   },
   "publicationIndex": {
+    "path": "publication-index.json",
     "candidateId": "trail-supply-1.0.0-candidate-50408381980",
     "status": "partial",
     "complete": false,
     "publishedComponents": [
       "frontend"
     ],
-    "expectedComponents": [
-      "adservice",
-      "cartservice",
-      "checkoutservice",
-      "currencyservice",
-      "emailservice",
-      "frontend",
-      "loadgenerator",
-      "paymentservice",
-      "productcatalogservice",
-      "recommendationservice",
-      "shippingservice"
-    ]
+    "expectedComponentCount": 11
   },
+  "artifacts": [
+    {
+      "id": 17276420745,
+      "name": "trail-supply-request-50408381980-1",
+      "digest": "sha256:c1436fbfe668a8f4ccba1917cfc6e2a09689c7e704641a833430e96fcb310c39",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17275817004,
+      "name": "trail-supply-evidence-50408381980-1",
+      "digest": "sha256:7b67048aa7605489f133dcb0f31a2dc6216fe15d5621d4a15d986f9bd44cd5a6",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "buildx-identity.json",
+      "sha256": "eaf4c08924175c3666a6c5d885c78952c1271fa8cf5400d36a5f08b4585e7ae7"
+    },
+    {
+      "path": "frontend.export-config.json",
+      "sha256": "04e5ec3c0ab8cc72518f391dc702b1d51d62722016a93c10b27936218a7a17f8"
+    },
+    {
+      "path": "frontend.export-manifest.json",
+      "sha256": "f33228af37ecbfc25ede57746a511e01ccf430bcba56e5085e7b1bcb047364f5"
+    },
+    {
+      "path": "frontend.result.json",
+      "sha256": "e52a9eb222b71b47217edeffc5193f3f7f6024abb6214785d9bca7c1cb906668"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "20513991c5cd7e8edefe326a3fd864ce126cf42a736445b486871456dee44110"
+    },
+    {
+      "path": "registry-manifest.json",
+      "sha256": "f33228af37ecbfc25ede57746a511e01ccf430bcba56e5085e7b1bcb047364f5"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "683227694f8a7c47f6b50e11a8eac00501b04700cc37c46f81c2e4b43e65106b"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
   "verification": {
-    "artifactHashes": true,
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
     "rawRegistryManifestAndConfigHashes": true,
     "registryConfigEqualsExportBytes": true,
     "immutablePull": true,
     "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:04e5ec3c0ab8cc72518f391dc702b1d51d62722016a93c10b27936218a7a17f8",
     "operatorInspectAbsentDefaultsNormalized": [
       "User",
       "Cmd",
@@ -49,9 +99,36 @@
       "OnBuild"
     ]
   },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "6092042389479227633",
+    "diskId": "6788681338951565553",
+    "runnerId": 26,
+    "vmCreatedAt": "2026-12-18T15:13:34.721-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:ae721374af590091fee35b6ebe2515f0740398154943a4e4e4d676db7361a754",
+    "bothWorkflowPins": "939580a50752b4329c4a6b18a426830af76faae4",
+    "iamUnchanged": true,
+    "secretsUnchanged": true
+  },
   "automaticCleanup": true,
   "finalGate": false,
+  "gitFailureDiagnosticBranch": "predates-safe-Git-diagnostics",
   "limitations": [
-    "Frontend 1/11 only; no complete workload/runtime acceptance or release."
+    "Frontend only, partial 1/11 and complete=false; no complete workload/runtime acceptance or release.",
+    "Raw logs, full Buildx environment, credentials, state/tfplans and cloud resource URLs remain private."
   ]
 }
