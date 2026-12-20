@@ -77,7 +77,11 @@ plan is no-op. No frontend application image has been built or published.
 The historical offline status record retains its original skipped-test context;
 new operational evidence remains private until the next appropriate evidence PR.
 
-First live frontend attempt: [run 50351893343](https://github.com/DimitryZH/ci-build-platform/actions/runs/50351893343), attempt 1, failed before push. The Docker build/import succeeded, but the producer rejected Buildx metadata missing `containerimage.config.digest`. No frontend publication or registry digest was produced. Automatic runner/VM/disk/IP cleanup was observed; the gate returned to false and the canonical platform plan is no-op. Publication acceptance remains pending; no automatic retry was performed. PR #8 merged the export compatibility correction. A second live attempt on `dc52656`, [run 50386972197](https://github.com/DimitryZH/ci-build-platform/actions/runs/50386972197), verified export/load but failed before push because the containerd store returned a manifest ID where the producer expected a config ID. Automatic cleanup and gate=false were verified; the repository remained empty. The store-aware identity correction is offline-validated; successful frontend publication remains pending.
+Frontend publication acceptance passed in [run 50408381980](https://github.com/DimitryZH/ci-build-platform/actions/runs/50408381980) on `939580a`, including independent manifest/config verification, immutable pull and automatic cleanup. Its index remains partial, frontend 1/11, complete=false; this does not complete issue #3 or establish a new release.
+
+The later fresh acceptance [run 50676310478](https://github.com/DimitryZH/ci-build-platform/actions/runs/50676310478) failed in hosted source checks before capacity. Only `CalledProcessError` was retained, so the exact Git cause remains unconfirmed. No new image was published; gate=false, Cloud Run Ready, empty capacity and canonical Terraform no-op were verified. Safe Git diagnostics and offline regression address the evidence gap; no successful rerun is claimed.
+
+Earlier attempts [50351893343](https://github.com/DimitryZH/ci-build-platform/actions/runs/50351893343) and [50386972197](https://github.com/DimitryZH/ci-build-platform/actions/runs/50386972197) failed before push on Buildx metadata and Docker store identity checks, respectively. Both cleaned up automatically and returned the gate to false; their corrections were merged in PRs #8 and #9.
 
 Remaining work:
 

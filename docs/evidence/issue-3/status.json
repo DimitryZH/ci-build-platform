@@ -1,7 +1,7 @@
 {
   "evidenceVersion": 2,
   "issue": "https://github.com/DimitryZH/ci-build-platform/issues/3",
-  "scope": "frontend Docker image identity correction; live publication remains pending",
+  "scope": "safe Git failure diagnostics; frontend publication 1/11 verified, latest acceptance failed before capacity",
   "profile": "trail-supply-v1.0.0-frontend",
   "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
   "handoffRevision": "b9f7f5ca943de284cc751441586aa8fb3a47fc99",
@@ -9,10 +9,10 @@
   "fullPlanSha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8",
   "selectionPlanSha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9",
   "offlineValidation": {
-    "uniqueTestsPassed": 81,
+    "uniqueTestsPassed": 89,
     "hostDiscovery": {
-      "testsRun": 81,
-      "passed": 76,
+      "testsRun": 89,
+      "passed": 84,
       "skippedLinuxStartup": 5
     },
     "linuxStartup": {
@@ -29,26 +29,35 @@
     "actionlint": "passed",
     "diffCheck": "passed",
     "terraformFmt": "passed",
-    "linuxProducerIdentity": {
-      "testsRun": 16,
-      "passed": 16,
-      "network": "none",
-      "gitDependentSourceTest": "passed on host; cached Linux runtime lacks Git"
+    "safeGitDiagnosticsRegression": "passed",
+    "linuxGitDiagnostics": {
+      "testsRun": 8,
+      "passed": 8,
+      "network": "none"
     }
   },
   "controllerDeployment": "verified-with-execution-disabled",
-  "frontendPublication": "pending-after-two-failed-pre-push-attempts",
-  "verifiedManifestDigest": null,
-  "publicationIndex": null,
+  "frontendPublication": "verified-on-50408381980; latest run 50676310478 failed before capacity",
+  "verifiedManifestDigest": "sha256:f33228af37ecbfc25ede57746a511e01ccf430bcba56e5085e7b1bcb047364f5",
+  "publicationIndex": {
+    "evidence": "50408381980-1/status.json",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "frontend"
+    ],
+    "expectedComponentCount": 11
+  },
   "freshCapacityAfterPublication": "pending",
   "completeElevenComponentPublication": "pending",
   "limitations": [
-    "Both live attempts failed before push; no Trail Supply registry digest/result/index exists.",
-    "The store-aware corrected producer has not been executed in live acceptance.",
+    "Latest run failed in hosted source checks; exact Git command/stderr were not retained.",
+    "Successful frontend publication covers 1/11 components; fresh capacity after that publication remains pending.",
     "Build-output and registry identities remain distinct; metadata is not approved-release provenance.",
     "Larger component selections need measured archive disk headroom within existing limits.",
     "Issue #1 original Online Shop publication acceptance remains uncompleted."
   ],
-  "lastLiveAttempt": "50386972197-1/status.json",
-  "runtimeGate": false
+  "lastLiveAttempt": "50676310478-1/status.json",
+  "runtimeGate": false,
+  "lastSuccessfulFrontendAcceptance": "50408381980-1/status.json"
 }

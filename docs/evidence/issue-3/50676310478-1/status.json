@@ -1,0 +1,51 @@
+{
+  "evidenceVersion": 1,
+  "runId": 50676310478,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50676310478",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "939580a50752b4329c4a6b18a426830af76faae4",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "failed-before-capacity",
+  "failure": {
+    "job": "request",
+    "step": "Verify pinned source, release record and both plans before capacity",
+    "diagnostic": "Trail Supply operation failed: CalledProcessError",
+    "specific_subprocess_and_stderr": "not exposed by current workflow log; root cause unconfirmed",
+    "artifacts": []
+  },
+  "publication": {
+    "newTagHttpStatus": 404,
+    "newPublication": false,
+    "result": null,
+    "index": null
+  },
+  "cleanup": {
+    "run_id": 50676310478,
+    "capacity_request_step": "skipped",
+    "build": "skipped",
+    "vm_observed": false,
+    "capacity_provisioned": false,
+    "automatic_deletion": "not applicable; no capacity was allocated",
+    "inventory": {
+      "instances": 0,
+      "disks": 0,
+      "addresses": 0,
+      "runners": 0
+    },
+    "external_address_usage": 0,
+    "locks_absent": true,
+    "manual_deletion": false,
+    "blocker": null
+  },
+  "final": {
+    "runtimeGate": false,
+    "controllerReady": true,
+    "revision": "ci-runner-controller-00020-hgj",
+    "healthHttp": 200,
+    "canonicalPlan": "no-op",
+    "iamUnchanged": true,
+    "secretsUnchanged": true
+  },
+  "rootCause": "Unconfirmed: original log omitted the failing subprocess and stderr; no evidence of a GCP login failure."
+}

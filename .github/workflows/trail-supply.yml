@@ -34,6 +34,14 @@ jobs:
         run: python3 -B -m ci.trail_supply policy --phase request
       - name: Verify pinned source, release record and both plans before capacity
         run: python3 -B -m ci.trail_supply request --source "$RUNNER_TEMP/trail-source" --output "$RUNNER_TEMP/trail-request"
+      - name: Retain safe Git failure diagnostic
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: trail-supply-request-failure-${{ github.run_id }}-1
+          path: ${{ runner.temp }}/trail-request/failure.json
+          if-no-files-found: ignore
+          retention-days: 30
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: trail-supply-request-${{ github.run_id }}-1
