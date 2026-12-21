@@ -276,9 +276,12 @@ def main():
         producer.write(args.output / 'full-plan.json', data['fullPlan'])
         (args.output / 'source-release.json').write_bytes(release_bytes(args.source))
         if args.operation == 'build':
+            from . import memory_budget
+            execute = producer.logged_executor(args.output)
             try:
                 producer.publish(args.source, data, reference, args.output,
-                                 execute=producer.logged_executor(args.output), prepare_source=prepare_source)
+                                 execute=execute, prepare_source=prepare_source,
+                                 build_scope=lambda component: memory_budget.scope(component, args.output, execute))
             except Exception:
                 if profile['profile'] == COMPONENT_PROFILE['profile']:
                     publication_index(args.output, data, reference, failed=True)

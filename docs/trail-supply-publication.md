@@ -1,5 +1,39 @@
 # Trail Supply selections and publication sets
 
+## Cartservice memory budget
+
+The cartservice producer uses a dedicated, temporary docker-container BuildKit
+builder with a 3072 MiB memory limit and zero swap. The 4 GiB runner budget also
+allows 768 MiB for the guest, Docker, Actions runner and verification, plus a
+256 MiB emergency reserve. These host allowances are planning envelopes, not
+memory reservations: host processes and image loading run outside BuildKit's cgroup.
+
+After source/plan validation, immediately before builder creation, require Linux
+`MemAvailable >= 3328 MiB`. Fail closed on missing accounting, insufficient memory,
+unverifiable Docker/cgroup v2 limits, OOM events or cleanup errors. There is no
+automatic resize, swap activation, retry or redispatch. The preflight is a snapshot;
+it does not guarantee the guest reserve throughout the build. Avoid competing work.
+
+Only cartservice changes builder. It explicitly selects its bounded builder for
+the existing build command; frontend/adservice keep their accepted path. The
+builder is removed before archive verification/load/push, including on build failure.
+The existing raw archive/config/layer, loaded/pulled image and registry checks remain.
+The 90-day evidence upload retains `cartservice.memory-budget.json`: host preflight,
+verified limits, before/after memory events, kernel peak and cleanup outcome, with
+failure records/logs on error. Pressure (`max`) is reported; any new `oom`/`oom_kill`
+blocks publication. Missing final event counters remains a failed build, not a passed
+budget. Optional `peakBytes` is null on older kernels without `memory.peak`; mandatory
+limit verification and OOM counters are still required.
+
+Local cold probes with the unchanged pinned Dockerfile succeeded under this 3 GiB
+builder cap without OOM, but reached the cap/page-cache pressure. They do not emulate
+the whole E2 guest or prove live headroom. The public cartservice repository exists;
+cartservice live acceptance remains pending. After owner review/merge, update both
+workflow pins with gate=false and prepare a fresh, separately approved one-dispatch
+acceptance package; previous saved plans must not be reused for a new revision.
+Keep actual publication coverage partial 2/11 and complete=false until verified
+cartservice results are retained and aggregated. No runner resizing is introduced.
+
 Issue #3 owns frontend followed by all eleven source components. Actual retained
 [frontend + adservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
 is **partial 2/11, complete=false**. Frontend's two cycles still cover one component.

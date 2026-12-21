@@ -1,5 +1,6 @@
 """Plan-driven Online Shop producer. Python 3.10+, Git and Docker CLI."""
 import argparse
+from contextlib import nullcontext
 import hashlib
 import importlib.util
 import json
@@ -282,7 +283,7 @@ def build_command(plan, component, tag, metadata, archive):
     return command + [workload + '/' + safe_path(component['buildContext'])]
 
 
-def _publish(root, data, build, output, execute, registry_factory, prepare_source=None):
+def _publish(root, data, build, output, execute, registry_factory, prepare_source=None, build_scope=None):
     plan, destinations = (prepare_source or prepare)(root, data['selection'])
     workload = plan['workloadPath']
     require(plan == data['plan'] and destinations == data['destinations'] and
@@ -304,7 +305,11 @@ def _publish(root, data, build, output, execute, registry_factory, prepare_sourc
             # build contexts and evidence uploads; retain only its verified JSON.
             with tempfile.TemporaryDirectory(prefix='build-export-', dir=output.parent) as directory:
                 archive = (Path(directory) / 'image.tar').resolve()
-                execute(build_command(plan, c, full_tag, metadata, archive), cwd=root)
+                with (build_scope(c) if build_scope else nullcontext()) as builder:
+                    command = build_command(plan, c, full_tag, metadata, archive)
+                    if builder:
+                        command[3:3] = ['--builder', builder]
+                    execute(command, cwd=root)
                 exported = build_output.verify(archive, json.loads(metadata.read_bytes()), full_tag,
                                                plan['platform'], plan['sourceRevision'], output, c['id'])
                 built = exported['configDigest']
@@ -368,9 +373,10 @@ def record_failure(output, error, component_id=None):
     write(output / (component_id + '.failure.json' if component_id else 'failure.json'), record)
 
 
-def publish(root, data, build, output, execute=run, registry_factory=Registry, prepare_source=None):
+def publish(root, data, build, output, execute=run, registry_factory=Registry, prepare_source=None,
+            build_scope=None):
     try:
-        _publish(root, data, build, output, execute, registry_factory, prepare_source)
+        _publish(root, data, build, output, execute, registry_factory, prepare_source, build_scope)
     except Exception as error:
         record_failure(output, error)
         raise
