@@ -1,7 +1,7 @@
 {
   "evidenceVersion": 2,
   "issue": "https://github.com/DimitryZH/ci-build-platform/issues/3",
-  "scope": "safe Git failure diagnostics; frontend publication 1/11 verified, latest acceptance failed before capacity",
+  "scope": "two successful frontend publication cycles with fresh capacity and automatic cleanup; partial 1/11",
   "profile": "trail-supply-v1.0.0-frontend",
   "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
   "handoffRevision": "b9f7f5ca943de284cc751441586aa8fb3a47fc99",
@@ -52,13 +52,15 @@
       "safeFailureArtifact": true,
       "nullExitCode": true,
       "originalExceptionSuppressed": true
-    }
+    },
+    "context": "Implementation PR #10 validation; full implementation suite not rerun for this evidence-only change."
   },
   "controllerDeployment": "verified-with-execution-disabled",
-  "frontendPublication": "verified-on-50408381980; latest run 50676310478 failed before capacity",
-  "verifiedManifestDigest": "sha256:f33228af37ecbfc25ede57746a511e01ccf430bcba56e5085e7b1bcb047364f5",
+  "frontendPublication": "verified-in-50408381980-and-50694286565",
+  "verifiedManifestDigest": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
   "publicationIndex": {
-    "evidence": "50408381980-1/status.json",
+    "evidence": "50694286565-1/status.json",
+    "path": "50694286565-1/publication-index.json",
     "status": "partial",
     "complete": false,
     "publishedComponents": [
@@ -66,16 +68,35 @@
     ],
     "expectedComponentCount": 11
   },
-  "freshCapacityAfterPublication": "pending",
+  "freshCapacityAfterPublication": "verified-on-50694286565",
   "completeElevenComponentPublication": "pending",
   "limitations": [
-    "Latest run failed in hosted source checks; exact Git command/stderr were not retained.",
-    "Successful frontend publication covers 1/11 components; fresh capacity after that publication remains pending.",
-    "Build-output and registry identities remain distinct; metadata is not approved-release provenance.",
-    "Larger component selections need measured archive disk headroom within existing limits.",
+    "Only frontend is published, partial 1/11; all eleven component publication remains pending.",
+    "Historical run 50676310478 failed before capacity; its exact Git cause remains unknown.",
+    "Successful request paths do not establish live acceptance of Git-failure diagnostics.",
+    "No complete workload/runtime acceptance, approved release or v0.2.0 readiness is claimed.",
+    "Build-output metadata is not signed provenance; no byte-identical rebuild guarantee is claimed.",
+    "Raw operational logs/state/credentials remain private.",
     "Issue #1 original Online Shop publication acceptance remains uncompleted."
   ],
-  "lastLiveAttempt": "50676310478-1/status.json",
+  "lastLiveAttempt": "50694286565-1/status.json",
   "runtimeGate": false,
-  "lastSuccessfulFrontendAcceptance": "50408381980-1/status.json"
+  "lastSuccessfulFrontendAcceptance": "50694286565-1/status.json",
+  "successfulFrontendCycles": [
+    "50408381980-1/status.json",
+    "50694286565-1/status.json"
+  ],
+  "historicalFailure": "50676310478-1/status.json",
+  "gitFailureDiagnosticLiveAcceptance": "pending; failure branch not exercised by successful cycles",
+  "sanitizedEvidenceValidation": {
+    "cycles": 2,
+    "artifactArchivesVerified": 4,
+    "retainedHashesAndIndexAssociations": true,
+    "distinctVmDiskRunnerIdentities": true,
+    "allIndexesPartial": true,
+    "publishedComponentCount": 1,
+    "expectedComponentCount": 11,
+    "allFinalGatesFalse": true,
+    "publicJsonCredentialPatternScan": "passed"
+  }
 }
