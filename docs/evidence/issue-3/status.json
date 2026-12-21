@@ -1,107 +1,61 @@
 {
-  "evidenceVersion": 2,
+  "evidenceVersion": 3,
   "issue": "https://github.com/DimitryZH/ci-build-platform/issues/3",
-  "scope": "two successful frontend publication cycles with fresh capacity and automatic cleanup; partial 1/11",
-  "profile": "trail-supply-v1.0.0-frontend",
+  "scope": "partial frontend + adservice publication set, two distinct components from separately produced results; 2/11, complete=false",
+  "profiles": [
+    "trail-supply-v1.0.0-frontend",
+    "trail-supply-v1.0.0-components"
+  ],
   "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
   "handoffRevision": "b9f7f5ca943de284cc751441586aa8fb3a47fc99",
   "sourceTagResolutionVerified": true,
   "fullPlanSha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8",
-  "selectionPlanSha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9",
-  "offlineValidation": {
-    "uniqueTestsPassed": 91,
-    "hostDiscovery": {
-      "testsRun": 91,
-      "passed": 86,
-      "skippedLinuxStartup": 5
-    },
-    "linuxStartup": {
-      "testsRun": 5,
-      "passed": 5,
-      "skipped": 0,
-      "network": "none"
-    },
-    "pinnedSourceChecksExecuted": true,
-    "observedContainerdManifestIdRegression": "passed",
-    "classicConfigIdRegression": "passed",
-    "configBlobRawHashRegression": "passed",
-    "optionalConfigDigestAbsentRegression": "passed",
-    "actionlint": "passed",
-    "diffCheck": "passed",
-    "terraformFmt": "passed",
-    "safeGitDiagnosticsRegression": "passed",
-    "linuxGitDiagnostics": {
-      "testsRun": 10,
-      "passed": 8,
-      "skippedPinnedPlannerTests": 2,
-      "network": "none"
-    },
-    "pinnedPlannerSpawnFailures": {
-      "testsRun": 2,
-      "passed": 2,
-      "executedOn": "host with Git and pinned offline source",
-      "stages": [
-        "full-plan-git",
-        "selection-plan-git"
-      ],
-      "errors": [
-        "FileNotFoundError",
-        "PermissionError",
-        "OSError"
-      ],
-      "safeFailureArtifact": true,
-      "nullExitCode": true,
-      "originalExceptionSuppressed": true
-    },
-    "context": "Implementation PR #10 validation; full implementation suite not rerun for this evidence-only change."
-  },
-  "controllerDeployment": "verified-with-execution-disabled",
-  "frontendPublication": "verified-in-50408381980-and-50694286565",
-  "verifiedManifestDigest": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
   "publicationIndex": {
-    "evidence": "50694286565-1/status.json",
-    "path": "50694286565-1/publication-index.json",
+    "path": "partial-frontend-adservice/publication-index.json",
+    "summary": "partial-frontend-adservice/status.json",
+    "version": 2,
+    "kind": "publication-set",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-ff5a95a00d059d2ef46661253aa5667bc7d4a37433b65c9eef699fad9f7f329c",
+    "sha256": "a893b0ba70d7bb7003de5aecb65482c87d36eaa618f584336efb95f53364f8c7",
     "status": "partial",
     "complete": false,
     "publishedComponents": [
+      "adservice",
       "frontend"
     ],
-    "expectedComponentCount": 11
+    "publishedComponentCount": 2,
+    "expectedComponentCount": 11,
+    "missingComponents": [
+      "cartservice",
+      "checkoutservice",
+      "currencyservice",
+      "emailservice",
+      "loadgenerator",
+      "paymentservice",
+      "productcatalogservice",
+      "recommendationservice",
+      "shippingservice"
+    ]
   },
-  "freshCapacityAfterPublication": "verified-on-50694286565",
-  "completeElevenComponentPublication": "pending",
-  "limitations": [
-    "Only frontend is published, partial 1/11; all eleven component publication remains pending.",
-    "Historical run 50676310478 failed before capacity; its exact Git cause remains unknown.",
-    "Successful request paths do not establish live acceptance of Git-failure diagnostics.",
-    "No complete workload/runtime acceptance, approved release or v0.2.0 readiness is claimed.",
-    "Build-output metadata is not signed provenance; no byte-identical rebuild guarantee is claimed.",
-    "Raw operational logs/state/credentials remain private.",
-    "Issue #1 original Online Shop publication acceptance remains uncompleted."
-  ],
-  "lastLiveAttempt": "50694286565-1/status.json",
   "runtimeGate": false,
-  "lastSuccessfulFrontendAcceptance": "50694286565-1/status.json",
+  "latestRuntimeObservation": "50847413260-1/status.json",
+  "lastLiveAttempt": "50847413260-1/status.json",
   "successfulFrontendCycles": [
     "50408381980-1/status.json",
     "50694286565-1/status.json"
   ],
+  "lastSuccessfulFrontendAcceptance": "50694286565-1/status.json",
+  "successfulAdserviceAcceptance": "50847413260-1/status.json",
+  "aggregateInputs": [
+    "50694286565-1/publication-index.json",
+    "50847413260-1/publication-index.json"
+  ],
   "historicalFailure": "50676310478-1/status.json",
   "gitFailureDiagnosticLiveAcceptance": "pending; failure branch not exercised by successful cycles",
-  "sanitizedEvidenceValidation": {
-    "cycles": 2,
-    "artifactArchivesVerified": 4,
-    "retainedHashesAndIndexAssociations": true,
-    "distinctVmDiskRunnerIdentities": true,
-    "allIndexesPartial": true,
-    "publishedComponentCount": 1,
-    "expectedComponentCount": 11,
-    "allFinalGatesFalse": true,
-    "publicJsonCredentialPatternScan": "passed"
-  },
+  "completeElevenComponentPublication": "pending",
   "allComponentExtension": {
-    "implementation": "offline-validated; pending owner review and separately authorized deployment/live publication",
-    "profile": "trail-supply-v1.0.0-components",
+    "implementation": "owner-merged PR #12, controller deployed; PR #13 identity correction owner-merged and exercised by adservice live acceptance",
+    "controllerDeployment": "verified digest-pinned, both approval pins ce81cd9, gate=false",
     "membershipSource": "pinned AML contract/planner and verified canonical full plan; no second executable input inventory",
     "selection": "reviewed explicit contract IDs; sequential singleton execution",
     "versions": {
@@ -113,14 +67,63 @@
       "publicationSetIndex": 2,
       "publicationSetIdentity": 1
     },
-    "controllerDeployment": "pending new reviewed image; current controller/pins unchanged",
     "actualPublishedComponents": [
+      "adservice",
       "frontend"
     ],
-    "actualPublishedComponentCount": 1,
+    "actualPublishedComponentCount": 2,
     "expectedComponentCount": 11,
-    "completeElevenComponentPublication": "pending",
-    "validation": {
+    "completeElevenComponentPublication": "pending"
+  },
+  "historicalImplementationValidation": {
+    "pr10": {
+      "uniqueTestsPassed": 91,
+      "hostDiscovery": {
+        "testsRun": 91,
+        "passed": 86,
+        "skippedLinuxStartup": 5
+      },
+      "linuxStartup": {
+        "testsRun": 5,
+        "passed": 5,
+        "skipped": 0,
+        "network": "none"
+      },
+      "pinnedSourceChecksExecuted": true,
+      "observedContainerdManifestIdRegression": "passed",
+      "classicConfigIdRegression": "passed",
+      "configBlobRawHashRegression": "passed",
+      "optionalConfigDigestAbsentRegression": "passed",
+      "actionlint": "passed",
+      "diffCheck": "passed",
+      "terraformFmt": "passed",
+      "safeGitDiagnosticsRegression": "passed",
+      "linuxGitDiagnostics": {
+        "testsRun": 10,
+        "passed": 8,
+        "skippedPinnedPlannerTests": 2,
+        "network": "none"
+      },
+      "pinnedPlannerSpawnFailures": {
+        "testsRun": 2,
+        "passed": 2,
+        "executedOn": "host with Git and pinned offline source",
+        "stages": [
+          "full-plan-git",
+          "selection-plan-git"
+        ],
+        "errors": [
+          "FileNotFoundError",
+          "PermissionError",
+          "OSError"
+        ],
+        "safeFailureArtifact": true,
+        "nullExitCode": true,
+        "originalExceptionSuppressed": true
+      },
+      "context": "Implementation PR #10 validation; full implementation suite not rerun for this evidence-only change."
+    },
+    "pr12": {
       "uniqueTestsPassed": 103,
       "host": {
         "run": 103,
@@ -150,5 +153,50 @@
       "terraformFmt": "passed",
       "diffCheck": "passed"
     }
+  },
+  "sanitizedEvidenceValidation": {
+    "successfulCyclesRetained": 3,
+    "artifactArchivesVerified": 6,
+    "retainedHashesAndIndexAssociations": true,
+    "allIndexesPartial": true,
+    "aggregatePublishedComponentCount": 2,
+    "expectedComponentCount": 11,
+    "allFinalGatesFalse": true,
+    "perComponentOriginalProducingReferences": true,
+    "rawRegistryRevalidation": true,
+    "noCommonBuildRun": true,
+    "noPrivateLogsStateCredentialsOrIpsPublished": true,
+    "componentOfflineTests": {
+      "run": 12,
+      "passed": 12,
+      "skipped": 0
+    },
+    "deterministicReaggregation": true,
+    "inputOrderIndependent": true,
+    "requireCompleteRejectsPartial": true,
+    "duplicateInputRejected": true,
+    "selectedInputArchiveHashesRechecked": 4,
+    "context": "Evidence-only change; full implementation suite not rerun."
+  },
+  "limitations": [
+    "Frontend 50694286565 and adservice 50847413260 cover two distinct components; all-eleven publication remains pending.",
+    "Two frontend successes still represent one component; 50408381980 is retained historically and not duplicated in this aggregate.",
+    "Run 50676310478 failed before capacity; exact Git cause remains unknown; success does not exercise failure diagnostics.",
+    "Complete workload/runtime acceptance, approved release and v0.2.0 readiness are not claimed.",
+    "Metadata is not signed provenance; no byte-identical rebuild guarantee.",
+    "Raw operational logs/state/credentials remain private.",
+    "Concurrency remains a separate mandatory v0.2.0 track; issue #3 stays open."
+  ],
+  "currentReadOnlyRuntimeCheck": {
+    "observedAt": "2026-12-21T17:50:48.958858+00:00",
+    "gate": false,
+    "ready": true,
+    "health": 200,
+    "controller_digest": "sha256:a6e7251fc8ee97767b87b48eebeebe1b6305ed4d39e079d94a2359e2856188a7",
+    "both_workflow_pins": "ce81cd923ae7e46a3bbeab3b94c26e59c67b83ca",
+    "locks_absent": true,
+    "capacityCount": 0,
+    "activeRunCount": 0,
+    "noInfrastructureChanges": true
   }
 }

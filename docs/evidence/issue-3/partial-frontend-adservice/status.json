@@ -1,0 +1,161 @@
+{
+  "evidenceVersion": 3,
+  "status": "partial",
+  "complete": false,
+  "publishedComponentCount": 2,
+  "expectedComponentCount": 11,
+  "publishedComponents": [
+    "adservice",
+    "frontend"
+  ],
+  "missingComponents": [
+    "cartservice",
+    "checkoutservice",
+    "currencyservice",
+    "emailservice",
+    "loadgenerator",
+    "paymentservice",
+    "productcatalogservice",
+    "recommendationservice",
+    "shippingservice"
+  ],
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "publication-set",
+    "sha256": "a893b0ba70d7bb7003de5aecb65482c87d36eaa618f584336efb95f53364f8c7",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-ff5a95a00d059d2ef46661253aa5667bc7d4a37433b65c9eef699fad9f7f329c"
+  },
+  "producingRuns": [
+    {
+      "componentId": "adservice",
+      "runId": 50847413260,
+      "attempt": 1,
+      "toolingRevision": "ce81cd923ae7e46a3bbeab3b94c26e59c67b83ca",
+      "workflowRevision": "ce81cd923ae7e46a3bbeab3b94c26e59c67b83ca",
+      "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50847413260",
+      "manifestDigest": "sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694",
+      "resultPath": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/adservice.result.json",
+      "resultSha256": "74afed68673a0f5807f2b70cbaa9f63210195429dd84f0502e59bdc3a86e088c",
+      "selectionPlan": {
+        "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/plan.json",
+        "sha256": "d3f5fe9721a23446167ab9bbf954f2a3a6fcc3ec3fb1a52e9c695b65df58e9fe"
+      }
+    },
+    {
+      "componentId": "frontend",
+      "runId": 50694286565,
+      "attempt": 1,
+      "toolingRevision": "5e4d56f80ce7b5d12158460e60ae642b1ab32ca1",
+      "workflowRevision": "5e4d56f80ce7b5d12158460e60ae642b1ab32ca1",
+      "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50694286565",
+      "manifestDigest": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
+      "resultPath": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/frontend.result.json",
+      "resultSha256": "599f24ef60ecf835677684098fdcf467bcce58cd7eb47653302c6257de1b95ea",
+      "selectionPlan": {
+        "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/plan.json",
+        "sha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9"
+      }
+    }
+  ],
+  "commonBuildRun": null,
+  "assembly": "Offline aggregation of original frontend 50694286565 and adservice 50847413260 dispatch bundles; not a new build or publication.",
+  "retainedFiles": [
+    {
+      "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/adservice.export-config.json",
+      "sha256": "ee1f7490b863eed9f2731d2da701c5fb856665a99f8f68ec5e2e2712fbaf3926"
+    },
+    {
+      "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/adservice.export-manifest.json",
+      "sha256": "d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694"
+    },
+    {
+      "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/adservice.registry-manifest.json",
+      "sha256": "d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694"
+    },
+    {
+      "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/adservice.result.json",
+      "sha256": "74afed68673a0f5807f2b70cbaa9f63210195429dd84f0502e59bdc3a86e088c"
+    },
+    {
+      "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/plan.json",
+      "sha256": "d3f5fe9721a23446167ab9bbf954f2a3a6fcc3ec3fb1a52e9c695b65df58e9fe"
+    },
+    {
+      "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/publication-index.json",
+      "sha256": "39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db"
+    },
+    {
+      "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    },
+    {
+      "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/frontend.export-config.json",
+      "sha256": "83d298f0b5d8642b90acc9e9103292064a8e0d26311c836246fb8cdccd4c778d"
+    },
+    {
+      "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/frontend.export-manifest.json",
+      "sha256": "217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987"
+    },
+    {
+      "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/frontend.result.json",
+      "sha256": "599f24ef60ecf835677684098fdcf467bcce58cd7eb47653302c6257de1b95ea"
+    },
+    {
+      "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/plan.json",
+      "sha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9"
+    },
+    {
+      "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/publication-index.json",
+      "sha256": "71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe"
+    },
+    {
+      "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/registry-manifest.json",
+      "sha256": "217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987"
+    },
+    {
+      "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "a893b0ba70d7bb7003de5aecb65482c87d36eaa618f584336efb95f53364f8c7"
+    },
+    {
+      "path": "registry-revalidation.json",
+      "sha256": "5c6058aca15d5ae0edcb397f804877b8458254d4fbba949a05e94d670922fdd0"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "allInputFinalGatesFalse": true,
+  "registryReadOnlyRevalidation": "raw tag/digest manifest and config bytes match retained originals",
+  "limitations": [
+    "Nine components are missing; complete=false is required.",
+    "This is neither an approved release nor signed provenance.",
+    "No new live run, image publication or resource operation occurred during aggregation."
+  ],
+  "validation": {
+    "originalInputBytesPreserved": true,
+    "inputOrderAndOutputDirectoryIndependent": true,
+    "allRelativePathHashesVerified": true,
+    "requireCompleteRejectedWithoutOutput": true,
+    "duplicateFrontendRejectedWithoutOutput": true,
+    "componentOfflineTestsPassed": 12,
+    "credentialAndHostPathScan": "passed"
+  }
+}

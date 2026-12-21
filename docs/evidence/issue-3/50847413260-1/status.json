@@ -1,0 +1,133 @@
+{
+  "evidenceVersion": 2,
+  "runId": 50847413260,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50847413260",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "ce81cd923ae7e46a3bbeab3b94c26e59c67b83ca",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "adservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:ee1f7490b863eed9f2731d2da701c5fb856665a99f8f68ec5e2e2712fbaf3926",
+    "indexDigest": null,
+    "localImageId": "sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694",
+    "manifestDigest": "sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694",
+    "pulledImageId": "sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-adservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q50847413260a1-b50847413260a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-35f5b78276fe99600ec2f46616466ad34acf4fc727c8cef2352c1474bb523a09",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "adservice"
+    ],
+    "expectedComponentCount": 11
+  },
+  "artifacts": [
+    {
+      "id": 17459141069,
+      "name": "trail-supply-evidence-50847413260-1",
+      "digest": "sha256:c89313999a726778bb0beac5f4f1349d2fde79d89e3fdba4be9cb61815935b97",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17458311689,
+      "name": "trail-supply-request-50847413260-1",
+      "digest": "sha256:0b155cb71a8ac7fb0a7e1b00401f3864d0ce7081ebc95b3f937eabe22dd6bfe1",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "adservice.export-config.json",
+      "sha256": "ee1f7490b863eed9f2731d2da701c5fb856665a99f8f68ec5e2e2712fbaf3926"
+    },
+    {
+      "path": "adservice.export-manifest.json",
+      "sha256": "d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694"
+    },
+    {
+      "path": "adservice.registry-manifest.json",
+      "sha256": "d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694"
+    },
+    {
+      "path": "adservice.result.json",
+      "sha256": "74afed68673a0f5807f2b70cbaa9f63210195429dd84f0502e59bdc3a86e088c"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "0f520e5f24ec1ddf723df58fe432e9b5d742d4ccb2e1bffa9684e0230ff25c8f"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "d3f5fe9721a23446167ab9bbf954f2a3a6fcc3ec3fb1a52e9c695b65df58e9fe"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "20476cd8c533434f59d3bea1452ed85ed59a918d13cc2bb52a7d4c372c4320c4"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:ee1f7490b863eed9f2731d2da701c5fb856665a99f8f68ec5e2e2712fbaf3926",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "6387247345842842566",
+    "diskId": "1141681251821087686",
+    "runnerId": 28,
+    "vmCreatedAt": "2026-12-21T08:34:49.344-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:a6e7251fc8ee97767b87b48eebeebe1b6305ed4d39e079d94a2359e2856188a7",
+    "bothWorkflowPins": "ce81cd923ae7e46a3bbeab3b94c26e59c67b83ca",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-21T16:42:47.744791+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original adservice dispatch covers one component; aggregate coverage is documented separately.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ]
+}

@@ -1,4 +1,16 @@
-# Trail Supply frontend acceptance evidence
+# Trail Supply partial publication evidence
+
+Current retained coverage is **frontend + adservice, 2/11, complete=false**. The [partial aggregate](partial-frontend-adservice/README.md) combines exactly frontend [50694286565](50694286565-1/status.json) and adservice [50847413260](50847413260-1/status.json). Each original dispatch index still represents one component (1/11); their aggregate represents two, not a common build run. Source/release/contract/full-plan/platform agree; producing run/attempt/tooling identities remain distinct.
+
+Aggregate ID: `trail-supply-1.0.0-set-sha256-ff5a95a00d059d2ef46661253aa5667bc7d4a37433b65c9eef699fad9f7f329c`. Index SHA-256: `a893b0ba70d7bb7003de5aecb65482c87d36eaa618f584336efb95f53364f8c7`.
+
+Adservice run [50847413260](https://github.com/DimitryZH/ci-build-platform/actions/runs/50847413260) used one dispatch/attempt 1 on `ce81cd9`. Its [original result](50847413260-1/adservice.result.json), [v2 dispatch index](50847413260-1/publication-index.json), plans and raw export/registry bytes are retained. Manifest: `sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694`. Raw manifest/config and loaded/runner-pulled/operator-pulled identities passed the production comparator. Automatic runner/VM/disk deletion, IP release and absent locks were verified; a fresh gate-off plan restored gate=false, Ready/health 200 and canonical Terraform no-op. Current controller digest remains `sha256:a6e7251fc8ee97767b87b48eebeebe1b6305ed4d39e079d94a2359e2856188a7`, both approvals at `ce81cd9`.
+
+New adservice evidence uses the same raw-byte/allowlist retention policy as the earlier frontend snapshots. Request-reference and buildx-identity are curated projections; original request/evidence ZIP hashes match GitHub metadata and are recorded in status.json. Curated status schema is evidenceVersion=3 at the overall/set level; producer metadata versions and original bytes are unchanged.
+
+[Fresh registry revalidation](partial-frontend-adservice/registry-revalidation.json) compared both existing tag/digest manifest and raw config bytes using read-only GETs. No new run, image pull/build/push or infrastructure operation was performed for this evidence PR. Nine components are missing; complete workload/runtime acceptance and release readiness remain pending. Issue #3 remains open; concurrency remains separate mandatory v0.2.0 work.
+
+## Historical frontend cycles
 
 These bundles retain two separately authorized frontend cycles. They publish the
 same source component, so component coverage remains **partial 1/11**, not a
@@ -22,7 +34,7 @@ separate source/run/attempt tags recorded in each result.
 - Run 50408381980 registry manifest: `sha256:f33228af37ecbfc25ede57746a511e01ccf430bcba56e5085e7b1bcb047364f5`.
 - Run 50694286565 registry manifest: `sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987`.
 
-## Retained records and verification
+### Retained frontend records and verification
 
 Each directory contains original producer result/index, selected/full plans,
 release record, raw export manifest/config and independently fetched raw registry
@@ -56,7 +68,7 @@ external address usage, and absent locks. Raw cloud responses, resource URLs,
 startup metadata, logs, state/tfplans, credentials and full Buildx environment are
 not published. These summaries are not signatures or approved-release provenance.
 
-## Limits and historical failure
+### Limits and historical failure
 
 [Run 50676310478](50676310478-1/status.json) failed between the two successful
 cycles before capacity, retaining only CalledProcessError. Its exact Git cause
