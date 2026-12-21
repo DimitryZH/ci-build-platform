@@ -63,6 +63,14 @@ all input-byte checks, exported manifest/config/layer checks, store-aware loaded
 and pulled IDs, raw registry manifest/config verification and immutable pull are
 reused. The build loop is sequential and stops at the first failure.
 
+Loaded/pulled Config comparison permits Docker to add only `Cmd=null`,
+`OnBuild=null`, `User=""` and `Volumes=null` when those keys are absent from
+the verified export config. Explicit export fields, other empty representations,
+unknown fields and all other Config values remain exact. This comparison does
+not rewrite retained bytes or relax raw manifest/config/layer hashes, source,
+platform, descriptor or rootfs identity checks. The adservice regression comes
+from a local cold resource probe; it is not components live acceptance.
+
 Controller request wire v2 still contains only run ID and the image-bundled
 profile ID/hash. The controller authorizes the pinned owner workflow and source
 policy; that workflow validates the explicit contract selection before contacting

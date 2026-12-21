@@ -74,7 +74,7 @@ class ProducerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ci.safe_path(path)
 
-    def exercise_publication(self, fail=None, store="classic"):
+    def exercise_publication(self, fail=None, store="classic", defaults=False):
         image = dict(Id='sha256:' + 'c' * 64, Os='linux', Architecture='amd64',
                      Config=dict(Labels={'org.opencontainers.image.revision': REVISION}))
         config_bytes = b''
@@ -121,6 +121,10 @@ class ProducerTests(unittest.TestCase):
                 ci.write(metadata, fields)
             if command[1:3] == ['image', 'inspect']:
                 result = copy.deepcopy(image)
+                if defaults:
+                    result['Config'].update(Cmd=None, OnBuild=None, User='', Volumes=None)
+                if '@' not in command[-1] and fail == 'loaded-default':
+                    result['Config']['User'] = 'changed'
                 if store == 'containerd':
                     result['Id'] = 'sha256:' + 'd' * 64 if '@' in command[-1] else exported_digest
                     result['Descriptor'] = dict(digest=result['Id'], mediaType='application/vnd.oci.image.manifest.v1+json')
@@ -152,6 +156,8 @@ class ProducerTests(unittest.TestCase):
                         self.assertIn('published manifest config', diagnostic['diagnostic'])
                     if fail == 'retrieved-config':
                         self.assertIn('inspected image ID', diagnostic['diagnostic'])
+                    if fail == 'loaded-default':
+                        self.assertFalse(any(c[1] == 'push' for c in calls))
                 else:
                     ci.publish(root, self.data, self.reference | dict(runId=20), output, execute, Registry)
                     result = json.loads((output / 'frontend.result.json').read_bytes())
@@ -170,6 +176,14 @@ class ProducerTests(unittest.TestCase):
 
     def test_containerd_load_and_pull_manifest_ids(self):
         self.exercise_publication(store='containerd')
+
+    def test_defaults_survive_load_and_immutable_pull_in_both_stores(self):
+        for store in ('classic', 'containerd'):
+            with self.subTest(store=store):
+                self.exercise_publication(store=store, defaults=True)
+
+    def test_nondefault_user_after_load_stops_before_push(self):
+        self.exercise_publication(fail='loaded-default', defaults=True)
 
     def test_successful_metadata(self):
         self.exercise_publication()

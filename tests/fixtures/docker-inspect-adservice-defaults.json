@@ -1,0 +1,49 @@
+{
+  "origin": "Local cold adservice benchmark of AML e6a3be1aedebbca3573e7811bda8ceeb7f986c29 on CI main e3154f4; no live publication",
+  "manifestDigest": "sha256:ef6548fa698fa55f2379ca825ffa90db53a1557484aa6bfba3bd89b3fb5abcd3",
+  "configDigest": "sha256:01a94fcfe2806f9297070cef5d550388e6195099408087db0ae6aaa92ba0197d",
+  "manifestRaw": "{\n  \"schemaVersion\": 2,\n  \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n  \"config\": {\n    \"mediaType\": \"application/vnd.oci.image.config.v1+json\",\n    \"digest\": \"sha256:01a94fcfe2806f9297070cef5d550388e6195099408087db0ae6aaa92ba0197d\",\n    \"size\": 5490\n  },\n  \"layers\": [\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:2d35ebdb57d9971fea0cac1582aa78935adf8058b2cc32db163c98822e5dfa1b\",\n      \"size\": 3802452\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:c87a5950d3a781d7cbae82ee449d1f2772e44fa3170d3aefd5a87f1f67f6996f\",\n      \"size\": 9420424\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:1577ea4e72642e6f4238fede21f347e9498e879261e989b4a2192a390f6c7672\",\n      \"size\": 61962796\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:74c27339c34800a4155bbe75d31255745a05aec62afc2b93a678514990e2bdf3\",\n      \"size\": 129\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:4484b284405b11f788e71ff9c3c7a32d6c4805a75f969016f2a105cec1c4160d\",\n      \"size\": 2281\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:2f13a940743cd6ce9479760cd374f6835c11eefc999af0c8108cd59d95fc6cad\",\n      \"size\": 93\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:86d06c3cacd93cb1bd78d515a930eafaca37337cdd887d9dc27a122f2048ee46\",\n      \"size\": 38746929\n    }\n  ]\n}",
+  "configRaw": "{\"architecture\":\"amd64\",\"config\":{\"ExposedPorts\":{\"9555/tcp\":{}},\"Env\":[\"PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\"JAVA_HOME=/opt/java/openjdk\",\"LANG=en_US.UTF-8\",\"LANGUAGE=en_US:en\",\"LC_ALL=en_US.UTF-8\",\"JAVA_VERSION=jdk-25+36\",\"ONLINE_SHOP_VERSION=e6a3be1aedebbca3573e7811bda8ceeb7f986c29\"],\"Entrypoint\":[\"/app/build/install/hipstershop/bin/AdService\"],\"WorkingDir\":\"/app\",\"Labels\":{\"org.opencontainers.image.revision\":\"e6a3be1aedebbca3573e7811bda8ceeb7f986c29\"}},\"created\":\"2026-12-21T04:17:25.637243957Z\",\"history\":[{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"ADD alpine-minirootfs-3.22.2-x86_64.tar.gz / # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"CMD [\\\"/bin/sh\\\"]\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"ENV JAVA_HOME=/opt/java/openjdk\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"ENV PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"RUN /bin/sh -c set -eux;     apk add --no-cache         fontconfig ttf-dejavu         ca-certificates p11-kit-trust         musl-locales musl-locales-lang         tzdata         coreutils         openssl     ;     rm -rf /var/cache/apk/* # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"ENV JAVA_VERSION=jdk-25+36\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"RUN /bin/sh -c set -eux;     ARCH=\\\"$(apk --print-arch)\\\";     case \\\"${ARCH}\\\" in        aarch64)          ESUM='e88496ca31d2e0a0cdeeba385ab4ea668bbb53a03018f30c8933e97f4f9fda47';          BINARY_URL='https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25%2B36/OpenJDK25U-jre_aarch64_alpine-linux_hotspot_25_36.tar.gz';          ;;        x86_64)          ESUM='aa5160aa130f0f0b4379fc62a0d5198c065815224e01318272864e56f260de34';          BINARY_URL='https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25%2B36/OpenJDK25U-jre_x64_alpine-linux_hotspot_25_36.tar.gz';          ;;        *)          echo \\\"Unsupported arch: ${ARCH}\\\";          exit 1;          ;;     esac;     apk add --no-cache --virtual .fetch-deps gnupg;     wget -O /tmp/openjdk.tar.gz ${BINARY_URL};     wget -O /tmp/openjdk.tar.gz.sig ${BINARY_URL}.sig;     export GNUPGHOME=\\\"$(mktemp -d)\\\";     gpg --batch --keyserver keyserver.ubuntu.com --recv-keys 3B04D753C9050D9A5D343F39843C48A565F8F04B;     gpg --batch --verify /tmp/openjdk.tar.gz.sig /tmp/openjdk.tar.gz;     rm -rf \\\"${GNUPGHOME}\\\" /tmp/openjdk.tar.gz.sig;     echo \\\"${ESUM} */tmp/openjdk.tar.gz\\\" | sha256sum -c -;     mkdir -p \\\"$JAVA_HOME\\\";     tar --extract         --file /tmp/openjdk.tar.gz         --directory \\\"$JAVA_HOME\\\"         --strip-components 1         --no-same-owner     ;     rm -f /tmp/openjdk.tar.gz;     apk del --no-network .fetch-deps; # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"RUN /bin/sh -c set -eux;     echo \\\"Verifying install ...\\\";     echo \\\"java --version\\\"; java --version;     echo \\\"Complete.\\\" # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"COPY --chmod=755 entrypoint.sh /__cacert_entrypoint.sh # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2025-09-25T19:59:06Z\",\"created_by\":\"ENTRYPOINT [\\\"/__cacert_entrypoint.sh\\\"]\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-21T04:15:03.355048687Z\",\"created_by\":\"ARG SOURCE_REVISION=e6a3be1aedebbca3573e7811bda8ceeb7f986c29\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-21T04:15:03.355048687Z\",\"created_by\":\"LABEL org.opencontainers.image.revision=e6a3be1aedebbca3573e7811bda8ceeb7f986c29\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-21T04:15:03.355048687Z\",\"created_by\":\"ENV ONLINE_SHOP_VERSION=e6a3be1aedebbca3573e7811bda8ceeb7f986c29\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-21T04:15:03.355048687Z\",\"created_by\":\"WORKDIR /app\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-21T04:17:25.637243957Z\",\"created_by\":\"COPY /app . # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-21T04:17:25.637243957Z\",\"created_by\":\"EXPOSE 9555/tcp\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-21T04:17:25.637243957Z\",\"created_by\":\"ENTRYPOINT [\\\"/app/build/install/hipstershop/bin/AdService\\\"]\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true}],\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:256f393e029fa2063d8c93720da36a74a032bed3355a2bc3e313ad12f8bde9d1\",\"sha256:30261cabbe127a522d0105f2bdf90efa98e14f9160db9d75137cc83186261812\",\"sha256:63f3f05ceb360876a6cbe54b9eb967cc6c68c08937e898e5891f60e407e253e6\",\"sha256:7d769e41d6749c45100355df6a1b2edc229dad1ef1a79b6bb9c9463f5d159880\",\"sha256:9d1118728c7fbff9e3ee9538c430d33204f28030f7a3e93514a776c3fad11f85\",\"sha256:749de6351a82664a034d8490fd509a0bc60698eba6189e2e2b7d6d4fe834f7a9\",\"sha256:382c94d0f4b99fe57a31af0b64c662beb09f57014cce46245449ffe184fa7a32\"]}}",
+  "inspect": {
+    "Id": "sha256:01a94fcfe2806f9297070cef5d550388e6195099408087db0ae6aaa92ba0197d",
+    "Os": "linux",
+    "Architecture": "amd64",
+    "Config": {
+      "Cmd": null,
+      "Entrypoint": [
+        "/app/build/install/hipstershop/bin/AdService"
+      ],
+      "Env": [
+        "PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "JAVA_HOME=/opt/java/openjdk",
+        "LANG=en_US.UTF-8",
+        "LANGUAGE=en_US:en",
+        "LC_ALL=en_US.UTF-8",
+        "JAVA_VERSION=jdk-25+36",
+        "ONLINE_SHOP_VERSION=e6a3be1aedebbca3573e7811bda8ceeb7f986c29"
+      ],
+      "ExposedPorts": {
+        "9555/tcp": {}
+      },
+      "Labels": {
+        "org.opencontainers.image.revision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29"
+      },
+      "OnBuild": null,
+      "User": "",
+      "Volumes": null,
+      "WorkingDir": "/app"
+    },
+    "RootFS": {
+      "Type": "layers",
+      "Layers": [
+        "sha256:256f393e029fa2063d8c93720da36a74a032bed3355a2bc3e313ad12f8bde9d1",
+        "sha256:30261cabbe127a522d0105f2bdf90efa98e14f9160db9d75137cc83186261812",
+        "sha256:63f3f05ceb360876a6cbe54b9eb967cc6c68c08937e898e5891f60e407e253e6",
+        "sha256:7d769e41d6749c45100355df6a1b2edc229dad1ef1a79b6bb9c9463f5d159880",
+        "sha256:9d1118728c7fbff9e3ee9538c430d33204f28030f7a3e93514a776c3fad11f85",
+        "sha256:749de6351a82664a034d8490fd509a0bc60698eba6189e2e2b7d6d4fe834f7a9",
+        "sha256:382c94d0f4b99fe57a31af0b64c662beb09f57014cce46245449ffe184fa7a32"
+      ]
+    }
+  }
+}
