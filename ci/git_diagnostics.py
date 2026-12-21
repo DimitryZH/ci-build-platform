@@ -1,5 +1,6 @@
 """Report fixed Git failure metadata, never commands, URLs or stderr text."""
 import subprocess
+import re
 from contextlib import contextmanager
 
 STAGES = {'git', 'source-init', 'source-config', 'source-remote', 'source-fetch',
@@ -7,20 +8,34 @@ STAGES = {'git', 'source-init', 'source-config', 'source-remote', 'source-fetch'
           'source-blobs', 'release-tag-fetch', 'handoff-fetch', 'release-tag-resolve',
           'release-record-read', 'full-plan-git', 'selection-plan-git', 'legacy-plan-git'}
 
+_WINDOW = 8192
+_HTTP_TRANSPORT = re.compile(
+    r'\b(?:http(?:/[0-9]+(?:\.[0-9]+)?)?\s+|http code\s*=\s*|'
+    r'the requested url returned error:\s*)(?:429|5[0-9]{2})\b')
+
 
 def category(stderr):
-    text = (stderr or b'')[:8192].decode('utf-8', errors='replace').lower()
+    raw = stderr or b''
+    # Keep the old prefix coverage and inspect terminal errors after progress.
+    # Search separate windows: joining them could manufacture a marker across a gap.
+    chunks = (raw,) if len(raw) <= 2 * _WINDOW else (raw[:_WINDOW], raw[-_WINDOW:])
+    texts = tuple(chunk.decode('utf-8', errors='replace').lower() for chunk in chunks)
     for name, markers in [
         ('dns', ('could not resolve host', 'could not resolve proxy')),
         ('tls', ('ssl certificate problem', 'server certificate verification failed')),
         ('authentication', ('authentication failed', 'could not read username', 'terminal prompts disabled')),
         ('missing-ref', ("couldn't find remote ref", 'not our ref', 'reference is not a tree')),
+        # Explicit local failures take precedence over secondary pack/RPC symptoms.
+        ('local-repository', ('not a git repository', 'detected dubious ownership', 'unable to create',
+                              'no space left on device', 'disk quota exceeded', 'read-only file system')),
         ('transport', ('connection timed out', 'failed to connect', 'connection reset', 'remote end hung up',
-                       'http 500', 'http 502', 'http 503', 'http 504')),
-        ('local-repository', ('not a git repository', 'detected dubious ownership', 'unable to create')),
+                       'remote: internal server error', 'rpc failed; curl', 'curl 92', 'http/2 stream',
+                       'early eof', 'fetch-pack: unexpected disconnect', 'protocol error: bad pack header')),
     ]:
-        if any(marker in text for marker in markers):
+        if any(marker in text for text in texts for marker in markers):
             return name
+    if any(_HTTP_TRANSPORT.search(text) for text in texts):
+        return 'transport'
     return 'unclassified'
 
 

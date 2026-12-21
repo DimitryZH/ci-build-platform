@@ -182,6 +182,23 @@ URLs, paths, refs, stdout, stderr, environment and credentials are never copied
 into the diagnostic. Unknown messages remain unclassified. No automatic retry,
 login, TLS bypass or identity-policy change is introduced.
 
+Classification examines at most 16384 stderr bytes: short messages in full, or
+separate first/last 8192-byte windows. It never joins an omitted middle into a
+synthetic marker. Explicit HTTP 429/5xx, recognized RPC/HTTP2/incomplete-pack forms
+map to transport; explicit ENOSPC/quota/read-only filesystem errors map to
+local-repository before secondary pack/transport symptoms. Ambiguous HTTP 4xx and
+unknown messages remain unclassified. The fixed categories and artifact schema
+are unchanged; no subprocess-controlled text is exported.
+
+Cartservice [run 50904854786](https://github.com/DimitryZH/ci-build-platform/actions/runs/50904854786)
+on `0d0fccf` failed before capacity at handoff-fetch, exit 128, category
+unclassified. The safe failure artifact was retained; capacity and build were
+skipped. Memory-budget/build/push acceptance was not exercised, no cartservice
+image was published, and gate=false/Ready/canonical no-op were restored. Later
+local fetch reproductions succeeded; the historical raw stderr was not retained,
+so the exact cause remains unknown. The expanded classification has offline
+regression coverage only and does not establish that this failure is fixed.
+
 Hosted request Git failures retain only `failure.json` as
 `trail-supply-request-failure-<run-id>-1` for 30 days. It contains fixed diagnostic
 metadata, not a valid request/controller payload. The separate upload uses

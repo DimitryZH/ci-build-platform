@@ -114,6 +114,102 @@ class GitDiagnosticTests(unittest.TestCase):
         self.assertEqual(workflow['jobs']['build']['needs'], 'request')
 
 
+class ExtendedGitDiagnosticTests(unittest.TestCase):
+    def test_http_rate_limit_and_server_response_forms(self):
+        for stderr in (b'HTTP 429', b'HTTP/2 500', b'HTTP/1.1 599', b'HTTP code = 502',
+                       b'fatal: The requested URL returned error: 503',
+                       b'remote: Internal Server Error'):
+            with self.subTest(stderr=stderr):
+                self.assertEqual(diag.category(stderr), 'transport')
+
+    def test_rpc_http2_and_incomplete_pack_forms(self):
+        for stderr in (b'error: RPC failed; curl 56 Failure when receiving data',
+                       b'error: curl 92 HTTP/2 stream was not closed cleanly',
+                       b'fatal: early EOF', b'fetch-pack: unexpected disconnect while reading sideband packet',
+                       b'fatal: protocol error: bad pack header'):
+            with self.subTest(stderr=stderr):
+                self.assertEqual(diag.category(stderr), 'transport')
+
+    def test_explicit_filesystem_errors_precede_secondary_transport_symptoms(self):
+        for stderr in (b'No space left on device', b'Disk quota exceeded', b'Read-only file system'):
+            with self.subTest(stderr=stderr):
+                self.assertEqual(diag.category(stderr + b'\nfatal: early EOF'), 'local-repository')
+        self.assertEqual(diag.category(b'Authentication failed\nRPC failed; curl 22'), 'authentication')
+
+    def test_prefix_tail_and_boundary_markers_are_found(self):
+        for size in (8192, 16384, 16385, 65536):
+            for stderr in (b'HTTP 502\n' + b'x' * size,
+                           b'x' * size + b'\nfatal: EARLY EOF\xff'):
+                with self.subTest(size=size, tail=stderr.startswith(b'x')):
+                    self.assertEqual(diag.category(stderr), 'transport')
+        # A marker across the midpoint of a short input must not be split/lost.
+        self.assertEqual(diag.category(b'x' * 8188 + b' early EOF ' + b'x' * 100), 'transport')
+
+    def test_omitted_middle_is_not_scanned_or_joined_into_a_marker(self):
+        self.assertEqual(diag.category(b'x' * 8192 + b'early EOF' + b'x' * 8192), 'unclassified')
+        self.assertEqual(diag.category(b'x' * 8187 + b'early' + b'x' * 20000 +
+                                       b' eof' + b'x' * 8188), 'unclassified')
+
+    def test_ambiguous_http_and_unknown_errors_stay_unclassified(self):
+        for stderr in (None, b'', b'HTTP 403', b'The requested URL returned error: 401',
+                       b'HTTP 404', b'HTTP 5000', 'HTTP 5\u0660\u0660'.encode(),
+                       b'Unexpected private details\xff'):
+            with self.subTest(stderr=stderr):
+                self.assertEqual(diag.category(stderr), 'unclassified')
+
+    def test_tail_classification_never_exports_subprocess_text_or_chaining(self):
+        hostile = ('https://user:' + SECRET + '@example.invalid/private/ref\n'
+                   'Authorization: Bearer ' + SECRET + '\nENV=' + SECRET + '\n'
+                   '::error::' + SECRET + '\x00\x1b[31m\r\n').encode()
+        for code, marker, expected in ((128, b'early EOF', 'transport'),
+                                       (-9, b'No space left on device', 'local-repository'),
+                                       (1, b'Unexpected private failure', 'unclassified')):
+            error = subprocess.CalledProcessError(code, COMMAND, output=hostile,
+                                                  stderr=hostile + b'x' * 20000 + hostile + marker)
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as directory:
+                with patch.object(diag.subprocess, 'run', side_effect=error):
+                    try:
+                        diag.run(COMMAND, stage='handoff-fetch')
+                    except diag.GitError as caught:
+                        self.assertTrue(caught.__suppress_context__)
+                        self.assertEqual(caught.details, dict(stage='handoff-fetch', exitCode=code, category=expected))
+                        rendered = ''.join(traceback.format_exception(caught))
+                        producer.record_failure(Path(directory), caught)
+                    else:
+                        self.fail('Git failure accepted')
+                record = json.loads((Path(directory) / 'failure.json').read_bytes())
+                self.assertEqual(set(record), {'status', 'errorType', 'diagnostic', 'git'})
+                self.assertEqual(set(record['git']), {'stage', 'exitCode', 'category'})
+                for forbidden in (SECRET, 'example.invalid', 'Authorization', 'ENV=', '::error::',
+                                  '\x1b', '\x00', 'CalledProcessError', 'early EOF', 'No space left'):
+                    self.assertNotIn(forbidden, rendered + json.dumps(record))
+
+    def test_handoff_fetch_tail_failure_emits_only_safe_request_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            event, output = root / 'event.json', root / 'output'
+            event.write_text(json.dumps({'inputs': {'profile': trail.COMPONENT_PROFILE['profile'],
+                                                    'components': 'cartservice', 'reviewed': True}}))
+            failure = subprocess.CalledProcessError(128, COMMAND, output=SECRET.encode(),
+                         stderr=SECRET.encode() + b'x' * 20000 + b'\nremote: Internal Server Error')
+            with patch.object(sys, 'argv', ['trail', 'request', '--source', str(root / 'source'), '--output', str(output)]), \
+                    patch.object(trail.os, 'environ', dict(trail.os.environ, GITHUB_EVENT_PATH=str(event))), \
+                    patch.object(trail, 'policy', return_value={}), \
+                    patch.object(producer, 'materialize'), \
+                    patch.object(diag.subprocess, 'run', side_effect=[subprocess.CompletedProcess([], 0, b''), failure]) as run, \
+                    patch.object(trail, 'plans') as plans:
+                with self.assertRaises(diag.GitError) as caught:
+                    trail.main()
+                self.assertEqual(run.call_count, 2)  # No retry of the failing fetch.
+                plans.assert_not_called()
+            self.assertEqual(caught.exception.details, dict(stage='handoff-fetch', exitCode=128, category='transport'))
+            self.assertEqual([p.name for p in output.iterdir()], ['failure.json'])
+            record = json.loads((output / 'failure.json').read_bytes())
+            self.assertEqual(record['git'], caught.exception.details)
+            self.assertEqual(record['status'], 'failed')
+            self.assertNotIn(SECRET, json.dumps(record))
+
+
 @unittest.skipUnless(os.environ.get('TRAIL_SUPPLY_SOURCE'), 'Set TRAIL_SUPPLY_SOURCE to a pinned offline checkout')
 class PinnedPlannerSpawnTests(unittest.TestCase):
     def exercise(self, failing_call, stage):
