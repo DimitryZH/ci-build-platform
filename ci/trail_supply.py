@@ -1,8 +1,9 @@
-"""Reviewed frontend-only Trail Supply producer; no arbitrary source selection."""
+"""Reviewed Trail Supply selections on singleton capacity; no arbitrary source selection."""
 import argparse
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -13,13 +14,40 @@ PROFILE_PATH = Path(__file__).resolve().parents[1] / 'cloudrun-controller/app/tr
 PROFILE = json.loads(PROFILE_PATH.read_bytes())
 PROFILE_SHA256 = producer.sha(producer.encoded(PROFILE))
 WORKFLOW = owner_execution.REPOSITORY + '/.github/workflows/trail-supply.yml@refs/heads/main'
+COMPONENT_PROFILE = json.loads(PROFILE_PATH.with_name('trail-components-profile.json').read_bytes())
+COMPONENT_PROFILE_SHA256 = producer.sha(producer.encoded(COMPONENT_PROFILE))
+for _key in ('version', 'repository', 'workloadPath', 'sourceRevision', 'sourceTag',
+             'handoffRevision', 'releaseRecordSha256', 'contractSha256', 'contractVersion',
+             'fullPlanSha256', 'platform'):
+    producer.require(COMPONENT_PROFILE[_key] == PROFILE[_key], 'profile source policy mismatch')
+producer.require(COMPONENT_PROFILE['selectionMode'] == 'explicit-contract-components' and
+                 COMPONENT_PROFILE['destinationPrefix'] + 'frontend' == PROFILE['destinations']['frontend'],
+                 'component publication policy mismatch')
+
+
+def reviewed_selection(inputs):
+    producer.require(isinstance(inputs, dict) and set(inputs) in
+                     ({'profile', 'reviewed'}, {'profile', 'reviewed', 'components'}) and
+                     inputs['reviewed'] is True, 'explicit review of the exact profile required')
+    if inputs['profile'] == PROFILE['profile']:
+        producer.require(inputs.get('components', '') == '', 'frontend profile has a fixed selection')
+        return PROFILE, PROFILE['components']
+    producer.require(inputs['profile'] == COMPONENT_PROFILE['profile'], 'unknown Trail Supply profile')
+    text = inputs.get('components')
+    producer.require(isinstance(text, str), 'explicit component selection required')
+    components = text.split()
+    producer.require(components and len(components) == len(set(components)) and
+                     all(re.fullmatch('[a-z][a-z0-9]*', c) for c in components), 'invalid component selection')
+    return COMPONENT_PROFILE, sorted(components)
+
+
+def profile_identity(profile):
+    return PROFILE_SHA256 if profile['profile'] == PROFILE['profile'] else COMPONENT_PROFILE_SHA256
 
 
 def policy(env, inputs):
     owner_execution.validate_context(env, WORKFLOW)
-    producer.require(isinstance(inputs, dict) and set(inputs) == {'profile', 'reviewed'} and
-                     inputs['profile'] == PROFILE['profile'] and inputs['reviewed'] is True,
-                     'explicit review of the exact frontend profile required')
+    reviewed_selection(inputs)
     return producer.identity(env)
 
 
@@ -36,9 +64,10 @@ def capacity(run_id, fetch_runs):
             page += 1
 
 
-def controller_request(reference):
-    return dict(request_version=2, run_id=reference['runId'], profile=PROFILE['profile'],
-                profile_sha256=PROFILE_SHA256)
+def controller_request(reference, profile=None):
+    profile = profile or PROFILE
+    return dict(request_version=2, run_id=reference['runId'], profile=profile['profile'],
+                profile_sha256=profile_identity(profile))
 
 
 def source_metadata(root, fetch=True):
@@ -65,7 +94,7 @@ def release_bytes(root):
                         PROFILE['workloadPath'] + '/source-release.json', stage='release-record-read')
 
 
-def plans(root):
+def plans(root, components=None):
     revision, workload = PROFILE['sourceRevision'], PROFILE['workloadPath']
     producer.verify_checkout(root, revision, workload)
     producer.require(producer.sha((root / workload / 'build.contract.json').read_bytes()) ==
@@ -76,10 +105,18 @@ def plans(root):
     contract = json.loads((root / workload / 'build.contract.json').read_bytes())
     with producer.git_diagnostics.operation('full-plan-git'):
         full = module.plan(root, revision, [c['id'] for c in contract['components']], PROFILE['platform'])
+    components = PROFILE['components'] if components is None else components
+    allowed = [c['id'] for c in contract['components']]
+    producer.require(isinstance(components, list) and components and len(components) == len(set(components)) and
+                     set(components) <= set(allowed), 'selection outside pinned contract')
     with producer.git_diagnostics.operation('selection-plan-git'):
-        selected = module.plan(root, revision, PROFILE['components'], PROFILE['platform'])
+        selected = module.plan(root, revision, sorted(components), PROFILE['platform'])
+    producer.require(selected == (full | {'components': [c for c in full['components'] if c['id'] in components]}),
+                     'selected plan differs from reviewed full plan')
+    if components == PROFILE['components']:
+        producer.require(producer.sha(producer.encoded(selected)) == PROFILE['selectionPlanSha256'], 'frontend plan drift')
     for plan, expected_hash in ((full, PROFILE['fullPlanSha256']),
-                                (selected, PROFILE['selectionPlanSha256'])):
+                                (selected, producer.sha(producer.encoded(selected)))):
         producer.require(producer.sha(producer.encoded(plan)) == expected_hash, 'plan identity mismatch')
         producer.require(plan['planVersion'] == 1 and plan['contractVersion'] == PROFILE['contractVersion'] and
                          all(plan[key] == PROFILE[key] for key in
@@ -93,33 +130,50 @@ def plans(root):
     return full, selected
 
 
-def selection():
+def selection(components=None):
     return dict(kind='trail-supply', sourceRevision=PROFILE['sourceRevision'],
-                components=PROFILE['components'], platform=PROFILE['platform'], buildArguments=[])
+                components=PROFILE['components'] if components is None else components,
+                platform=PROFILE['platform'], buildArguments=[])
+
+
+def destinations(components):
+    result = {c: COMPONENT_PROFILE['destinationPrefix'] + c for c in components}
+    producer.require(all(re.fullmatch('docker.io/dmitryzhuravlev/trail-supply-[a-z][a-z0-9]*', value)
+                         for value in result.values()), 'destination outside Trail Supply namespace')
+    return result
 
 
 def prepare_source(root, requested):
-    producer.require(requested == selection(), 'selection outside reviewed frontend profile')
-    _, selected = plans(root)
-    return selected, PROFILE['destinations']
+    components = requested.get('components')
+    producer.require(requested == selection(components), 'selection outside reviewed profile')
+    _, selected = plans(root, components)
+    return selected, destinations([c['id'] for c in selected['components']])
 
 
-def envelope(root, reference):
-    full, selected = plans(root)
-    return dict(requestVersion=2, profile=PROFILE['profile'], profileSha256=PROFILE_SHA256,
-                request=reference, selection=selection(), plan=selected,
-                planSha256=PROFILE['selectionPlanSha256'], fullPlan=full,
+def envelope(root, reference, components=None, profile=None):
+    profile = profile or PROFILE
+    components = PROFILE['components'] if components is None else components
+    if profile['profile'] == PROFILE['profile']:
+        producer.require(components == PROFILE['components'], 'frontend profile has a fixed selection')
+    else:
+        producer.require(profile == COMPONENT_PROFILE, 'unknown source policy')
+    full, selected = plans(root, components)
+    return dict(requestVersion=2 if profile['profile'] == PROFILE['profile'] else 3,
+                profile=profile['profile'], profileSha256=profile_identity(profile),
+                request=reference, selection=selection(components), plan=selected,
+                planSha256=producer.sha(producer.encoded(selected)), fullPlan=full,
                 fullPlanSha256=PROFILE['fullPlanSha256'], contractSha256=PROFILE['contractSha256'],
-                destinations=PROFILE['destinations'], sourceRelease=source_metadata(root, fetch=False),
+                destinations=destinations(components), sourceRelease=source_metadata(root, fetch=False),
                 handoffRevision=PROFILE['handoffRevision'], releaseRecordSha256=PROFILE['releaseRecordSha256'])
 
 
 def validate(root, data, reference):
-    # Exact equality rejects extra fields, artifact swapping and identity/hash drift.
-    producer.require(data == envelope(root, reference), 'request/plan/profile correlation mismatch')
+    profile = PROFILE if data.get('profile') == PROFILE['profile'] else COMPONENT_PROFILE
+    components = data.get('selection', {}).get('components')
+    producer.require(data == envelope(root, reference, components, profile), 'request/plan/profile correlation mismatch')
 
 
-def publication_index(output, data, reference):
+def _frontend_publication_index(output, data, reference):
     for name, expected in [('plan.json', PROFILE['selectionPlanSha256']),
                            ('full-plan.json', PROFILE['fullPlanSha256']),
                            ('source-release.json', PROFILE['releaseRecordSha256'])]:
@@ -153,20 +207,44 @@ def publication_index(output, data, reference):
                       sha256=producer.sha(result_path.read_bytes()), image=result['image'])]))
 
 
+def publication_index(output, data, reference, failed=False):
+    if data['profile'] == PROFILE['profile']:
+        producer.require(not failed, 'frontend publication failed')
+        return _frontend_publication_index(output, data, reference)
+    from . import trail_index
+    return trail_index.dispatch_index(output, data, reference, failed)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['policy', 'request', 'validate', 'build'])
+    parser.add_argument('operation', choices=['policy', 'request', 'validate', 'build', 'aggregate', 'inventory'])
     parser.add_argument('--phase', choices=['request', 'build'])
     parser.add_argument('--source', type=Path)
     parser.add_argument('--handoff', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--bundle', action='append', type=Path, default=[])
+    parser.add_argument('--require-complete', action='store_true')
     args = parser.parse_args()
+    if args.operation == 'inventory':
+        producer.require(args.source is not None, 'inventory needs pinned source checkout')
+        source_metadata(args.source, fetch=False)
+        full, _ = plans(args.source)
+        print(producer.encoded(dict(sourceRevision=PROFILE['sourceRevision'], components=[
+            dict(componentId=c['id'], destination=destinations([c['id']])[c['id']])
+            for c in full['components']])).decode(), end='')
+        return
+    if args.operation == 'aggregate':
+        from . import trail_index
+        producer.require(args.output is not None and args.bundle, 'aggregate needs bundles and new output')
+        trail_index.aggregate(args.bundle, args.output, args.require_complete)
+        return
     event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())
     # workflow_dispatch stores booleans as strings in the event payload.
     inputs = event.get('inputs', {})
     reviewed = inputs.get('reviewed')
     inputs = inputs | {'reviewed': reviewed == 'true' if isinstance(reviewed, str) else reviewed}
     reference = policy(os.environ, inputs)
+    profile, components = reviewed_selection(inputs)
     if args.operation == 'policy':
         if args.phase == 'request':
             capacity(reference['runId'], lambda workflow, page: producer.github_runs(
@@ -177,12 +255,12 @@ def main():
         try:
             producer.materialize(args.source, PROFILE['sourceRevision'], PROFILE['workloadPath'])
             source_metadata(args.source)
-            data = envelope(args.source, reference)
+            data = envelope(args.source, reference, components, profile)
         except producer.git_diagnostics.GitError as error:
             producer.record_failure(args.output, error)
             raise
         producer.write(args.output / 'request.json', data)
-        producer.write(args.output / 'controller.json', controller_request(reference))
+        producer.write(args.output / 'controller.json', controller_request(reference, profile))
         return
     args.output.mkdir(parents=True, exist_ok=True)
     try:
@@ -190,14 +268,21 @@ def main():
         if args.operation == 'validate':
             producer.materialize(args.source, PROFILE['sourceRevision'], PROFILE['workloadPath'])
             source_metadata(args.source)
+        producer.require(data.get('profile') == profile['profile'] and data.get('selection') == selection(components),
+                         'artifact differs from dispatched selection')
         validate(args.source, data, reference)
         producer.write(args.output / 'request.json', data)
         producer.write(args.output / 'plan.json', data['plan'])
         producer.write(args.output / 'full-plan.json', data['fullPlan'])
         (args.output / 'source-release.json').write_bytes(release_bytes(args.source))
         if args.operation == 'build':
-            producer.publish(args.source, data, reference, args.output,
-                             execute=producer.logged_executor(args.output), prepare_source=prepare_source)
+            try:
+                producer.publish(args.source, data, reference, args.output,
+                                 execute=producer.logged_executor(args.output), prepare_source=prepare_source)
+            except Exception:
+                if profile['profile'] == COMPONENT_PROFILE['profile']:
+                    publication_index(args.output, data, reference, failed=True)
+                raise
             publication_index(args.output, data, reference)
     except Exception as error:
         producer.record_failure(args.output, error)

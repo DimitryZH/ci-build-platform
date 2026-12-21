@@ -98,5 +98,57 @@
     "expectedComponentCount": 11,
     "allFinalGatesFalse": true,
     "publicJsonCredentialPatternScan": "passed"
+  },
+  "allComponentExtension": {
+    "implementation": "offline-validated; pending owner review and separately authorized deployment/live publication",
+    "profile": "trail-supply-v1.0.0-components",
+    "membershipSource": "pinned AML contract/planner and verified canonical full plan; no second executable input inventory",
+    "selection": "reviewed explicit contract IDs; sequential singleton execution",
+    "versions": {
+      "frontendRequest": 2,
+      "componentsRequest": 3,
+      "componentResult": 1,
+      "frontendIndex": 1,
+      "dispatchIndex": 2,
+      "publicationSetIndex": 2,
+      "publicationSetIdentity": 1
+    },
+    "controllerDeployment": "pending new reviewed image; current controller/pins unchanged",
+    "actualPublishedComponents": [
+      "frontend"
+    ],
+    "actualPublishedComponentCount": 1,
+    "expectedComponentCount": 11,
+    "completeElevenComponentPublication": "pending",
+    "validation": {
+      "uniqueTestsPassed": 103,
+      "host": {
+        "run": 103,
+        "passed": 98,
+        "skippedLinuxStartup": 5
+      },
+      "linuxRelated": {
+        "run": 44,
+        "passed": 37,
+        "skippedPinnedSourceOrGit": 7,
+        "network": "none"
+      },
+      "finalComponentsHost": {
+        "run": 12,
+        "passed": 12
+      },
+      "finalComponentsLinux": {
+        "run": 12,
+        "passed": 9,
+        "skippedPinnedSourceOrGit": 3,
+        "network": "none"
+      },
+      "legacyAcceptedFrontendV1Import": "passed; original result bytes preserved; output remains partial 1/11",
+      "syntheticAllElevenAggregation": "passed offline only; no live all-component publication claimed",
+      "pinnedPlannerAllElevenSelections": "passed",
+      "actionlint": "passed",
+      "terraformFmt": "passed",
+      "diffCheck": "passed"
+    }
   }
 }

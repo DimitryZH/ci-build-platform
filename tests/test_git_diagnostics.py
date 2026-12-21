@@ -70,7 +70,7 @@ class GitDiagnosticTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             event = root / 'event.json'
-            event.write_text('{"inputs": {}}')
+            event.write_text(json.dumps({'inputs': {'profile': trail.PROFILE['profile'], 'reviewed': True}}))
             output = root / 'output'
             error = diag.GitError('release-tag-fetch', 128, 'transport')
             with patch.object(sys, 'argv', ['trail', 'request', '--source', str(root / 'source'), '--output', str(output)]), \
@@ -123,7 +123,7 @@ class PinnedPlannerSpawnTests(unittest.TestCase):
             with self.subTest(stage=stage, error=error_type.__name__), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 event = root / 'event.json'
-                event.write_text('{"inputs": {}}')
+                event.write_text(json.dumps({'inputs': {'profile': trail.PROFILE['profile'], 'reviewed': True}}))
                 output = root / 'output'
                 calls = []
 

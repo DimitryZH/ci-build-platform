@@ -185,7 +185,8 @@ class ProducerTests(unittest.TestCase):
                 self.exercise_publication(failure)
 
     def test_source_bytes_and_hidden_artifacts(self):
-        with tempfile.TemporaryDirectory(dir=Path.cwd()) as directory:
+        # Keep temporary Git metadata outside workspace file watchers on Windows.
+        with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             ci.run(['git', 'init', str(root)])
             ci.git(root, 'config', 'core.autocrlf', 'false')

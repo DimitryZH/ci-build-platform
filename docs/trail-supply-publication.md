@@ -1,0 +1,206 @@
+# Trail Supply selections and publication sets
+
+Issue #3 owns frontend followed by all eleven source components. Actual accepted
+coverage is still **frontend only, partial 1/11, complete=false**. This change
+implements selections and aggregation offline; it publishes no new images.
+Bounded two-build concurrency remains separate mandatory v0.2.0 work.
+
+## Authoritative membership and destinations
+
+Membership and build inputs come from the source-revision AML
+`workloads/trail-supply/build.contract.json` and its planner, verified against the
+reviewed contract hash and full canonical plan hash in the existing profile.
+There is no second executable component/input inventory. The table below records
+that pinned contract's eleven source components; Redis remains external.
+
+| Contract ID | Publication repository |
+|---|---|
+| `adservice` | `docker.io/dmitryzhuravlev/trail-supply-adservice` |
+| `cartservice` | `docker.io/dmitryzhuravlev/trail-supply-cartservice` |
+| `checkoutservice` | `docker.io/dmitryzhuravlev/trail-supply-checkoutservice` |
+| `currencyservice` | `docker.io/dmitryzhuravlev/trail-supply-currencyservice` |
+| `emailservice` | `docker.io/dmitryzhuravlev/trail-supply-emailservice` |
+| `frontend` | `docker.io/dmitryzhuravlev/trail-supply-frontend` |
+| `loadgenerator` | `docker.io/dmitryzhuravlev/trail-supply-loadgenerator` |
+| `paymentservice` | `docker.io/dmitryzhuravlev/trail-supply-paymentservice` |
+| `productcatalogservice` | `docker.io/dmitryzhuravlev/trail-supply-productcatalogservice` |
+| `recommendationservice` | `docker.io/dmitryzhuravlev/trail-supply-recommendationservice` |
+| `shippingservice` | `docker.io/dmitryzhuravlev/trail-supply-shippingservice` |
+
+The components profile defines only the reviewed source policy and namespace
+prefix. The producer derives the destination for each validated contract ID;
+historical `online-shop-*` mapping digests never select these new images.
+
+From an already verified checkout containing the pinned tag/handoff refs:
+
+```text
+python -B -m ci.trail_supply inventory --source <pinned-AML-checkout>
+```
+
+This read-only command verifies source bytes, release and plans, then prints the
+contract-derived canonical order and destinations. It does not provision or publish.
+
+## One existing workflow, two reviewed profiles
+
+Use the existing manual-only `trail-supply.yml`. Owner/main/attempt-1 checks,
+independent approval pin, singleton lease/state, replay protection, shared
+`platform-runner` concurrency and cancellation=false are preserved. No matrix,
+scheduler, parallel build or automatic retry/redispatch is introduced.
+
+- `trail-supply-v1.0.0-frontend`: keep components empty; the exact accepted
+  frontend selection, profile hash, request v2 and index v1 remain supported.
+- `trail-supply-v1.0.0-components`: supply a nonempty space-separated explicit
+  selection, for example `checkoutservice shippingservice`, and reviewed=true.
+  Names are canonicalized, duplicates/wildcards/extra inputs rejected. Membership
+  is checked against the pinned contract before capacity, then recomputed before
+  registry login and publication. Arbitrary source, paths, platform, build args
+  and destinations are not dispatch inputs.
+
+Full-plan identity remains fixed. A selection is the exact component projection
+of that verified full plan using its release build arguments; its canonical
+selection-plan hash is computed and recorded per dispatch. Source checkout and
+all input-byte checks, exported manifest/config/layer checks, store-aware loaded
+and pulled IDs, raw registry manifest/config verification and immutable pull are
+reused. The build loop is sequential and stops at the first failure.
+
+Controller request wire v2 still contains only run ID and the image-bundled
+profile ID/hash. The controller authorizes the pinned owner workflow and source
+policy; that workflow validates the explicit contract selection before contacting
+it. Arbitrary caller-supplied component lists are not accepted by the controller.
+The workload artifact uses requestVersion=3 for the components profile; its
+revalidation also binds the selection to the actual dispatch inputs. Existing
+frontend envelopes retain requestVersion=2. A new controller image containing the
+additional profile/authorization is required before live use; current deployment
+and approvals are not changed by this implementation PR.
+
+## Metadata compatibility and identity
+
+Per-component results keep buildResultVersion=1 and its selection-plan meaning.
+New output adds `registryManifest` (path and raw-byte SHA-256) and retains
+`<component>.registry-manifest.json`; the registry config must match the retained
+export config bytes exactly. Existing accepted frontend results without this
+additive field remain importable. If the older bundle includes independently
+retained `registry-manifest.json`, it is checked; otherwise its previously verified
+producer record is retained with registryManifestRetained=false. Intake still
+requires independent registry revalidation, not trust in unsigned JSON alone.
+
+Frontend index v1 keeps its original semantics. Components dispatches write
+publicationIndexVersion=2, indexKind=dispatch, producerOutcome, actual requested
+and published membership, per-result hashes and failure descriptors. Failure of
+a later component preserves earlier verified results, marks the dispatch failed,
+and emits a partial index plus per-component/global failure evidence. Unstarted
+or unverified components have no successful result. An upload or index failure
+cannot turn a failed job into success. A push followed by verification failure
+may leave an unverified registry tag; preserve/reconcile it, never overwrite it
+or fabricate a result.
+
+Offline aggregation writes publicationIndexVersion=2, indexKind=publication-set.
+Consumers must explicitly support v2; it is not a v1 candidate or an approved
+release. It has no common request/build run. Each component preserves source,
+profile, request/build run and attempt, tooling/workflow revision, image identity,
+result path/hash and its own selection-plan path/hash. Source, version, contract,
+handoff/release, platform and full-plan policy must agree across bundles; tooling
+revisions may differ. The original result bytes and per-dispatch indexes are
+copied into content-addressed bundle subdirectories. Relative references remain
+resolvable without the original artifact download directory.
+
+The index carries the complete `publicationSetIdentity` hash basis, so a consumer
+can verify the set ID without importing CI policy code. Publication-set identity version 1 is:
+`trail-supply-1.0.0-set-sha256-<hash>`. The hash uses canonical sorted-key,
+two-space-indented UTF-8 JSON plus LF containing the reviewed repository,
+workload/version/source, handoff/release/contract/full-plan hashes, platform,
+destination prefix and sorted componentId/result-SHA256 pairs. Run identities
+are included in the hashed original results. Input ordering or output location
+does not change the ID; adding/replacing a result creates a different immutable
+set. Select exactly one verified result per component. Even identical duplicate
+components from two dispatches are rejected; operators choose the retained input
+explicitly. Input bundles must have disjoint published membership; do not trim or
+rewrite their original indexes to remove overlap. Choose nonoverlapping original
+bundles, or obtain separate authorization for a fresh selection if necessary.
+Never assign a common run to results from different dispatches.
+
+## Offline aggregation
+
+Use original dispatch evidence directories, not a previous aggregate as input.
+The existing accepted frontend bundle can supply frontend; it need not be rebuilt
+solely to populate a set. Never include both successful frontend cycles together,
+since they overlap on the same component.
+
+```text
+python -B -m ci.trail_supply aggregate --bundle <frontend-bundle> --bundle <another-dispatch-bundle> --output <new-private-set-directory>
+```
+
+Add one `--bundle` per chosen original dispatch bundle. Partial output is explicit:
+status=partial, complete=false, missingComponents listed. Add `--require-complete`
+for final handoff: it fails without output unless all eleven distinct verified
+components are present. Complete membership alone permits complete=true; it is
+not proof of live full-workload acceptance or release approval.
+
+Missing claimed files, hash mismatches, duplicate/unknown components, incompatible
+sources/plans/profiles/destinations, failed results, invalid producing refs and
+image identity mismatches fail closed. A successful dispatch must contain every
+selected result; a failed batch may contribute earlier verified successes with
+its failed producerOutcome preserved. Files are bounded, path-checked and copied
+from an allowlist; output must be new and appears only after validation/copy.
+Do not copy credentials, state, startup metadata or arbitrary logs into a handoff.
+
+## Operator scenario after separate owner approvals
+
+1. Review/merge this implementation, build/test the new controller from exact
+   merged main, then obtain separate image publication and gate=false deployment
+   authorization. Verify deployed policy hashes, digest, both workflow pins,
+   health, empty capacity/runs/locks and canonical no-op. This PR performs none
+   of those live operations. The gate must remain false during preparation.
+2. Owner-confirm all eleven public Docker Hub destinations; create any missing
+   repositories only under separate authorization. Recheck existing Read/Write PAT pull/push grants per
+   repository and Actions credentials without exposing values. Delete permission
+   is unnecessary; do not create/rotate PATs or change IAM/secrets implicitly.
+3. Derive order with inventory. Reuse one accepted frontend bundle if desired;
+   run the remaining IDs in canonical contract order, **one component per fresh
+   dispatch initially**. Larger explicit selections execute sequentially on one
+   runner and require a measured combined disk/time budget first.
+4. Check quota for one e2-medium, 30GB pd-standard and one ephemeral IPv4. Measure
+   current free disk, Docker images/cache, peak build memory/CPU/time and largest
+   export archive. Peak space must cover OS, build/cache layers and the temporary
+   archive simultaneously, with reviewed headroom. Frontend fit does not prove
+   Java/.NET/Node/Python fit. If unmeasured or insufficient, stop for a scoped
+   resource/deadline proposal; do not increase resources/timeouts automatically.
+5. For the approved selection, prepare/recheck a fresh false->true gate-only
+   plan and checksum/drift; apply only after authorization. Verify Ready and
+   actual gate=true. Save a one-shot dispatch receipt before POST, use main and
+   attempt 1, identify the unique new run. The global gate also enables Smoke:
+   do not run Smoke or another chain. Ambiguous POST means reconcile, not resend.
+6. Observe request/source checks, runner registration and sequential build/push.
+   Request <=15m, controller <=780s plus bounded cleanup, build <=60m after
+   assignment, operator queue/start guard <=20m, guest <=70m and absolute VM
+   DELETE <=5400s remain unchanged. Do not promise an all-eleven batch fits.
+7. Retain exact-run request/evidence/failure artifacts and archive hashes. Verify
+   per-result plans, raw manifests/config, source/platform, loaded/pulled IDs and
+   immutable registry retrieval independently. Treat partial success as partial.
+   On error do not rerun/redispatch or modify tags; close gate promptly and
+   continue bounded cleanup observation. Failed source checks must not request
+   capacity; missing failure artifacts are evidence gaps, not success.
+8. Confirm runner deregistration, VM/disk absence, automatic delete identity,
+   released IP and absent locks. Normal cleanup observation <=10m after terminal;
+   fallback absolute DELETE is a failure/backstop, not normal-cleanup acceptance.
+   Do not delete state/locks/receipts manually. Record named orphan blockers and
+   seek separate scoped cleanup authorization if necessary.
+9. Generate a fresh true->false gate-only plan from actual state, verify it and
+   apply within the approved cycle. Verify gate=false, Ready/health/100% traffic,
+   empty capacity and canonical no-op, regardless of build outcome. Do not reuse
+   a stale baseline as rollback. Repeat only under the next explicit approval.
+10. Aggregate only selected, retained successful component records. Before a
+    complete handoff, rerun with --require-complete and independently revalidate
+    all immutable registry references. Keep failed/intermediate evidence separate.
+
+## Container Platform handoff
+
+Deliver the immutable publicationSetId, v2 index and its SHA-256, original result
+and selection/full-plan files with hashes, pinned source/handoff/release/contract,
+producing references, exact repository@manifestDigest/config associations,
+independent registry checks, cleanup/final-gate evidence and explicit limitations.
+Include external-dependency policy separately: Redis has no result in this set.
+Container Platform owns schema/profile intake, complete release composition,
+external dependency validation and release approval. SRE owns deployment/runtime
+acceptance. CI complete=true is never an approved deployable release or signed
+provenance; no downstream implementation is performed here.
