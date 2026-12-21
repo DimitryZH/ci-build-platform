@@ -16,6 +16,9 @@ import urllib.request
 TRAIL_PROFILE = json.loads((Path(__file__).with_name('trail-profile.json')).read_bytes())
 TRAIL_PROFILE_SHA256 = hashlib.sha256(
     (json.dumps(TRAIL_PROFILE, sort_keys=True, indent=2) + '\n').encode()).hexdigest()
+TRAIL_COMPONENTS_PROFILE = json.loads((Path(__file__).with_name('trail-components-profile.json')).read_bytes())
+TRAIL_PROFILES = {p['profile']: hashlib.sha256((json.dumps(p, sort_keys=True, indent=2) + '\n').encode()).hexdigest()
+                  for p in (TRAIL_PROFILE, TRAIL_COMPONENTS_PROFILE)}
 
 
 class Busy(Exception):
@@ -93,8 +96,11 @@ class Cloud:
         else:
             # The image contains the reviewed source/plan/destination allowlist.
             # A caller cannot authorize another source by supplying its own hash.
+            profile = body.get('profile')
+            if not isinstance(profile, str) or profile not in TRAIL_PROFILES:
+                raise UntrustedRequest()
             if type(body.get('request_version')) is not int or body != dict(request_version=2, run_id=body['run_id'],
-                            profile=TRAIL_PROFILE['profile'], profile_sha256=TRAIL_PROFILE_SHA256):
+                            profile=profile, profile_sha256=TRAIL_PROFILES[profile]):
                 raise UntrustedRequest()
             workflow_sha = self.config.get('APPROVED_TRAIL_WORKFLOW_SHA', '')
             workflow_path = '.github/workflows/trail-supply.yml'

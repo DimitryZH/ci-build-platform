@@ -238,6 +238,7 @@ class Registry:
     """Read public Docker Hub manifests directly; only 404 means an unused tag."""
     def __init__(self, repository):
         self.name = repository.removeprefix('docker.io/')
+        self.raw_manifests = {}
         query = 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:' + self.name + ':pull'
         with urllib.request.urlopen(query, timeout=30) as response:
             self.token = json.load(response)['token']
@@ -251,6 +252,7 @@ class Registry:
                 raw = response.read()
                 digest = 'sha256:' + sha(raw)
                 require(response.headers.get('Docker-Content-Digest') == digest, 'registry digest mismatch')
+                self.raw_manifests[digest] = raw
                 return digest, json.loads(raw)
         except urllib.error.HTTPError as error:
             if error.code == 404:
@@ -289,68 +291,81 @@ def _publish(root, data, build, output, execute, registry_factory, prepare_sourc
             'recomputed plan/contract differs from request')
     request = data['request']
     for c in plan['components']:
-        repository = destinations[c['id']]
-        tag = (f"sha-{plan['sourceRevision']}-q{request['runId']}a{request['attempt']}"
-               f"-b{build['runId']}a{build['attempt']}")
-        registry = registry_factory(repository)
-        require(registry.manifest(tag) is None, 'publication identity already exists; create a fresh manual request')
-        full_tag = repository + ':' + tag
-        metadata = (output / (c['id'] + '.buildx.json')).resolve()
-        require(not metadata.exists(), 'build metadata path must be new')
-        # The archive is the output of this exact build. Keep it outside both
-        # build contexts and evidence uploads; retain only its verified JSON.
-        with tempfile.TemporaryDirectory(prefix='build-export-', dir=output.parent) as directory:
-            archive = (Path(directory) / 'image.tar').resolve()
-            execute(build_command(plan, c, full_tag, metadata, archive), cwd=root)
-            exported = build_output.verify(archive, json.loads(metadata.read_bytes()), full_tag,
-                                           plan['platform'], plan['sourceRevision'], output, c['id'])
-            built = exported['configDigest']
-            export_manifest = json.loads((output / exported['manifestFile']).read_bytes())
-            config_bytes = (output / exported['configFile']).read_bytes()
-            config = json.loads(config_bytes)
-            execute(['docker', 'load', '--input', str(archive)])
-            local = build_output.inspect_identity(
-                json.loads(execute(['docker', 'image', 'inspect', full_tag]))[0],
-                exported['manifestDigest'], export_manifest, built, config)
-        execute(['docker', 'push', full_tag])
-        published = registry.manifest(tag)
-        require(published is not None, 'published manifest missing')
-        digest, manifest = published
-        require(manifest.get('schemaVersion') == 2 and manifest.get('mediaType') in build_output.IMAGE_TYPES and
-                'config' in manifest and 'manifests' not in manifest,
-                'expected a single image manifest, not an index')
-        require(manifest['config'].get('digest') == built,
-                'published manifest config digest differs from verified build config')
-        require(registry.manifest(digest) == published, 'manifest not retrievable by digest')
-        published_config = registry.config(built)
-        require('sha256:' + sha(published_config) == built and published_config == config_bytes,
-                'published config bytes differ from verified build config')
-        immutable = repository + '@' + digest
-        execute(['docker', 'pull', '--platform', plan['platform'], immutable])
-        image = json.loads(execute(['docker', 'image', 'inspect', immutable]))[0]
-        require(image['Os'] + '/' + image['Architecture'] == plan['platform'] and
-                image['Config']['Labels'].get('org.opencontainers.image.revision') == plan['sourceRevision'],
-                'published platform/source label mismatch')
-        pulled = build_output.inspect_identity(image, digest, manifest, built, config)
-        result = dict(buildResultVersion=1, status='published-and-verified', componentId=c['id'],
-                      sourceRepository=plan['repository'], sourceRevision=plan['sourceRevision'], workloadPath=workload,
-                      contract=dict(version=plan['contractVersion'], path=workload + '/build.contract.json',
-                                    sha256=data['contractSha256']), planSha256=data['planSha256'],
-                      buildContext=c['buildContext'], dockerfile=c['dockerfile'], target=c['target'],
-                      effectiveArguments=c['buildArguments'], platform=plan['platform'], request=request, build=build,
-                      buildOutput=exported,
-                      image=dict(repository=repository, tag=tag, manifestDigest=digest, indexDigest=None,
-                                 localImageId=local, pulledImageId=pulled, configDigest=built))
-        write(output / (c['id'] + '.result.json'), result)
+        try:
+            repository = destinations[c['id']]
+            tag = (f"sha-{plan['sourceRevision']}-q{request['runId']}a{request['attempt']}"
+                   f"-b{build['runId']}a{build['attempt']}")
+            registry = registry_factory(repository)
+            require(registry.manifest(tag) is None, 'publication identity already exists; create a fresh manual request')
+            full_tag = repository + ':' + tag
+            metadata = (output / (c['id'] + '.buildx.json')).resolve()
+            require(not metadata.exists(), 'build metadata path must be new')
+            # The archive is the output of this exact build. Keep it outside both
+            # build contexts and evidence uploads; retain only its verified JSON.
+            with tempfile.TemporaryDirectory(prefix='build-export-', dir=output.parent) as directory:
+                archive = (Path(directory) / 'image.tar').resolve()
+                execute(build_command(plan, c, full_tag, metadata, archive), cwd=root)
+                exported = build_output.verify(archive, json.loads(metadata.read_bytes()), full_tag,
+                                               plan['platform'], plan['sourceRevision'], output, c['id'])
+                built = exported['configDigest']
+                export_manifest = json.loads((output / exported['manifestFile']).read_bytes())
+                config_bytes = (output / exported['configFile']).read_bytes()
+                config = json.loads(config_bytes)
+                execute(['docker', 'load', '--input', str(archive)])
+                local = build_output.inspect_identity(
+                    json.loads(execute(['docker', 'image', 'inspect', full_tag]))[0],
+                    exported['manifestDigest'], export_manifest, built, config)
+            execute(['docker', 'push', full_tag])
+            published = registry.manifest(tag)
+            require(published is not None, 'published manifest missing')
+            digest, manifest = published
+            require(manifest.get('schemaVersion') == 2 and manifest.get('mediaType') in build_output.IMAGE_TYPES and
+                    'config' in manifest and 'manifests' not in manifest,
+                    'expected a single image manifest, not an index')
+            require(manifest['config'].get('digest') == built,
+                    'published manifest config digest differs from verified build config')
+            require(registry.manifest(digest) == published, 'manifest not retrievable by digest')
+            published_config = registry.config(built)
+            require('sha256:' + sha(published_config) == built and published_config == config_bytes,
+                    'published config bytes differ from verified build config')
+            immutable = repository + '@' + digest
+            execute(['docker', 'pull', '--platform', plan['platform'], immutable])
+            image = json.loads(execute(['docker', 'image', 'inspect', immutable]))[0]
+            require(image['Os'] + '/' + image['Architecture'] == plan['platform'] and
+                    image['Config']['Labels'].get('org.opencontainers.image.revision') == plan['sourceRevision'],
+                    'published platform/source label mismatch')
+            pulled = build_output.inspect_identity(image, digest, manifest, built, config)
+            result = dict(buildResultVersion=1, status='published-and-verified', componentId=c['id'],
+                          sourceRepository=plan['repository'], sourceRevision=plan['sourceRevision'], workloadPath=workload,
+                          contract=dict(version=plan['contractVersion'], path=workload + '/build.contract.json',
+                                        sha256=data['contractSha256']), planSha256=data['planSha256'],
+                          buildContext=c['buildContext'], dockerfile=c['dockerfile'], target=c['target'],
+                          effectiveArguments=c['buildArguments'], platform=plan['platform'], request=request, build=build,
+                          buildOutput=exported,
+                          image=dict(repository=repository, tag=tag, manifestDigest=digest, indexDigest=None,
+                                     localImageId=local, pulledImageId=pulled, configDigest=built))
+            registry_raw = getattr(registry, 'raw_manifests', {}).get(digest)
+            if registry_raw is not None:
+                require('sha256:' + sha(registry_raw) == digest, 'retained registry manifest hash mismatch')
+                name = c['id'] + '.registry-manifest.json'
+                (output / name).write_bytes(registry_raw)
+                result['registryManifest'] = dict(path=name, sha256=sha(registry_raw))
+            write(output / (c['id'] + '.result.json'), result)
+        except Exception as error:
+            record_failure(output, error, c['id'])
+            raise
 
 
-def record_failure(output, error):
+def record_failure(output, error, component_id=None):
     record = dict(status='failed', errorType=type(error).__name__,
           diagnostic=str(error) if isinstance(error, ValueError)
           else 'Inspect operation and restricted infrastructure logs')
     if isinstance(error, git_diagnostics.GitError):
         record['git'] = error.details
-    write(output / 'failure.json', record)
+    if component_id is not None:
+        require(re.fullmatch('[a-z][a-z0-9]*', component_id), 'invalid failure component')
+        record['componentId'] = component_id
+    write(output / (component_id + '.failure.json' if component_id else 'failure.json'), record)
 
 
 def publish(root, data, build, output, execute=run, registry_factory=Registry, prepare_source=None):

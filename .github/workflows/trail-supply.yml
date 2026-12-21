@@ -1,12 +1,16 @@
-name: Trail Supply Frontend
+name: Trail Supply
 on:
   workflow_dispatch:
     inputs:
       profile:
-        description: Exact reviewed source, frontend selection and publication destination
+        description: Exact reviewed source and publication policy
         type: choice
-        options: [trail-supply-v1.0.0-frontend]
+        options: [trail-supply-v1.0.0-frontend, trail-supply-v1.0.0-components]
         required: true
+      components:
+        description: Space-separated contract IDs for components profile; empty for fixed frontend
+        type: string
+        default: ''
       reviewed:
         description: I reviewed the exact profile, source planner and Dockerfile
         type: boolean
@@ -84,7 +88,7 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build frontend and verify published image identity
+      - name: Build selected components sequentially and verify published image identities
         run: python3 -B -m ci.trail_supply build --handoff "$RUNNER_TEMP/trail-request/request.json" --source "$RUNNER_TEMP/trail-build" --output "$RUNNER_TEMP/trail-evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && steps.policy.outcome == 'success'

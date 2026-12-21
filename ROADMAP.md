@@ -1,6 +1,6 @@
 # CI Build Platform Roadmap
 
-Reviewed main baseline: `5e4d56f80ce7b5d12158460e60ae642b1ab32ca1` (owner-merged PR #10). Successful frontend cycles 50408381980 and 50694286565 are retained as sanitized evidence; component coverage remains partial 1/11. The Git-failure diagnostic branch has not been exercised live.
+Reviewed main baseline: `2071af3d3d47ff12182c5639ae58ef10a4537e1b` (owner-merged PR #11). The accepted frontend evidence remains partial 1/11. Explicit all-component selections and publication index v2 are prepared for owner review; no broader publication or deployment has run. Last reported runtime gate=false and approvals remain at `5e4d56f`.
 
 ## Release direction
 
@@ -12,7 +12,7 @@ The target is a capability commitment, not a release announcement. Changes merge
 |---|---|---|
 | Platform foundation and runner lifecycle | Accepted for sample smoke | Two successful fresh-capacity cycles with independently observed automatic cleanup |
 | Trail Supply frontend | Two successful cycles with distinct fresh capacity, verified publication and automatic cleanup; partial 1/11; gate=false | Completed for the frontend slice; extend through reviewed all-eleven publication |
-| Complete Trail Supply publication | Pending; tracked by issue #3 | All 11 source components, complete publication index and reusable source/build associations |
+| Complete Trail Supply publication | Explicit selections and aggregation implemented offline; live publication remains frontend 1/11; issue #3 open | All 11 source components, complete publication index and reusable source/build associations |
 | Two-build concurrency | Planned; design and implementation pending | Two overlapping builds, a third accepted request waiting at capacity, execution isolation and cleanup |
 | v0.2.0 publication | Pending | Both complete Trail Supply publication and concurrent-execution acceptance |
 
@@ -86,7 +86,7 @@ Earlier attempts [50351893343](https://github.com/DimitryZH/ci-build-platform/ac
 Remaining work:
 
 1. Keep gate=false outside separately authorized executions. Preserve both successful frontend cycles and the intervening failed cycle as distinct evidence.
-2. Extend the accepted frontend path to all eleven source components under the reviewed publication scope below. Use measured capacity/disk/deadline requirements and keep run/source/image associations for every component.
+2. Review the [all-component implementation and runbook](docs/trail-supply-publication.md), deploy its controller policy only under separate authorization with gate=false, and measure capacity/disk/deadline prerequisites before sequential publication. Keep run/source/image associations for every component.
 3. Maintain truthful partial indexes until all eleven components have actual verified results. Two frontend publications still cover one component.
 4. Keep the historical Git cause unconfirmed. Deliberate live acceptance of the diagnostic failure branch remains pending; do not inject failures or dispatch automatically.
 5. Complete all-eleven publication and the separate bounded two-build concurrency track before claiming CI v0.2.0 readiness. No complete workload/runtime acceptance or release is claimed.
@@ -160,7 +160,7 @@ Successful sequential publication may unblock Container Platform and SRE work be
 - Keep CI platform version `v0.2.0`, application source version `1.0.0`, build execution identity, publication-set identity and metadata schema versions separate.
 - New application/helper images use reviewed `trail-supply-*` destinations. Preserve historical `online-shop-*` images.
 - The accepted first-slice build tag is `sha-<sourceSHA>-q<requestRunID>a<requestAttempt>-b<buildRunID>a<buildAttempt>`. Reject occupied tags; do not describe a pre-push check as registry-enforced immutability against other writers.
-- The frontend slice uses candidate ID `trail-supply-1.0.0-candidate-<buildRunID>` with `complete=false`. Multi-dispatch complete-set identity and composition must be explicitly defined; do not silently reuse partial semantics.
+- The existing frontend slice retains v1 candidate ID `trail-supply-1.0.0-candidate-<buildRunID>` with `complete=false`. New dispatch/set indexes use v2 and content-addressed publicationSetId; each component retains its own producing reference. Duplicate components are rejected and complete=true requires all eleven verified results. See the [index contract](docs/trail-supply-publication.md#metadata-compatibility-and-identity).
 - Downstream image selection uses `repository@sha256:...`. Keep manifest digest, config digest and local image ID distinct.
 - Review/version incompatible producer-consumer metadata changes. CI remains independent of Helm environment values.
 - Source/plan verification does not guarantee byte-identical image rebuilds when external build inputs remain mutable.
@@ -171,4 +171,4 @@ Do not expand current work into Kubernetes runners, arbitrary untrusted builds, 
 
 Update this roadmap with implementation changes and actual acceptance evidence. Use existing issue #3 for track A; create only the scoped concurrency work needed after its design is reviewed. Avoid issues/PRs per microservice when a cohesive change suffices. Future release numbers beyond v0.2.0 are not assigned here.
 
-For the current step, review the build-output metadata correction and prepare a separately authorized frontend acceptance with the execution gate closed. Do not begin concurrency implementation before the single-service publication path has live acceptance.
+The frontend slice is already accepted. The current step is owner review of the cohesive all-component selection/aggregation extension, followed by separately authorized gate-false controller deployment and bounded sequential publication. Actual coverage remains frontend 1/11 until new live evidence exists. Do not implement concurrency as part of issue #3.

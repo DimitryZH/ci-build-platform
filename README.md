@@ -17,12 +17,14 @@ The project demonstrates practical Platform Engineering and CI concepts, includi
 
 > **Current operating mode:** owner-only deployment preparation. Provisioning is disabled by default. Platform smoke requires a reviewed workload SHA and separate deployment approval; legacy request/build jobs are retained but quarantined.
 
-The frontend-only [Trail Supply profile](docs/trail-supply-builds.md) adds a
+The accepted frontend [Trail Supply profile](docs/trail-supply-builds.md) adds a
 separately pinned manual execution path. It verifies the selected source release,
 build inputs and Docker Hub publication identity. Its controller workflow pin is
 empty by default. Two frontend publication cycles and automatic cleanup are
 verified; coverage remains partial, frontend 1/11. See the
-[sanitized evidence](docs/evidence/issue-3/README.md).
+[sanitized evidence](docs/evidence/issue-3/README.md). The
+[all-component selection/aggregation extension](docs/trail-supply-publication.md)
+is offline-validated and awaits separately authorized deployment/publication.
 
 The retained legacy flow supports sample and explicit AML Online Shop build requests.
 See [Online Shop builds](docs/online-shop-builds.md) for request inputs, immutable

@@ -1,20 +1,25 @@
 # Trail Supply frontend producer
 
 Related to [issue #3](https://github.com/DimitryZH/ci-build-platform/issues/3).
-This first slice selects exactly one component. The controller is deployed with
-execution disabled; corrected-producer publication and live acceptance remain
-pending. Legacy Online Shop workflows stay quarantined;
+The accepted frontend slice has two verified live cycles and coverage remains
+partial 1/11. The [all-component extension and operator scenario](trail-supply-publication.md)
+adds explicit selections and versioned aggregation on the same singleton path;
+its broader live acceptance remains pending. Execution remains disabled.
+Legacy Online Shop workflows stay quarantined;
 their publication history does not establish Trail Supply artifact identity.
 The [offline status record](evidence/issue-3/status.json) contains validation
 results and explicit pending live gates, not a publication index.
 
 ## Reviewed profile
 
-The controller image and producer read the same
-[`trail-profile.json`](../cloudrun-controller/app/trail-profile.json).
+The controller image and producer retain the accepted
+[`trail-profile.json`](../cloudrun-controller/app/trail-profile.json), unchanged,
+and additionally support the reviewed
+[`trail-components-profile.json`](../cloudrun-controller/app/trail-components-profile.json).
 Changing its source, contract, selection or destinations requires code review
-and a new controller image. Dispatch accepts a profile and explicit review
-acknowledgement, never an arbitrary repository, path, revision or build argument.
+and a new controller image. Dispatch accepts a profile, explicit review and contract-based component selection
+for the components profile; never an arbitrary repository, path, revision, build
+argument or destination. The frontend profile keeps its fixed selection.
 
 | Identity | Selected value |
 | --- | --- |
