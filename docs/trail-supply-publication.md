@@ -1,8 +1,8 @@
 # Trail Supply selections and publication sets
 
-Issue #3 owns frontend followed by all eleven source components. Actual accepted
-coverage is still **frontend only, partial 1/11, complete=false**. This change
-implements selections and aggregation offline; it publishes no new images.
+Issue #3 owns frontend followed by all eleven source components. Actual retained
+[frontend + adservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
+is **partial 2/11, complete=false**. Frontend's two cycles still cover one component.
 Bounded two-build concurrency remains separate mandatory v0.2.0 work.
 
 ## Authoritative membership and destinations
@@ -78,8 +78,9 @@ it. Arbitrary caller-supplied component lists are not accepted by the controller
 The workload artifact uses requestVersion=3 for the components profile; its
 revalidation also binds the selection to the actual dispatch inputs. Existing
 frontend envelopes retain requestVersion=2. A new controller image containing the
-additional profile/authorization is required before live use; current deployment
-and approvals are not changed by this implementation PR.
+additional profile/authorization is required before live use. That controller is
+deployed; both workflow approvals are at `ce81cd9`, gate=false. Adservice passed
+the first components-profile live cycle; remaining selections need separate authorization.
 
 ## Metadata compatibility and identity
 
@@ -154,12 +155,11 @@ Do not copy credentials, state, startup metadata or arbitrary logs into a handof
 
 ## Operator scenario after separate owner approvals
 
-1. Review/merge this implementation, build/test the new controller from exact
-   merged main, then obtain separate image publication and gate=false deployment
-   authorization. Verify deployed policy hashes, digest, both workflow pins,
-   health, empty capacity/runs/locks and canonical no-op. This PR performs none
-   of those live operations. The gate must remain false during preparation.
-2. Owner-confirm all eleven public Docker Hub destinations; create any missing
+1. Start from the reviewed deployed baseline with gate=false. Verify deployed
+   policy hashes, digest, both workflow pins, health, empty capacity/runs/locks
+   and canonical no-op before each separately authorized cycle. New policy/image
+   changes require their own review and deployment authorization.
+2. Owner-confirm the public Docker Hub destinations for the exact selection; create any missing
    repositories only under separate authorization. Recheck existing Read/Write PAT pull/push grants per
    repository and Actions credentials without exposing values. Delete permission
    is unnecessary; do not create/rotate PATs or change IAM/secrets implicitly.

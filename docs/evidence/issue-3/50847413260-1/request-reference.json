@@ -1,0 +1,28 @@
+{
+  "requestVersion": 3,
+  "request": {
+    "attempt": 1,
+    "repository": "DimitryZH/ci-build-platform",
+    "runId": 50847413260,
+    "toolingRevision": "ce81cd923ae7e46a3bbeab3b94c26e59c67b83ca",
+    "url": "https://github.com/DimitryZH/ci-build-platform/actions/runs/50847413260",
+    "workflowRef": "DimitryZH/ci-build-platform/.github/workflows/trail-supply.yml@refs/heads/main",
+    "workflowRevision": "ce81cd923ae7e46a3bbeab3b94c26e59c67b83ca"
+  },
+  "profile": "trail-supply-v1.0.0-components",
+  "profileSha256": "f75d68e62231aa57ba7b5c11d5f8d43be5eb007cda16420455267df305fc5ae2",
+  "selection": {
+    "buildArguments": [],
+    "components": [
+      "adservice"
+    ],
+    "kind": "trail-supply",
+    "platform": "linux/amd64",
+    "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29"
+  },
+  "planSha256": "d3f5fe9721a23446167ab9bbf954f2a3a6fcc3ec3fb1a52e9c695b65df58e9fe",
+  "fullPlanSha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8",
+  "contractSha256": "f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+  "originalRequestSha256": "8b35e830961e3796101131006c18d682f84daa8565a155e1c5d46fa5c83ea2e8",
+  "sanitization": "Identity/selection projection only; original request envelope/ZIP retained privately."
+}

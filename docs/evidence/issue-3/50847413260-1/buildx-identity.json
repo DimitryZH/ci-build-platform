@@ -1,0 +1,17 @@
+{
+  "containerimage.digest": "sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694",
+  "containerimage.config.digest": "sha256:ee1f7490b863eed9f2731d2da701c5fb856665a99f8f68ec5e2e2712fbaf3926",
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.oci.image.manifest.v1+json",
+    "digest": "sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694",
+    "size": 1623,
+    "annotations": {
+      "org.opencontainers.image.created": "2026-12-21T16:39:40Z"
+    },
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  },
+  "image.name": "docker.io/dmitryzhuravlev/trail-supply-adservice:sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q50847413260a1-b50847413260a1"
+}

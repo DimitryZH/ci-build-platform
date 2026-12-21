@@ -1,6 +1,6 @@
 # CI Build Platform Roadmap
 
-Verified main baseline: `e3154f4fa1e043791434b2688ba0a336ffdf4a0b` (owner-merged PR #12). Explicit all-component selections and publication index v2 are merged; the controller and both workflow approvals are deployed at this baseline with gate=false. Accepted live publication remains frontend only, partial 1/11. A cold local adservice build/test/export passed the resource probe but exposed Docker inspect default-field differences; the narrow identity comparison correction is offline-validated, with components live acceptance still pending.
+Verified main baseline: `ce81cd923ae7e46a3bbeab3b94c26e59c67b83ca` (owner-merged PR #13). Both workflow approvals use this revision; the verified controller digest is unchanged and gate=false. Frontend and adservice now have successful live publication evidence. The [partial aggregate](docs/evidence/issue-3/partial-frontend-adservice/publication-index.json) combines frontend run `50694286565` and adservice run `50847413260`: **2/11, complete=false**, with original per-component producing references. Nine components, complete workload/runtime acceptance and release readiness remain pending.
 
 ## Release direction
 
@@ -12,7 +12,7 @@ The target is a capability commitment, not a release announcement. Changes merge
 |---|---|---|
 | Platform foundation and runner lifecycle | Accepted for sample smoke | Two successful fresh-capacity cycles with independently observed automatic cleanup |
 | Trail Supply frontend | Two successful cycles with distinct fresh capacity, verified publication and automatic cleanup; partial 1/11; gate=false | Completed for the frontend slice; extend through reviewed all-eleven publication |
-| Complete Trail Supply publication | Explicit selections and aggregation implemented offline; live publication remains frontend 1/11; issue #3 open | All 11 source components, complete publication index and reusable source/build associations |
+| Complete Trail Supply publication | Frontend + adservice live-verified; retained partial aggregate 2/11, complete=false; nine components pending; issue #3 open | All 11 source components, complete publication index and reusable source/build associations |
 | Two-build concurrency | Planned; design and implementation pending | Two overlapping builds, a third accepted request waiting at capacity, execution isolation and cleanup |
 | v0.2.0 publication | Pending | Both complete Trail Supply publication and concurrent-execution acceptance |
 
@@ -86,12 +86,18 @@ Earlier attempts [50351893343](https://github.com/DimitryZH/ci-build-platform/ac
 Remaining work:
 
 1. Keep gate=false outside separately authorized executions. Preserve both successful frontend cycles and the intervening failed cycle as distinct evidence.
-2. Review the [all-component implementation and runbook](docs/trail-supply-publication.md), deploy its controller policy only under separate authorization with gate=false, and measure capacity/disk/deadline prerequisites before sequential publication. Keep run/source/image associations for every component.
-3. Maintain truthful partial indexes until all eleven components have actual verified results. Two frontend publications still cover one component.
+2. Use the merged/deployed [all-component implementation and runbook](docs/trail-supply-publication.md) for separately authorized remaining selections. Recheck capacity/disk/deadline prerequisites per component; keep run/source/image associations.
+3. Maintain truthful partial indexes until all eleven components have verified results. Two frontend publications cover one component; the separately produced adservice result raises the current aggregate to 2/11, not 3/11.
 4. Keep the historical Git cause unconfirmed. Deliberate live acceptance of the diagnostic failure branch remains pending; do not inject failures or dispatch automatically.
 5. Complete all-eleven publication and the separate bounded two-build concurrency track before claiming CI v0.2.0 readiness. No complete workload/runtime acceptance or release is claimed.
 
 Acceptance requires executed evidence. Offline registry fakes and a merged workflow are not live publication acceptance. Do not retry an ambiguous provisioning/publication failure automatically.
+
+### Accepted adservice slice and partial aggregation
+
+[Run 50847413260](https://github.com/DimitryZH/ci-build-platform/actions/runs/50847413260) on `ce81cd9` passed one components-profile dispatch, request v3, adservice build/push, retained v2 dispatch-index checks, raw registry manifest/config verification and independent immutable pull. It exercised the PR #13 Docker inspect default-field correction with unchanged identity/hash checks. Runner/VM/disk deletion, IP release and absent locks were verified; a fresh gate-off plan restored gate=false, Ready/health 200 and canonical Terraform no-op. See the [sanitized cycle summary](docs/evidence/issue-3/50847413260-1/status.json).
+
+The [partial publication set](docs/evidence/issue-3/partial-frontend-adservice/README.md) imports exactly frontend `50694286565` and adservice `50847413260`. Its original result bytes and retained plans remain resolvable; each component retains its own run, attempt and tooling/workflow revision. It has no common build run. Status is partial 2/11, complete=false, with nine missing components. These are two published components, not full workload/runtime acceptance or an approved release.
 
 ### A2. All eleven components and producer completeness
 
@@ -171,4 +177,4 @@ Do not expand current work into Kubernetes runners, arbitrary untrusted builds, 
 
 Update this roadmap with implementation changes and actual acceptance evidence. Use existing issue #3 for track A; create only the scoped concurrency work needed after its design is reviewed. Avoid issues/PRs per microservice when a cohesive change suffices. Future release numbers beyond v0.2.0 are not assigned here.
 
-The frontend slice is already accepted and the all-component selection/aggregation extension is merged and deployed with gate=false. The current step is owner review of the Docker inspect default-field correction, followed by separately authorized workflow approval updates and bounded components publication. The local resource probe and identity regression are not live publication acceptance. Actual coverage remains frontend 1/11 until new live evidence exists. Do not implement concurrency as part of issue #3.
+Frontend and adservice publication slices are live-verified; the retained aggregate is partial 2/11, complete=false. Keep gate=false outside separately authorized cycles and continue the remaining nine reviewed components within issue #3. The Docker inspect correction is merged and exercised by the adservice cycle. Do not treat partial publication as full workload/runtime acceptance or release readiness, and do not implement concurrency as part of issue #3.
