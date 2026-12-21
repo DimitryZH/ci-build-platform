@@ -20,6 +20,17 @@ def digest(value):
     return value
 
 
+def _inspect_config_matches(inspected, exported):
+    """Allow only observed Docker defaults added to absent export fields."""
+    if not isinstance(inspected, dict) or not isinstance(exported, dict):
+        return False
+    expected = dict(exported)
+    for key, default in {'Cmd': None, 'OnBuild': None, 'User': '', 'Volumes': None}.items():
+        if key not in expected and key in inspected and inspected[key] == default:
+            expected[key] = default
+    return inspected == expected
+
+
 def inspect_identity(image, manifest_digest, manifest, config_digest, config):
     """Accept classic config IDs or descriptor-backed containerd manifest IDs."""
     image_id = digest(image.get('Id'))
@@ -32,7 +43,7 @@ def inspect_identity(image, manifest_digest, manifest, config_digest, config):
     require(image_id == config_digest or (image_id == manifest_digest and descriptor is not None),
             'inspected image ID differs from verified config/manifest identity')
     require(image.get('Os') == config['os'] and image.get('Architecture') == config['architecture'] and
-            image.get('Config') == config['config'] and
+            _inspect_config_matches(image.get('Config'), config['config']) and
             image.get('RootFS') == dict(Type=config['rootfs']['type'], Layers=config['rootfs']['diff_ids']),
             'inspected platform/config/layer chain differs from verified config')
     return image_id

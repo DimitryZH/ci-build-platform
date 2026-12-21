@@ -1,6 +1,6 @@
 # CI Build Platform Roadmap
 
-Reviewed main baseline: `2071af3d3d47ff12182c5639ae58ef10a4537e1b` (owner-merged PR #11). The accepted frontend evidence remains partial 1/11. Explicit all-component selections and publication index v2 are prepared for owner review; no broader publication or deployment has run. Last reported runtime gate=false and approvals remain at `5e4d56f`.
+Verified main baseline: `e3154f4fa1e043791434b2688ba0a336ffdf4a0b` (owner-merged PR #12). Explicit all-component selections and publication index v2 are merged; the controller and both workflow approvals are deployed at this baseline with gate=false. Accepted live publication remains frontend only, partial 1/11. A cold local adservice build/test/export passed the resource probe but exposed Docker inspect default-field differences; the narrow identity comparison correction is offline-validated, with components live acceptance still pending.
 
 ## Release direction
 
@@ -171,4 +171,4 @@ Do not expand current work into Kubernetes runners, arbitrary untrusted builds, 
 
 Update this roadmap with implementation changes and actual acceptance evidence. Use existing issue #3 for track A; create only the scoped concurrency work needed after its design is reviewed. Avoid issues/PRs per microservice when a cohesive change suffices. Future release numbers beyond v0.2.0 are not assigned here.
 
-The frontend slice is already accepted. The current step is owner review of the cohesive all-component selection/aggregation extension, followed by separately authorized gate-false controller deployment and bounded sequential publication. Actual coverage remains frontend 1/11 until new live evidence exists. Do not implement concurrency as part of issue #3.
+The frontend slice is already accepted and the all-component selection/aggregation extension is merged and deployed with gate=false. The current step is owner review of the Docker inspect default-field correction, followed by separately authorized workflow approval updates and bounded components publication. The local resource probe and identity regression are not live publication acceptance. Actual coverage remains frontend 1/11 until new live evidence exists. Do not implement concurrency as part of issue #3.
