@@ -12,18 +12,41 @@ AVAILABLE = 3328 * MIB
 
 
 def preflight(path=Path('/proc/meminfo')):
-    values = {}
-    for line in path.read_text(encoding='ascii').splitlines():
+    assessment = dict(totalBytes=None, availableBytes=None, requiredAvailableBytes=AVAILABLE,
+                      status='failed', reason='read-error')
+    try:
+        text = path.read_text(encoding='ascii')
+    except OSError:
+        return assessment
+    except UnicodeError:
+        return assessment | dict(reason='malformed-accounting')
+    names = {'MemTotal:': 'totalBytes', 'MemAvailable:': 'availableBytes'}
+    seen, malformed = set(), False
+    for line in text.splitlines():
         fields = line.split()
-        if fields and fields[0] in ('MemTotal:', 'MemAvailable:'):
-            require(len(fields) == 3 and fields[2] == 'kB' and fields[1].isdigit(),
-                    'Invalid runner memory accounting')
-            require(fields[0] not in values, 'Duplicate runner memory accounting')
-            values[fields[0]] = int(fields[1]) * 1024
-    require(set(values) == {'MemTotal:', 'MemAvailable:'} and
-            values['MemTotal:'] >= values['MemAvailable:'] >= AVAILABLE,
-            'Cartservice needs at least 3328 MiB MemAvailable; do not retry automatically')
-    return dict(totalBytes=values['MemTotal:'], availableBytes=values['MemAvailable:'])
+        if not fields or fields[0] not in names:
+            continue
+        name = names[fields[0]]
+        valid = (name not in seen and len(fields) == 3 and fields[2] == 'kB' and
+                 fields[1].isascii() and fields[1].isdigit() and len(fields[1]) <= 20)
+        seen.add(name)
+        if not valid:
+            assessment[name] = None
+            malformed = True
+        else:
+            assessment[name] = int(fields[1]) * 1024
+    total, available = assessment['totalBytes'], assessment['availableBytes']
+    if malformed:
+        assessment['reason'] = 'malformed-accounting'
+    elif total is None or available is None:
+        assessment['reason'] = 'missing-accounting'
+    elif total <= 0 or available > total:
+        assessment['reason'] = 'malformed-accounting'
+    elif available < AVAILABLE:
+        assessment['reason'] = 'insufficient-memory'
+    else:
+        assessment.update(status='passed', reason='sufficient-memory')
+    return assessment
 
 
 def counters(raw):
@@ -41,13 +64,18 @@ def scope(component, output, execute):
     if component['id'] != 'cartservice':
         yield None
         return
-    evidence = dict(memoryBudgetVersion=1, componentId='cartservice', buildkitLimitBytes=LIMIT,
+    evidence = dict(memoryBudgetVersion=2, componentId='cartservice', buildkitLimitBytes=LIMIT,
                     guestAllowanceMiB=768, emergencyReserveMiB=256, status='failed')
     name = 'cart-budget-' + uuid.uuid4().hex
     container = 'buildx_buildkit_' + name + '0'
     created = False
     try:
-        evidence['hostBefore'] = preflight()
+        assessment = preflight()
+        evidence['hostBefore'] = {key: assessment[key] for key in ('totalBytes', 'availableBytes')}
+        evidence['preflight'] = {key: assessment[key] for key in ('requiredAvailableBytes', 'status', 'reason')}
+        # Persist measurements and their fixed assessment before the gate can raise.
+        write(output / 'cartservice.memory-budget.json', evidence)
+        require(assessment['status'] == 'passed', 'Cartservice memory preflight failed: ' + assessment['reason'])
         # Mark before create so partially-created builders also receive cleanup.
         created = True
         execute(['docker', 'buildx', 'create', '--name', name, '--driver', 'docker-container',
