@@ -1,0 +1,27 @@
+{
+  "evidenceKind": "local-cold-build-readiness",
+  "componentId": "checkoutservice",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "toolingRevision": "c2e6a7739c67d5e639ca2c67f8fd1cace4f6ca2b",
+  "coldCache": true,
+  "cpuLimit": 2,
+  "memoryLimitBytes": 6442450944,
+  "swapLimitBytes": 0,
+  "buildSeconds": 103.316,
+  "buildVerifyLoadSeconds": 106.19,
+  "memoryPeakBytes": 1869221888,
+  "conservativeStorageBytes": 1954074609,
+  "archiveBytes": 13175808,
+  "loadedImageSizeBytes": 26088433,
+  "oom": 0,
+  "oomKill": 0,
+  "localBuilderRemoved": true,
+  "pushPerformed": false,
+  "cloudProvisioning": false,
+  "productionLimitsChanged": false,
+  "liveGuestMemoryMeasured": false,
+  "limitations": [
+    "Probe is not an E2 guest or pd-standard emulator; live memory/free-disk counters are not inferred.",
+    "One successful live build/push is not a future headroom or rebuild reproducibility guarantee."
+  ]
+}
