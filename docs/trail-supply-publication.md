@@ -3,9 +3,13 @@
 ## Cartservice memory budget
 
 The cartservice producer uses a dedicated, temporary docker-container BuildKit
-builder with a 3072 MiB memory limit and zero swap. The 4 GiB runner budget also
-allows 768 MiB for the guest, Docker, Actions runner and verification, plus a
-256 MiB emergency reserve. These host allowances are planning envelopes, not
+builder with a 3072 MiB memory limit and zero swap. The shared singleton runner
+is configured as e2-standard-2 (2 vCPU, 8 GiB) for every profile, including Smoke,
+frontend and adservice, not only cartservice. Its deployment requires the new
+controller image described in the [8 GiB checklist](shared-runner-8g-deployment.md).
+The existing budget still allows 768 MiB for guest/Docker/runner/verification and a
+256 MiB emergency reserve; the additional 4096 MiB is unallocated nominal headroom,
+not a higher BuildKit cap or a measured guest reserve. These host allowances are planning envelopes, not
 memory reservations: host processes and image loading run outside BuildKit's cgroup.
 
 After source/plan validation, immediately before builder creation, require Linux
@@ -127,31 +131,21 @@ request/plans/release plus `cartservice.memory-measurement.json`:
   evidence; absent measurements must not be inferred. No result or publication
   index is generated; measurement artifacts cannot be aggregated as publications.
 
-### Next separately authorized measurement cycle
+### Existing measurement mode (reference, not the next live step)
 
-1. Owner reviews/merges this change. Only then prepare **one** update of both
-   runtime approval pins to the final merged revision with gate=false; no pins or
-   gate-on plan are changed/prepared in this implementation pass. Controller image
-   remains unchanged: profile hashes, wire-v2 controller request, controller app,
-   runner and Terraform are unchanged. Controller authorization still requires
-   the pinned current-main owner workflow/attempt and existing bundled profile.
-2. Separately prepare/authorize a fresh gate-only cycle: verify main/pins/image,
-   empty capacity/runs/locks, checksum/state/drift and one e2-medium/30 GB runner.
-   Dispatch exactly once with mode=measurement-only, components profile,
-   components=cartservice, reviewed=true, new run ID and attempt 1. Never rerun.
-3. Retain the measurement artifact, exact run/attempt/revision and setup phase.
-   Verify the other job was skipped, no registry credentials/login/publication,
-   no dedicated builder or result/index, and the nested admission outcome remains
-   truthful even on a green measurement job. Check null/error states as blockers.
-4. Observe automatic runner/VM/disk/IP cleanup; regardless of measurement outcome,
-   close any authorized gate opening with a fresh actual-state gate-off plan.
-   Confirm gate=false, Ready/health, no capacity/runs/locks and canonical no-op.
-5. Review real values and documented setup differences before any budget/runner
-   proposal. No assumed historical MemAvailable, automatic resize or threshold
-   reduction. Any later ordinary build acceptance needs separate authorization;
-   measurement alone cannot establish cap/swap enforcement or publication readiness.
+The measurement-only path remains available with the same mode binding, safe
+artifact and stop barrier. A repeat measurement-only cycle is **not planned**.
+The owner chose an 8 GiB shared singleton runner instead of further optimization
+for 4 GiB. After review/merge, build/publish/deploy one new controller image from
+exact merged main with gate=false and final digest/pins, then separately authorize
+one full cartservice acceptance in mode=acceptance. See the
+[deployment and acceptance checklist](shared-runner-8g-deployment.md).
 
-No measurement run is performed by this change. Run 50947343291's build/push was
+The previous measurement is historical evidence for its documented phase, not
+8 GiB readiness or a substitute for ordinary guard/build/push/identity/cleanup
+acceptance. No threshold reduction, swap/cache change, retry or scheduler is added.
+
+This resize does not run a new measurement or acceptance cycle. Run 50947343291's build/push was
 not run (unique tag returned registry 404); automatic cleanup and gate=false/Ready/
 no-op were confirmed. Its failed dispatch index is partial 0/11, complete=false;
 the accepted frontend+adservice aggregate remains partial 2/11, complete=false.
@@ -160,12 +154,12 @@ This evidence change does not establish cartservice acceptance or release readin
 Local cold probes with the unchanged pinned Dockerfile succeeded under this 3 GiB
 builder cap without OOM, but reached the cap/page-cache pressure. They do not emulate
 the whole E2 guest or prove live headroom. The public cartservice repository exists;
-cartservice live acceptance remains pending. Follow the measurement-only review
-path above before deciding budget adequacy or preparing another acceptance cycle.
+cartservice live acceptance remains pending. The owner-approved next step is the
+new controller deployment followed by full acceptance on the shared 8 GiB runner.
 Any later acceptance requires current approval pins with gate=false and a fresh,
 separately approved package; previous saved plans must not be reused.
 Keep actual publication coverage partial 2/11 and complete=false until verified
-cartservice results are retained and aggregated. No runner resizing is introduced.
+cartservice results are retained and aggregated. No automatic per-run resizing is introduced.
 
 Issue #3 owns frontend followed by all eleven source components. Actual retained
 [frontend + adservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
@@ -251,13 +245,14 @@ changed or cross-mode metadata is rejected. Request v4 is measurement-only, not 
 new publication result/index schema. Existing retained frontend/adservice bundles
 and profile hashes are unchanged.
 
-The deployed controller already contains both profiles. No controller image
-update is required for this mode: no new source/capacity privilege or HTTP wire
+The deployed controller already contains both profiles. The measurement mode alone required no controller image
+update: no new source/capacity privilege or HTTP wire
 field is introduced. Its pinned workflow implements the stricter measurement
-path; controller HTTP payload remains exact wire v2. Runtime approvals currently
-remain at 2c23e80 with gate=false; update both once to the final reviewed revision
-after merge, before separately authorized use. Adservice passed the first
-components-profile live cycle; remaining acceptance stays separately authorized.
+path; controller HTTP payload remains exact wire v2. Both runtime approvals currently use ad00247 with gate=false; the post-merge
+deployment must update both to the final reviewed revision alongside the new image. Adservice passed the first
+components-profile live cycle; remaining acceptance stays separately authorized. The shared
+8 GiB runner change now requires a new controller image and the
+[post-merge rollout](shared-runner-8g-deployment.md), not a pins-only deployment.
 
 ## Metadata compatibility and identity
 
@@ -344,7 +339,7 @@ Do not copy credentials, state, startup metadata or arbitrary logs into a handof
    run the remaining IDs in canonical contract order, **one component per fresh
    dispatch initially**. Larger explicit selections execute sequentially on one
    runner and require a measured combined disk/time budget first.
-4. Check quota for one e2-medium, 30GB pd-standard and one ephemeral IPv4. Measure
+4. Check quota for one e2-standard-2 (2 vCPU/8 GiB), 30GB pd-standard and one ephemeral IPv4. Measure
    current free disk, Docker images/cache, peak build memory/CPU/time and largest
    export archive. Peak space must cover OS, build/cache layers and the temporary
    archive simultaneously, with reviewed headroom. Frontend fit does not prove

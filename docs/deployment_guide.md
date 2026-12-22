@@ -110,6 +110,14 @@ and shell tests before requesting permission to publish. Publish only after
 authorization and use the resulting registry digest for `controller_image`.
 A local image ID is not a published registry digest.
 
+Runner Terraform is copied into the controller image, including main.tf. The
+shared singleton now specifies e2-standard-2 (2 vCPU/8 GiB) for every profile;
+this is not an env/tfvars override of the old image. Follow the
+[8 GiB rollout checklist](shared-runner-8g-deployment.md): rebuild from exact merged
+main, publish once under separate authorization, verify the actual registry digest,
+and only then save the full platform image+both-pins plan with gate=false. No
+controller/runner IAM or secrets changes are required by the size change.
+
 ### Controller delivery through Artifact Registry
 
 The canonical platform root owns the private regional Docker repository
