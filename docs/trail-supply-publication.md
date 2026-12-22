@@ -65,35 +65,91 @@ unchanged and treat their absent values as unknown. Successful v1 hostBefore
 semantics, producing-run/source/plan/image identities and publication-index schemas
 are unchanged. Unknown evidence versions must not be accepted as live budget PASS.
 
-### Next separately authorized measurement run (proposal only)
+### Measurement-only execution and stop barrier
 
-1. Owner reviews/merges this PR; refresh approval pins with gate=false and review a
-   **measurement-only job/path before any dispatch**. This PR does not add a
-   workflow input or a runnable measurement mode. The existing ordinary acceptance
-   path proceeds to build/push when preflight passes, so it cannot safely be used
-   unchanged for a measure-first authorization. Cancellation after seeing a snapshot
-   is not a reliable stop barrier.
-2. Use one new attempt-1 run and existing singleton e2-medium/30 GB runner, with the
-   same source-validation and setup-buildx baseline. Define the snapshot phase
-   explicitly before the dedicated builder; record any differences from the old
-   preflight phase (including registry-login setup) rather than assume identical
-   guest overhead. No resource, threshold or timeout changes, registry publication,
-   cache clearing or retry. The proposed measurement path calls only `preflight()`
-   and persists its fixed assessment fields in a separate measurement artifact;
-   it never calls `scope()` or `producer.publish()` and stops even if status=passed.
-3. Retain exact MemTotal/MemAvailable, required threshold, status/reason, run/attempt,
-   tooling revision and the fixed measurement phase. Do not retain raw host/process
-   dumps or commands. Missing/malformed/read-error results are an evidence blocker,
-   not an estimated measurement. Always upload safe evidence after a failed check.
-4. Verify automatic runner/VM/disk/IP cleanup, absent active runs/locks, then close
-   any separately authorized gate opening with a fresh actual-state gate-off plan;
-   confirm gate=false, Ready/health and canonical no-op. No redispatch on failure.
-5. Review observed available memory versus the unchanged threshold and observed
-   total versus nominal 4 GiB before proposing any budget/runner decision. The
-   768/256 MiB allowances remain planning envelopes, not reservations; default
-   builder/system overhead is still unresolved. A pre-builder snapshot alone cannot
-   establish sustained guest reserve, build peak, swap/cap enforcement or publication
-   acceptance. Any later build acceptance requires its own explicit authorization.
+The existing `trail-supply.yml` has explicit `mode` choices `acceptance` (default)
+and `measurement-only`. Measurement requires components profile, exactly
+`components=cartservice`, reviewed=true, owner/main and attempt 1. Unknown modes,
+frontend/other/multiple-component measurement selections and unreviewed contexts
+fail before capacity. The same singleton concurrency/lease/replay controls apply.
+
+A measurement dispatch selects only the `measure` runner job; `build` is selected
+only for acceptance (including legacy omitted mode). The measurement job contains
+no Docker Hub secret references, login action or publication step. Its CLI
+`measure` operation revalidates the request against the actual event mode and run
+identity and returns after `memory_budget.measure()`. It cannot call
+`memory_budget.scope()` or `producer.publish()`; `build` explicitly rejects a
+measurement dispatch and `measure` rejects acceptance. Artifact contents cannot
+select a job or upgrade measurement to publication. No operator cancellation,
+threshold override, cache clearing, resource change, retry or redispatch is a stop
+barrier. The runner still executes one ephemeral job and uses the unchanged
+startup/EXIT cleanup, workflow/guest deadlines and absolute VM DELETE fallback.
+
+### Measurement phase and safe artifact
+
+Snapshot phase is fixed as
+`post-source-revalidation-and-buildx-docker-setup-before-dedicated-builder`: the
+same logical pre-dedicated-builder position after the existing checkout/release/
+contract/full-and-selection-plan revalidation and Buildx setup. To avoid image
+pulls in this mode, the pinned setup-buildx action uses the built-in `docker`
+driver. It does not create/bootstrap a separate default BuildKit container or
+pull its tool image. Acceptance keeps its existing `docker-container` setup and
+unchanged publication route. Buildx binary installation/inspection may occur;
+application build/export/load/pull/push never occurs in measurement mode.
+
+The measurement phase omits registry login, registry tag precheck and the
+publisher's extra source-plan recomputation. These omissions and the absent
+default BuildKit container change the pre-builder overhead/timing versus normal
+acceptance. They are recorded as fixed metadata, not treated as an identical
+baseline. No Docker Hub credentials are passed to the measurement job. Source
+and plan identity checks still run before measurement; no image/publishing check
+is represented as exercised. Default-container overhead and sustained guest
+reserve remain unresolved, so a measurement PASS does not establish that normal
+acceptance fits the runner or justify a lower threshold.
+
+The 90-day `trail-supply-memory-measurement-<run-id>-1` artifact retains the checked
+request/plans/release plus `cartservice.memory-measurement.json`:
+
+- `memoryBudgetVersion=2`, `evidenceKind=measurement-only`, fixed component and
+  `builderCreated=false`, cleanup=not-created. Configured budget constants remain
+  3072/768/256 MiB; they are not enforced-cap/OOM/peak measurements in this mode.
+- Same safe `hostBefore` actual/nullable values and `preflight` threshold/status/
+  reason fields introduced in v2; required MemAvailable stays 3328 MiB.
+- Fixed mode/phase, runId/attempt, tooling/workflow revision, configured driver
+  comparison and false flags for registry login, publication precheck and default
+  BuildKit container. No raw dumps, commands, paths, credentials or exception text.
+- Root `status=passed` means valid accounting was obtained, even if the nested
+  `preflight.status=failed` / reason=insufficient-memory. This never admits a build:
+  the job ends structurally. Below-threshold actual values are retained unchanged.
+  Missing/malformed/read-error accounting writes safe evidence and fails the job.
+- Upload runs on success or failure after policy acceptance. A missing/upload-failed
+  artifact is a blocker. Source/setup failures can leave only safe failure/request
+  evidence; absent measurements must not be inferred. No result or publication
+  index is generated; measurement artifacts cannot be aggregated as publications.
+
+### Next separately authorized measurement cycle
+
+1. Owner reviews/merges this change. Only then prepare **one** update of both
+   runtime approval pins to the final merged revision with gate=false; no pins or
+   gate-on plan are changed/prepared in this implementation pass. Controller image
+   remains unchanged: profile hashes, wire-v2 controller request, controller app,
+   runner and Terraform are unchanged. Controller authorization still requires
+   the pinned current-main owner workflow/attempt and existing bundled profile.
+2. Separately prepare/authorize a fresh gate-only cycle: verify main/pins/image,
+   empty capacity/runs/locks, checksum/state/drift and one e2-medium/30 GB runner.
+   Dispatch exactly once with mode=measurement-only, components profile,
+   components=cartservice, reviewed=true, new run ID and attempt 1. Never rerun.
+3. Retain the measurement artifact, exact run/attempt/revision and setup phase.
+   Verify the other job was skipped, no registry credentials/login/publication,
+   no dedicated builder or result/index, and the nested admission outcome remains
+   truthful even on a green measurement job. Check null/error states as blockers.
+4. Observe automatic runner/VM/disk/IP cleanup; regardless of measurement outcome,
+   close any authorized gate opening with a fresh actual-state gate-off plan.
+   Confirm gate=false, Ready/health, no capacity/runs/locks and canonical no-op.
+5. Review real values and documented setup differences before any budget/runner
+   proposal. No assumed historical MemAvailable, automatic resize or threshold
+   reduction. Any later ordinary build acceptance needs separate authorization;
+   measurement alone cannot establish cap/swap enforcement or publication readiness.
 
 No measurement run is performed by this change. Run 50947343291's build/push was
 not run (unique tag returned registry 404); automatic cleanup and gate=false/Ready/
@@ -186,12 +242,22 @@ Controller request wire v2 still contains only run ID and the image-bundled
 profile ID/hash. The controller authorizes the pinned owner workflow and source
 policy; that workflow validates the explicit contract selection before contacting
 it. Arbitrary caller-supplied component lists are not accepted by the controller.
-The workload artifact uses requestVersion=3 for the components profile; its
-revalidation also binds the selection to the actual dispatch inputs. Existing
-frontend envelopes retain requestVersion=2. A new controller image containing the
-additional profile/authorization is required before live use. That controller is
-deployed; both workflow approvals are at `ce81cd9`, gate=false. Adservice passed
-the first components-profile live cycle; remaining selections need separate authorization.
+Acceptance artifacts keep requestVersion=3 for components and requestVersion=2
+for frontend, with identical envelope fields whether mode=acceptance is explicit
+or omitted. Measurement-only artifacts use requestVersion=4 and an explicit
+mode=measurement-only. Runner validation rebuilds the entire envelope from the
+actual dispatch mode, selection, source/plan and run/attempt/revisions; missing,
+changed or cross-mode metadata is rejected. Request v4 is measurement-only, not a
+new publication result/index schema. Existing retained frontend/adservice bundles
+and profile hashes are unchanged.
+
+The deployed controller already contains both profiles. No controller image
+update is required for this mode: no new source/capacity privilege or HTTP wire
+field is introduced. Its pinned workflow implements the stricter measurement
+path; controller HTTP payload remains exact wire v2. Runtime approvals currently
+remain at 2c23e80 with gate=false; update both once to the final reviewed revision
+after merge, before separately authorized use. Adservice passed the first
+components-profile live cycle; remaining acceptance stays separately authorized.
 
 ## Metadata compatibility and identity
 

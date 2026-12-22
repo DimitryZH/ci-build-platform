@@ -325,7 +325,7 @@ class FrontendExecutionTests(unittest.TestCase):
         self.assertEqual(workflow['concurrency'], smoke['concurrency'])
         self.assertFalse(workflow['concurrency']['cancel-in-progress'])
         self.assertEqual(set(workflow.get('on', workflow.get(True))), {'workflow_dispatch'})
-        self.assertEqual(set(workflow['jobs']), {'request', 'build'})
+        self.assertEqual(set(workflow['jobs']), {'request', 'build', 'measure'})
         for job_name in ('request', 'build'):
             job = workflow['jobs'][job_name]
             steps = job['steps']
