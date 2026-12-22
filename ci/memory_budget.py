@@ -9,6 +9,7 @@ from .online_shop import require, write
 MIB = 1024 * 1024
 LIMIT = 3072 * MIB
 AVAILABLE = 3328 * MIB
+MEASUREMENT_PHASE = 'post-source-revalidation-and-buildx-docker-setup-before-dedicated-builder'
 
 
 def preflight(path=Path('/proc/meminfo')):
@@ -57,6 +58,27 @@ def counters(raw):
         result[key] = int(value)
     require({'max', 'oom', 'oom_kill'} <= result.keys(), 'Missing cgroup memory events')
     return {key: result[key] for key in ('max', 'oom', 'oom_kill')}
+
+
+def measure(output, reference):
+    """Collect only; no executor, builder scope or publication calls on any result."""
+    assessment = preflight()
+    valid = assessment['reason'] in ('sufficient-memory', 'insufficient-memory')
+    record = dict(memoryBudgetVersion=2, evidenceKind='measurement-only', componentId='cartservice',
+                  status='passed' if valid else 'failed',
+                  hostBefore={key: assessment[key] for key in ('totalBytes', 'availableBytes')},
+                  preflight={key: assessment[key] for key in ('requiredAvailableBytes', 'status', 'reason')},
+                  measurement=dict(mode='measurement-only', phase=MEASUREMENT_PHASE,
+                                   **{key: reference[key] for key in
+                                      ('runId', 'attempt', 'toolingRevision', 'workflowRevision')},
+                                   buildxDriver='docker', acceptanceBuildxDriver='docker-container',
+                                   defaultBuildkitContainerStarted=False,
+                                   registryLoginPerformed=False, publicationPrecheckPerformed=False),
+                  buildkitLimitBytes=LIMIT, guestAllowanceMiB=768, emergencyReserveMiB=256,
+                  builderCreated=False, cleanup='not-created')
+    write(output / 'cartservice.memory-measurement.json', record)
+    require(valid, 'Cartservice measurement failed: ' + assessment['reason'])
+    return record
 
 
 @contextmanager

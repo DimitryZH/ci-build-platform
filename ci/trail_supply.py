@@ -25,11 +25,19 @@ producer.require(COMPONENT_PROFILE['selectionMode'] == 'explicit-contract-compon
                  'component publication policy mismatch')
 
 
+def execution_mode(inputs):
+    mode = inputs.get('mode', 'acceptance')
+    producer.require(mode in ('acceptance', 'measurement-only'), 'unknown execution mode')
+    return mode
+
+
 def reviewed_selection(inputs):
-    producer.require(isinstance(inputs, dict) and set(inputs) in
+    producer.require(isinstance(inputs, dict) and (set(inputs) - {'mode'}) in
                      ({'profile', 'reviewed'}, {'profile', 'reviewed', 'components'}) and
                      inputs['reviewed'] is True, 'explicit review of the exact profile required')
+    mode = execution_mode(inputs)
     if inputs['profile'] == PROFILE['profile']:
+        producer.require(mode == 'acceptance', 'measurement-only requires cartservice components selection')
         producer.require(inputs.get('components', '') == '', 'frontend profile has a fixed selection')
         return PROFILE, PROFILE['components']
     producer.require(inputs['profile'] == COMPONENT_PROFILE['profile'], 'unknown Trail Supply profile')
@@ -38,6 +46,8 @@ def reviewed_selection(inputs):
     components = text.split()
     producer.require(components and len(components) == len(set(components)) and
                      all(re.fullmatch('[a-z][a-z0-9]*', c) for c in components), 'invalid component selection')
+    producer.require(mode == 'acceptance' or components == ['cartservice'],
+                     'measurement-only requires cartservice components selection')
     return COMPONENT_PROFILE, sorted(components)
 
 
@@ -150,27 +160,33 @@ def prepare_source(root, requested):
     return selected, destinations([c['id'] for c in selected['components']])
 
 
-def envelope(root, reference, components=None, profile=None):
+def envelope(root, reference, components=None, profile=None, mode='acceptance'):
     profile = profile or PROFILE
     components = PROFILE['components'] if components is None else components
+    producer.require(mode in ('acceptance', 'measurement-only') and
+                     (mode == 'acceptance' or profile == COMPONENT_PROFILE and components == ['cartservice']),
+                     'invalid request execution mode')
     if profile['profile'] == PROFILE['profile']:
         producer.require(components == PROFILE['components'], 'frontend profile has a fixed selection')
     else:
         producer.require(profile == COMPONENT_PROFILE, 'unknown source policy')
     full, selected = plans(root, components)
-    return dict(requestVersion=2 if profile['profile'] == PROFILE['profile'] else 3,
+    data = dict(requestVersion=2 if profile['profile'] == PROFILE['profile'] else 3,
                 profile=profile['profile'], profileSha256=profile_identity(profile),
                 request=reference, selection=selection(components), plan=selected,
                 planSha256=producer.sha(producer.encoded(selected)), fullPlan=full,
                 fullPlanSha256=PROFILE['fullPlanSha256'], contractSha256=PROFILE['contractSha256'],
                 destinations=destinations(components), sourceRelease=source_metadata(root, fetch=False),
                 handoffRevision=PROFILE['handoffRevision'], releaseRecordSha256=PROFILE['releaseRecordSha256'])
+    if mode == 'measurement-only':
+        data.update(requestVersion=4, mode=mode)
+    return data
 
 
-def validate(root, data, reference):
+def validate(root, data, reference, mode='acceptance'):
     profile = PROFILE if data.get('profile') == PROFILE['profile'] else COMPONENT_PROFILE
     components = data.get('selection', {}).get('components')
-    producer.require(data == envelope(root, reference, components, profile), 'request/plan/profile correlation mismatch')
+    producer.require(data == envelope(root, reference, components, profile, mode), 'request/plan/profile correlation mismatch')
 
 
 def _frontend_publication_index(output, data, reference):
@@ -217,7 +233,7 @@ def publication_index(output, data, reference, failed=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['policy', 'request', 'validate', 'build', 'aggregate', 'inventory'])
+    parser.add_argument('operation', choices=['policy', 'request', 'validate', 'build', 'measure', 'aggregate', 'inventory'])
     parser.add_argument('--phase', choices=['request', 'build'])
     parser.add_argument('--source', type=Path)
     parser.add_argument('--handoff', type=Path)
@@ -245,6 +261,9 @@ def main():
     inputs = inputs | {'reviewed': reviewed == 'true' if isinstance(reviewed, str) else reviewed}
     reference = policy(os.environ, inputs)
     profile, components = reviewed_selection(inputs)
+    mode = execution_mode(inputs)
+    producer.require(args.operation != 'build' or mode == 'acceptance', 'measurement-only cannot build')
+    producer.require(args.operation != 'measure' or mode == 'measurement-only', 'measure requires measurement-only dispatch')
     if args.operation == 'policy':
         if args.phase == 'request':
             capacity(reference['runId'], lambda workflow, page: producer.github_runs(
@@ -255,7 +274,7 @@ def main():
         try:
             producer.materialize(args.source, PROFILE['sourceRevision'], PROFILE['workloadPath'])
             source_metadata(args.source)
-            data = envelope(args.source, reference, components, profile)
+            data = envelope(args.source, reference, components, profile, mode)
         except producer.git_diagnostics.GitError as error:
             producer.record_failure(args.output, error)
             raise
@@ -270,11 +289,15 @@ def main():
             source_metadata(args.source)
         producer.require(data.get('profile') == profile['profile'] and data.get('selection') == selection(components),
                          'artifact differs from dispatched selection')
-        validate(args.source, data, reference)
+        validate(args.source, data, reference, mode)
         producer.write(args.output / 'request.json', data)
         producer.write(args.output / 'plan.json', data['plan'])
         producer.write(args.output / 'full-plan.json', data['fullPlan'])
         (args.output / 'source-release.json').write_bytes(release_bytes(args.source))
+        if args.operation == 'measure':
+            from . import memory_budget
+            memory_budget.measure(args.output, reference)
+            return
         if args.operation == 'build':
             from . import memory_budget
             execute = producer.logged_executor(args.output)
