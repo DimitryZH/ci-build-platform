@@ -1,7 +1,8 @@
+# Shared singleton capacity for every profile: 2 vCPU / 8 GiB, not cartservice-only.
 resource "google_compute_instance" "runner" {
   project      = var.project_id
   name         = "ci-runner-${var.environment}"
-  machine_type = "e2-medium"
+  machine_type = "e2-standard-2"
   zone         = var.zone
   labels       = { component = "ci-runner", environment = var.environment }
   boot_disk {

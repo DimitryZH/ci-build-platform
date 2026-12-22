@@ -170,15 +170,18 @@ class ControllerTests(unittest.TestCase):
         # Replacing the mapping avoids dropping inherited empty Git config values
         # when patch.dict restores the Windows process environment.
         with patch.object(controller.os, 'environ', dict(os.environ) | {
-                'GITHUB_PAT': 'inherited-pat', 'TF_LOG': 'TRACE'}), \
+                'GITHUB_PAT': 'inherited-pat', 'TF_LOG': 'TRACE', 'TF_VAR_machine_type': 'e2-medium',
+                'TF_CLI_ARGS': '-var=machine_type=e2-medium'}), \
                 patch.object(controller.subprocess, 'Popen', return_value=process) as popen:
-            controller.Terraform().provision(self.config, self.cloud, ('reg', 'remove'))
+            controller.Terraform().provision(self.config | {'TF_VAR_machine_type': 'e2-medium'}, self.cloud, ('reg', 'remove'))
         self.assertEqual(popen.call_count, 2)
         for call in popen.call_args_list:
             env = call.kwargs['env']
             self.assertNotIn('GITHUB_PAT', env)
             self.assertNotIn('GITHUB_CONTROLLER_TOKEN', env)
             self.assertNotIn('TF_LOG', env)
+            self.assertNotIn('TF_VAR_machine_type', env)
+            self.assertNotIn('TF_CLI_ARGS', env)
             self.assertEqual(call.kwargs['cwd'], Path('/workspace/terraform/runner'))
         self.assertIn('-replace=google_compute_instance.runner', popen.call_args.args[0])
         self.assertIn('-lock-timeout=30s', popen.call_args.args[0])
