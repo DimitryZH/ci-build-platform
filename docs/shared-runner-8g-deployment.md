@@ -16,9 +16,10 @@ nominal extra RAM is headroom, not permission to raise the cap or skip the guard
 
 The size change is deployed from exact main `843ebab9ff20aad2ca8a85bbc73adda6b2d492f3`.
 Verified controller digest: `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`.
-Both pins use that revision; actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
+The image source remains that revision; both runtime pins now use c2e6a77, actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
 completed ordinary memory guard/build/push/identity/automatic cleanup and fresh gate-off/no-op.
-Retained aggregate is partial 3/11, complete=false. The checklist below records the
+[Checkoutservice run 51185433841](evidence/issue-3/51185433841-1/README.md) subsequently passed normal publication/identity/cleanup on the same shared runner configuration with fresh capacity.
+Retained aggregate is partial 4/11, complete=false. The checklist below records the
 reviewed rollout/protocol; it does not authorize another cycle or imply deployment is pending.
 
 ## Configuration and downgrade audit
@@ -109,6 +110,6 @@ acceptance run followed this protocol and is now verified by the evidence above:
    bounded cleanup and explicitly record any orphan blocker; no manual deletion
    without separate scope. Report acceptance only after all checks actually pass.
 
-The retained frontend/adservice/cartservice aggregate is partial 3/11. Any later
+The retained frontend/adservice/cartservice/checkoutservice aggregate is partial 4/11. Any later
 component result needs separate verified retention/aggregation. Issue #3 still owns all eleven
 publications; two-build concurrency remains a separate required v0.2.0 track.

@@ -1,0 +1,165 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51185433841,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51185433841",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "c2e6a7739c67d5e639ca2c67f8fd1cace4f6ca2b",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "checkoutservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:95f16e3691126bbd48a7d62336ab53649a826ab6977f9894304614bdcf3e91a3",
+    "indexDigest": null,
+    "localImageId": "sha256:13c84726d8b121a348ec0968ccef821609236f90d9b16ccd584a6e41c9cd1bfc",
+    "manifestDigest": "sha256:13c84726d8b121a348ec0968ccef821609236f90d9b16ccd584a6e41c9cd1bfc",
+    "pulledImageId": "sha256:13c84726d8b121a348ec0968ccef821609236f90d9b16ccd584a6e41c9cd1bfc",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-checkoutservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51185433841a1-b51185433841a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-e222159e20bc9caabd8d94f492755808ba5ee975cd006c9d4a93524acce9e808",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "checkoutservice"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17602000191,
+      "name": "trail-supply-request-51185433841-1",
+      "digest": "sha256:2aeca71ab0c04435fe9cc8dfeb70bf224d14f6d150a0f27d2f506e46b3508182",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17601830532,
+      "name": "trail-supply-evidence-51185433841-1",
+      "digest": "sha256:75fedef7e343ac21b7b0f66757b1ea22cc2f8f6d02850bd8b8de51cbe32729d3",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "dfe6f2db54404f54a65a1cea33f081d8a7d77786e4734c91b243425dfdcbb70c"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "d3748df30117528cb962ac70cf660ea872499bdf4d6921048cbc135bc64264d1"
+    },
+    {
+      "path": "checkoutservice.export-config.json",
+      "sha256": "95f16e3691126bbd48a7d62336ab53649a826ab6977f9894304614bdcf3e91a3"
+    },
+    {
+      "path": "checkoutservice.export-manifest.json",
+      "sha256": "13c84726d8b121a348ec0968ccef821609236f90d9b16ccd584a6e41c9cd1bfc"
+    },
+    {
+      "path": "checkoutservice.registry-manifest.json",
+      "sha256": "13c84726d8b121a348ec0968ccef821609236f90d9b16ccd584a6e41c9cd1bfc"
+    },
+    {
+      "path": "checkoutservice.result.json",
+      "sha256": "a7f2d02bb63214f10f9bb0c6bfb4a337d2d68aba857f7b8dc66d56e04e99aa9b"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "7cf52d54956b2905dfbbefcdc01497080c77f5068a6b277dac4334cb96c7d49a"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "602bc03d65e951606c8b056f1ff015fd160d1ff418c99748e6cae5616e1aefe9"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "78bb2f256145475a7751b2dd6e824b9ed54feed8f022380d690a476f6e9e7140"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:95f16e3691126bbd48a7d62336ab53649a826ab6977f9894304614bdcf3e91a3",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "744924972019304097",
+    "diskId": "8239541834368894625",
+    "runnerId": 32,
+    "vmCreatedAt": "2026-12-22T14:23:10.851-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "c2e6a7739c67d5e639ca2c67f8fd1cace4f6ca2b",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-22T22:29:25.296470+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original checkoutservice dispatch covers one component; aggregate coverage is documented separately.",
+    "Local probe counters are not live E2 guest/free-disk/pd-standard measurements or a future headroom guarantee.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "resourceReadiness": {
+    "path": "benchmark-readiness.json",
+    "sha256": "dfe6f2db54404f54a65a1cea33f081d8a7d77786e4734c91b243425dfdcbb70c",
+    "localProbePassed": true,
+    "nominalSharedRunnerGiB": 8,
+    "normalProducerUnchanged": true,
+    "newRuntimeMemoryGuard": false,
+    "liveGuestMemoryCountersCollected": false,
+    "note": "Existing cartservice-only memory budget does not apply to checkoutservice; no policy/guard change."
+  },
+  "repositoryPrerequisite": {
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-checkoutservice",
+    "public": true,
+    "createdUsingExistingManagementSession": true,
+    "existingPatPullPushVerified": true,
+    "patOrSecretsChanged": false
+  }
+}

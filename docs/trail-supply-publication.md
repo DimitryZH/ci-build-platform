@@ -159,12 +159,12 @@ and cleanup on the deployed shared 8 GiB runner. Its v2 record retains actual
 MemAvailable 7070.45 MiB, peak at cap, one pressure max event and no OOM.
 Any later acceptance requires current approval pins with gate=false and a fresh,
 separately approved package; previous saved plans must not be reused.
-Verified cartservice results are now retained and aggregated: partial 3/11,
-complete=false. No automatic per-run resizing is introduced.
+Cartservice was retained at partial 3/11; checkoutservice is now verified and
+aggregated as the fourth distinct component: partial 4/11, complete=false. No automatic per-run resizing is introduced.
 
 Issue #3 owns frontend followed by all eleven source components. Actual retained
-[frontend + adservice + cartservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
-is **partial 3/11, complete=false**. Frontend's two cycles still cover one component.
+[frontend + adservice + cartservice + checkoutservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
+is **partial 4/11, complete=false**. Frontend's two cycles still cover one component.
 Bounded two-build concurrency remains separate mandatory v0.2.0 work.
 
 ## Authoritative membership and destinations
@@ -250,11 +250,11 @@ The deployed controller already contains both profiles. The measurement mode alo
 update: no new source/capacity privilege or HTTP wire
 field is introduced. Its pinned workflow implements the stricter measurement
 path; controller HTTP payload remains exact wire v2. Both runtime approvals now
-use 843ebab with gate=false. The shared 8 GiB runner rollout required a new
+use c2e6a77 with gate=false. The shared 8 GiB runner rollout required a new
 controller image because it embeds runner Terraform; that verified image is
 deployed at digest f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf.
-Adservice and cartservice passed components-profile publication cycles; the
-remaining eight components still require separate acceptance. See the
+Adservice, cartservice and checkoutservice passed components-profile publication
+cycles; the remaining seven components still require separate acceptance. See the
 [completed rollout and protocol](shared-runner-8g-deployment.md).
 
 ## Metadata compatibility and identity
@@ -387,3 +387,7 @@ Container Platform owns schema/profile intake, complete release composition,
 external dependency validation and release approval. SRE owns deployment/runtime
 acceptance. CI complete=true is never an approved deployable release or signed
 provenance; no downstream implementation is performed here.
+
+## Accepted checkoutservice slice
+
+[Run 51185433841](evidence/issue-3/51185433841-1/README.md) passed one ordinary acceptance on c2e6a77 with exact pinned Go Dockerfile/context/source checks, build/push, raw manifest/config, loaded/pulled identity, automatic cleanup and fresh gate-off/no-op. The public destination was created through the existing management session; PAT/IAM/secrets and source policy were unchanged. A local 2-CPU/6-GiB/swap=0 cold probe established readiness without adding a measurement-only stage or production guard. Its counters do not represent live E2 memory/disk measurements. The shared 8 GiB runner and cartservice-only memory policy remain unchanged. Retained aggregate: 4/11, complete=false; no full workload/runtime acceptance or release is claimed.
