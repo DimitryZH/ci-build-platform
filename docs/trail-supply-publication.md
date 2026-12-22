@@ -25,12 +25,89 @@ blocks publication. Missing final event counters remains a failed build, not a p
 budget. Optional `peakBytes` is null on older kernels without `memory.peak`; mandatory
 limit verification and OOM counters are still required.
 
+### Failed preflight measurements and compatibility
+
+Cartservice [run 50947343291](https://github.com/DimitryZH/ci-build-platform/actions/runs/50947343291)
+on `2c23e80` passed hosted and runner-side source checks, then failed memory
+preflight before creating the dedicated bounded builder. Its v1 memory artifact
+contains only configured 3072/768/256 MiB allocations, status=failed and
+cleanup=not-created. **MemTotal and MemAvailable were not retained.** Neither OOM
+events nor build peak/cap verification was exercised. Do not reconstruct a numeric
+shortfall from the threshold, nominal VM RAM or historical local probes. The
+predicate also combined missing/inconsistent accounting with low available memory.
+
+The loss occurred because `preflight()` raised before returning, so assignment to
+`hostBefore` never ran. Memory evidence is now `memoryBudgetVersion=2`. The producer
+collects a non-throwing assessment for expected read/accounting failures, writes
+the allowlisted evidence checkpoint, then enforces the admission result. Final
+evidence adds cleanup outcome as before. The threshold remains 3328 MiB
+(3489660928 bytes); BuildKit stays 3072 MiB (3221225472 bytes), swap=0.
+
+| Field | Meaning |
+| --- | --- |
+| `hostBefore.totalBytes`, `hostBefore.availableBytes` | Actual parsed numeric values, or null when unavailable/invalid. Valid fields survive a missing/malformed partner. Duplicate fields are invalidated. Parsed but inconsistent totals are retained with a failed assessment. |
+| `preflight.requiredAvailableBytes` | Fixed required threshold, including on read failure. |
+| `preflight.status` | `passed` or `failed`; this is admission only, not a successful build or cap verification. |
+| `preflight.reason` | Fixed allowlist: `sufficient-memory`, `insufficient-memory`, `missing-accounting`, `malformed-accounting`, `read-error`. |
+
+Invalid units/numbers/duplicates/encoding and inconsistent accounting fail closed;
+unreadable accounting records null measurements with read-error. No raw host dump,
+command, path, ref, credential, header or exception text is exported. If evidence
+cannot be written, fail before creating a builder; retention cannot be promised
+for an unwritable artifact destination. On refusal there is no dedicated builder,
+build, load or push, retry, host-cache clearing or resource adjustment. Earlier
+setup-buildx may already have initialized its default builder; its memory usage
+was not measured separately. Frontend/adservice paths are unchanged.
+
+The existing artifact name and 90-day retention remain. Consumers must recognize
+v2's preflight fields and nullable measurements; preserve original v1 artifacts
+unchanged and treat their absent values as unknown. Successful v1 hostBefore
+semantics, producing-run/source/plan/image identities and publication-index schemas
+are unchanged. Unknown evidence versions must not be accepted as live budget PASS.
+
+### Next separately authorized measurement run (proposal only)
+
+1. Owner reviews/merges this PR; refresh approval pins with gate=false and review a
+   **measurement-only job/path before any dispatch**. This PR does not add a
+   workflow input or a runnable measurement mode. The existing ordinary acceptance
+   path proceeds to build/push when preflight passes, so it cannot safely be used
+   unchanged for a measure-first authorization. Cancellation after seeing a snapshot
+   is not a reliable stop barrier.
+2. Use one new attempt-1 run and existing singleton e2-medium/30 GB runner, with the
+   same source-validation and setup-buildx baseline. Define the snapshot phase
+   explicitly before the dedicated builder; record any differences from the old
+   preflight phase (including registry-login setup) rather than assume identical
+   guest overhead. No resource, threshold or timeout changes, registry publication,
+   cache clearing or retry. The proposed measurement path calls only `preflight()`
+   and persists its fixed assessment fields in a separate measurement artifact;
+   it never calls `scope()` or `producer.publish()` and stops even if status=passed.
+3. Retain exact MemTotal/MemAvailable, required threshold, status/reason, run/attempt,
+   tooling revision and the fixed measurement phase. Do not retain raw host/process
+   dumps or commands. Missing/malformed/read-error results are an evidence blocker,
+   not an estimated measurement. Always upload safe evidence after a failed check.
+4. Verify automatic runner/VM/disk/IP cleanup, absent active runs/locks, then close
+   any separately authorized gate opening with a fresh actual-state gate-off plan;
+   confirm gate=false, Ready/health and canonical no-op. No redispatch on failure.
+5. Review observed available memory versus the unchanged threshold and observed
+   total versus nominal 4 GiB before proposing any budget/runner decision. The
+   768/256 MiB allowances remain planning envelopes, not reservations; default
+   builder/system overhead is still unresolved. A pre-builder snapshot alone cannot
+   establish sustained guest reserve, build peak, swap/cap enforcement or publication
+   acceptance. Any later build acceptance requires its own explicit authorization.
+
+No measurement run is performed by this change. Run 50947343291's build/push was
+not run (unique tag returned registry 404); automatic cleanup and gate=false/Ready/
+no-op were confirmed. Its failed dispatch index is partial 0/11, complete=false;
+the accepted frontend+adservice aggregate remains partial 2/11, complete=false.
+This evidence change does not establish cartservice acceptance or release readiness.
+
 Local cold probes with the unchanged pinned Dockerfile succeeded under this 3 GiB
 builder cap without OOM, but reached the cap/page-cache pressure. They do not emulate
 the whole E2 guest or prove live headroom. The public cartservice repository exists;
-cartservice live acceptance remains pending. After owner review/merge, update both
-workflow pins with gate=false and prepare a fresh, separately approved one-dispatch
-acceptance package; previous saved plans must not be reused for a new revision.
+cartservice live acceptance remains pending. Follow the measurement-only review
+path above before deciding budget adequacy or preparing another acceptance cycle.
+Any later acceptance requires current approval pins with gate=false and a fresh,
+separately approved package; previous saved plans must not be reused.
 Keep actual publication coverage partial 2/11 and complete=false until verified
 cartservice results are retained and aggregated. No runner resizing is introduced.
 
