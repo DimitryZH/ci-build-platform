@@ -14,10 +14,12 @@ guards. Cartservice still requires MemAvailable >=3328 MiB, a dedicated BuildKit
 cap of 3072 MiB and swap=0. Its 768/256 MiB planning allowances stay unchanged;
 nominal extra RAM is headroom, not permission to raise the cap or skip the guard.
 
-This implementation does not deploy the size change. Current registry/controller
-digest `sha256:a6e7251fc8ee97767b87b48eebeebe1b6305ed4d39e079d94a2359e2856188a7`
-still embeds the old e2-medium root. Actual gate remains false. Full cartservice
-acceptance remains pending; retained coverage is partial 2/11, complete=false.
+The size change is deployed from exact main `843ebab9ff20aad2ca8a85bbc73adda6b2d492f3`.
+Verified controller digest: `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`.
+Both pins use that revision; actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
+completed ordinary memory guard/build/push/identity/automatic cleanup and fresh gate-off/no-op.
+Retained aggregate is partial 3/11, complete=false. The checklist below records the
+reviewed rollout/protocol; it does not authorize another cycle or imply deployment is pending.
 
 ## Configuration and downgrade audit
 
@@ -76,11 +78,11 @@ acceptance remains pending; retained coverage is partial 2/11, complete=false.
    platform Terraform no-op. Reconcile only verified applied private inputs.
    The old a6e7251 image cannot qualify as an 8 GiB deployment.
 
-## Next live step: one full cartservice acceptance
+## Full cartservice acceptance protocol (executed once)
 
 There is **no repeat measurement-only cycle** in this rollout. The existing mode
-may remain for compatibility, but the next separately authorized live step after
-deployment is one ordinary acceptance run:
+remains for compatibility. After deployment, one separately authorized ordinary
+acceptance run followed this protocol and is now verified by the evidence above:
 
 1. Prepare a fresh gate-only plan false->true for deployed final main/new digest;
    verify checksum/drift and one-run scope. Under explicit full-cycle approval,
@@ -107,6 +109,6 @@ deployment is one ordinary acceptance run:
    bounded cleanup and explicitly record any orphan blocker; no manual deletion
    without separate scope. Report acceptance only after all checks actually pass.
 
-The existing frontend/adservice aggregate stays partial 2/11 until any new verified
-cartservice result is separately retained/aggregated. Issue #3 still owns all eleven
+The retained frontend/adservice/cartservice aggregate is partial 3/11. Any later
+component result needs separate verified retention/aggregation. Issue #3 still owns all eleven
 publications; two-build concurrency remains a separate required v0.2.0 track.

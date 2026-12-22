@@ -9,7 +9,7 @@
     "rawManifestMatchesRetained": true,
     "rawConfigEqualsRetainedExport": true,
     "method": "anonymous registry GETs, no new image pull/build/push",
-    "observedAt": "2026-12-21T17:45:27.965297+00:00"
+    "observedAt": "2026-12-22T20:15:26.8119174Z"
   },
   {
     "componentId": "adservice",
@@ -21,6 +21,18 @@
     "rawManifestMatchesRetained": true,
     "rawConfigEqualsRetainedExport": true,
     "method": "anonymous registry GETs, no new image pull/build/push",
-    "observedAt": "2026-12-21T17:45:28.423968+00:00"
+    "observedAt": "2026-12-22T20:15:27.3093813Z"
+  },
+  {
+    "componentId": "cartservice",
+    "producingRunId": 51155762016,
+    "reference": "docker.io/dmitryzhuravlev/trail-supply-cartservice@sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9",
+    "manifestDigest": "sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9",
+    "configDigest": "sha256:53ecdc8c280f9706b5969413b7609a9859f3d85792f00e5a8d52e75e81514f07",
+    "tagAndDigestBytesEqual": true,
+    "rawManifestMatchesRetained": true,
+    "rawConfigEqualsRetainedExport": true,
+    "method": "anonymous registry GETs, no new image pull/build/push",
+    "observedAt": "2026-12-22T20:15:27.7677816Z"
   }
 ]

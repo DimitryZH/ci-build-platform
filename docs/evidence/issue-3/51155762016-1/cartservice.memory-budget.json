@@ -1,0 +1,31 @@
+{
+  "buildkitLimitBytes": 3221225472,
+  "cleanup": "removed",
+  "componentId": "cartservice",
+  "emergencyReserveMiB": 256,
+  "eventsAfter": {
+    "max": 1,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "eventsBefore": {
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "guestAllowanceMiB": 768,
+  "hostBefore": {
+    "availableBytes": 7413903360,
+    "totalBytes": 8324698112
+  },
+  "limitsVerified": true,
+  "memoryBudgetVersion": 2,
+  "peakBytes": 3221225472,
+  "preflight": {
+    "reason": "sufficient-memory",
+    "requiredAvailableBytes": 3489660928,
+    "status": "passed"
+  },
+  "status": "passed",
+  "swapLimitBytes": 0
+}

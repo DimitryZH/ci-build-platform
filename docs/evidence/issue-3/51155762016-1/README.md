@@ -1,0 +1,11 @@
+# Cartservice publication acceptance — run 51155762016
+
+[Run 51155762016](https://github.com/DimitryZH/ci-build-platform/actions/runs/51155762016): one dispatch, attempt 1, mode=acceptance, exact main `843ebab9ff20aad2ca8a85bbc73adda6b2d492f3`; measurement job skipped. [status.json](status.json) is a curated summary, not a replayable request. Original result, v2 dispatch index, selected/full plans, release record and raw manifest/config remain byte-identical to the retained artifacts.
+
+Destination: docker.io/dmitryzhuravlev/trail-supply-cartservice. Manifest: `sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9`. Raw registry manifest/config, source/linux-amd64 and full loaded/runner-pulled/operator-pulled identity were verified. Config ID is distinct from manifest digest.
+
+The shared e2-standard-2 runner was observed, 2 vCPU / nominal 8 GiB, existing 30 GB disk and singleton guards. [Memory v2 evidence](cartservice.memory-budget.json) records actual MemTotal 8324698112 bytes and MemAvailable 7413903360 bytes (7070.44921875 MiB) at ordinary acceptance preflight, above 3328 MiB. BuildKit 3072 MiB/swap=0 limits passed; peak 3221225472 bytes, pressure max=1, OOM/oom_kill=0. Pressure/peak at cap is retained and does not imply spare builder RAM. Dedicated builder was removed before load/push. No repeated measurement-only cycle or resource/threshold/cache adjustment was used.
+
+Automatic runner/VM/disk deletion, IP release and absent locks were verified under runner identity. Fresh gate-off restored false; Cloud Run Ready/health 200/traffic 100% and canonical Terraform no-op were confirmed. IAM/secrets unchanged; no retry/redispatch. This earlier live cycle is not re-executed by the evidence PR.
+
+Request/evidence ZIP digests match GitHub metadata; request-reference and buildx-identity publish only selected identity fields. Raw requests/ZIPs/logs/Buildx provenance, credentials, IPs, cloud resource URLs, state and Terraform plans remain private. Single-dispatch index is partial 1/11; the separately assembled aggregate is 3/11, complete=false. This is publication acceptance for one component, not full workload/runtime acceptance, signed provenance or release readiness.
