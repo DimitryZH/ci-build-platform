@@ -2,14 +2,14 @@
   "evidenceVersion": 3,
   "status": "partial",
   "complete": false,
-  "publishedComponentCount": 2,
+  "publishedComponentCount": 3,
   "expectedComponentCount": 11,
   "publishedComponents": [
     "adservice",
+    "cartservice",
     "frontend"
   ],
   "missingComponents": [
-    "cartservice",
     "checkoutservice",
     "currencyservice",
     "emailservice",
@@ -23,8 +23,8 @@
     "path": "publication-index.json",
     "version": 2,
     "kind": "publication-set",
-    "sha256": "a893b0ba70d7bb7003de5aecb65482c87d36eaa618f584336efb95f53364f8c7",
-    "publicationSetId": "trail-supply-1.0.0-set-sha256-ff5a95a00d059d2ef46661253aa5667bc7d4a37433b65c9eef699fad9f7f329c"
+    "sha256": "b9d5ff876579c17c5e1e1891cf2ac90b805974bb245a45638714edd7771185cc",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-1d4fa869cbcb40e95c337557e4b1f9e45a2b2985c50d87fea163ccbb60fb2595"
   },
   "producingRuns": [
     {
@@ -40,6 +40,21 @@
       "selectionPlan": {
         "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/plan.json",
         "sha256": "d3f5fe9721a23446167ab9bbf954f2a3a6fcc3ec3fb1a52e9c695b65df58e9fe"
+      }
+    },
+    {
+      "componentId": "cartservice",
+      "runId": 51155762016,
+      "attempt": 1,
+      "toolingRevision": "843ebab9ff20aad2ca8a85bbc73adda6b2d492f3",
+      "workflowRevision": "843ebab9ff20aad2ca8a85bbc73adda6b2d492f3",
+      "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51155762016",
+      "manifestDigest": "sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9",
+      "resultPath": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/cartservice.result.json",
+      "resultSha256": "fb1b5c63b957d80a56565b1eabfd79df3e4b834b4f4b04ae1962fa9c69573fc7",
+      "selectionPlan": {
+        "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/plan.json",
+        "sha256": "bb6cdf89b81b17d2672e3bfee00aaf3dd43e7de3d9b104c9f5bdb90a131f7bc0"
       }
     },
     {
@@ -59,7 +74,7 @@
     }
   ],
   "commonBuildRun": null,
-  "assembly": "Offline aggregation of original frontend 50694286565 and adservice 50847413260 dispatch bundles; not a new build or publication.",
+  "assembly": "Offline aggregation of original frontend 50694286565, adservice 50847413260 and cartservice 51155762016 dispatch bundles; not a new build or publication.",
   "retainedFiles": [
     {
       "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/adservice.export-config.json",
@@ -126,16 +141,48 @@
       "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
     },
     {
+      "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/cartservice.export-config.json",
+      "sha256": "53ecdc8c280f9706b5969413b7609a9859f3d85792f00e5a8d52e75e81514f07"
+    },
+    {
+      "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/cartservice.export-manifest.json",
+      "sha256": "8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9"
+    },
+    {
+      "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/cartservice.registry-manifest.json",
+      "sha256": "8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9"
+    },
+    {
+      "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/cartservice.result.json",
+      "sha256": "fb1b5c63b957d80a56565b1eabfd79df3e4b834b4f4b04ae1962fa9c69573fc7"
+    },
+    {
+      "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/plan.json",
+      "sha256": "bb6cdf89b81b17d2672e3bfee00aaf3dd43e7de3d9b104c9f5bdb90a131f7bc0"
+    },
+    {
+      "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/publication-index.json",
+      "sha256": "8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2"
+    },
+    {
+      "path": "bundles/8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2/source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    },
+    {
       "path": "full-plan.json",
       "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
     },
     {
       "path": "publication-index.json",
-      "sha256": "a893b0ba70d7bb7003de5aecb65482c87d36eaa618f584336efb95f53364f8c7"
+      "sha256": "b9d5ff876579c17c5e1e1891cf2ac90b805974bb245a45638714edd7771185cc"
     },
     {
       "path": "registry-revalidation.json",
-      "sha256": "5c6058aca15d5ae0edcb397f804877b8458254d4fbba949a05e94d670922fdd0"
+      "sha256": "6d34d0685903dd961aac50fe5292970720fc6e73ffeb8c9770bebc958006e6ae"
     },
     {
       "path": "source-release.json",
@@ -145,7 +192,7 @@
   "allInputFinalGatesFalse": true,
   "registryReadOnlyRevalidation": "raw tag/digest manifest and config bytes match retained originals",
   "limitations": [
-    "Nine components are missing; complete=false is required.",
+    "Eight components are missing; complete=false is required.",
     "This is neither an approved release nor signed provenance.",
     "No new live run, image publication or resource operation occurred during aggregation."
   ],
@@ -157,5 +204,12 @@
     "duplicateFrontendRejectedWithoutOutput": true,
     "componentOfflineTestsPassed": 12,
     "credentialAndHostPathScan": "passed"
+  },
+  "previousPublicationSet": {
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-ff5a95a00d059d2ef46661253aa5667bc7d4a37433b65c9eef699fad9f7f329c",
+    "indexSha256": "a893b0ba70d7bb7003de5aecb65482c87d36eaa618f584336efb95f53364f8c7",
+    "gitRevision": "843ebab9ff20aad2ca8a85bbc73adda6b2d492f3",
+    "path": "docs/evidence/issue-3/partial-frontend-adservice/publication-index.json",
+    "note": "Historical 2/11 set available in Git; stable aggregate path retained."
   }
 }

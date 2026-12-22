@@ -21,7 +21,7 @@ The accepted frontend [Trail Supply profile](docs/trail-supply-builds.md) adds a
 separately pinned manual execution path. It verifies the selected source release,
 build inputs and Docker Hub publication identity. Its controller workflow pin is
 empty by default. Two frontend publication cycles and automatic cleanup are
-verified; the retained frontend+adservice aggregate is partial 2/11, complete=false. See the
+verified; the retained frontend+adservice+cartservice aggregate is partial 3/11, complete=false. See the
 [sanitized evidence](docs/evidence/issue-3/README.md). The
 [all-component selection/aggregation extension](docs/trail-supply-publication.md)
 supports reviewed component publications; remaining components require separate acceptance.
@@ -48,8 +48,9 @@ Legacy request/build jobs remain quarantined; their implementation is retained.
 The common singleton runner is configured as **e2-standard-2: 2 vCPU, 8 GiB RAM**
 for all profiles, with the existing 30 GB disk, lifecycle and one-job cleanup.
 The [post-merge deployment checklist](docs/shared-runner-8g-deployment.md) requires
-a new controller image because it embeds runner Terraform. Deployment/live
-acceptance remain pending; gate stays false until separately authorized cycles.
+a new controller image because it embeds runner Terraform. That rollout and
+[cartservice publication acceptance](docs/evidence/issue-3/51155762016-1/README.md)
+are verified; gate stays false outside separately authorized cycles.
 
 
 ### Core Components

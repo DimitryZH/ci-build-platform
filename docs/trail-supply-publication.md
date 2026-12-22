@@ -136,34 +136,35 @@ request/plans/release plus `cartservice.memory-measurement.json`:
 The measurement-only path remains available with the same mode binding, safe
 artifact and stop barrier. A repeat measurement-only cycle is **not planned**.
 The owner chose an 8 GiB shared singleton runner instead of further optimization
-for 4 GiB. After review/merge, build/publish/deploy one new controller image from
-exact merged main with gate=false and final digest/pins, then separately authorize
-one full cartservice acceptance in mode=acceptance. See the
+for 4 GiB. That controller rollout from exact main 843ebab and one full cartservice
+acceptance in mode=acceptance have now passed; see the
+[retained cycle](evidence/issue-3/51155762016-1/README.md) and the
 [deployment and acceptance checklist](shared-runner-8g-deployment.md).
 
 The previous measurement is historical evidence for its documented phase, not
 8 GiB readiness or a substitute for ordinary guard/build/push/identity/cleanup
 acceptance. No threshold reduction, swap/cache change, retry or scheduler is added.
 
-This resize does not run a new measurement or acceptance cycle. Run 50947343291's build/push was
+This evidence update does not run a new measurement or acceptance cycle. Run 50947343291's build/push was
 not run (unique tag returned registry 404); automatic cleanup and gate=false/Ready/
 no-op were confirmed. Its failed dispatch index is partial 0/11, complete=false;
-the accepted frontend+adservice aggregate remains partial 2/11, complete=false.
-This evidence change does not establish cartservice acceptance or release readiness.
+the accepted frontend+adservice aggregate at that point was partial 2/11, complete=false.
+That historical failed cycle does not establish cartservice acceptance or release readiness.
 
 Local cold probes with the unchanged pinned Dockerfile succeeded under this 3 GiB
 builder cap without OOM, but reached the cap/page-cache pressure. They do not emulate
 the whole E2 guest or prove live headroom. The public cartservice repository exists;
-cartservice live acceptance remains pending. The owner-approved next step is the
-new controller deployment followed by full acceptance on the shared 8 GiB runner.
+cartservice run 51155762016 subsequently passed normal memory/build/push/identity
+and cleanup on the deployed shared 8 GiB runner. Its v2 record retains actual
+MemAvailable 7070.45 MiB, peak at cap, one pressure max event and no OOM.
 Any later acceptance requires current approval pins with gate=false and a fresh,
 separately approved package; previous saved plans must not be reused.
-Keep actual publication coverage partial 2/11 and complete=false until verified
-cartservice results are retained and aggregated. No automatic per-run resizing is introduced.
+Verified cartservice results are now retained and aggregated: partial 3/11,
+complete=false. No automatic per-run resizing is introduced.
 
 Issue #3 owns frontend followed by all eleven source components. Actual retained
-[frontend + adservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
-is **partial 2/11, complete=false**. Frontend's two cycles still cover one component.
+[frontend + adservice + cartservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
+is **partial 3/11, complete=false**. Frontend's two cycles still cover one component.
 Bounded two-build concurrency remains separate mandatory v0.2.0 work.
 
 ## Authoritative membership and destinations
@@ -248,11 +249,13 @@ and profile hashes are unchanged.
 The deployed controller already contains both profiles. The measurement mode alone required no controller image
 update: no new source/capacity privilege or HTTP wire
 field is introduced. Its pinned workflow implements the stricter measurement
-path; controller HTTP payload remains exact wire v2. Both runtime approvals currently use ad00247 with gate=false; the post-merge
-deployment must update both to the final reviewed revision alongside the new image. Adservice passed the first
-components-profile live cycle; remaining acceptance stays separately authorized. The shared
-8 GiB runner change now requires a new controller image and the
-[post-merge rollout](shared-runner-8g-deployment.md), not a pins-only deployment.
+path; controller HTTP payload remains exact wire v2. Both runtime approvals now
+use 843ebab with gate=false. The shared 8 GiB runner rollout required a new
+controller image because it embeds runner Terraform; that verified image is
+deployed at digest f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf.
+Adservice and cartservice passed components-profile publication cycles; the
+remaining eight components still require separate acceptance. See the
+[completed rollout and protocol](shared-runner-8g-deployment.md).
 
 ## Metadata compatibility and identity
 

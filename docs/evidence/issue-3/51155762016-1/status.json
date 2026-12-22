@@ -1,0 +1,180 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51155762016,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51155762016",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "843ebab9ff20aad2ca8a85bbc73adda6b2d492f3",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "cartservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:53ecdc8c280f9706b5969413b7609a9859f3d85792f00e5a8d52e75e81514f07",
+    "indexDigest": null,
+    "localImageId": "sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9",
+    "manifestDigest": "sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9",
+    "pulledImageId": "sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-cartservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51155762016a1-b51155762016a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-498b194e7d7735cf756ad5df1f19de6abb131ecd9df9f36b598ee2668b45f3ae",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "cartservice"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17588449093,
+      "name": "trail-supply-evidence-51155762016-1",
+      "digest": "sha256:972d98aa572d5a48117876726332a8edf5eff0412a94ece8f6ee3e762cc687b0",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17587882566,
+      "name": "trail-supply-request-51155762016-1",
+      "digest": "sha256:ed765a56d7857931d9cc447f085a64c7da7147b5c1b04f2d06dfbd3abaa5ded3",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "buildx-identity.json",
+      "sha256": "e294b618a73c3d92429d61d85a2242d8b29a3d12a7e4e1a400bb18a12961b5f5"
+    },
+    {
+      "path": "cartservice.export-config.json",
+      "sha256": "53ecdc8c280f9706b5969413b7609a9859f3d85792f00e5a8d52e75e81514f07"
+    },
+    {
+      "path": "cartservice.export-manifest.json",
+      "sha256": "8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9"
+    },
+    {
+      "path": "cartservice.memory-budget.json",
+      "sha256": "4ba3fc19b49a70c0765d080858ef36306ab802faa1667251c123dbf1913c760c"
+    },
+    {
+      "path": "cartservice.registry-manifest.json",
+      "sha256": "8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9"
+    },
+    {
+      "path": "cartservice.result.json",
+      "sha256": "fb1b5c63b957d80a56565b1eabfd79df3e4b834b4f4b04ae1962fa9c69573fc7"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "bb6cdf89b81b17d2672e3bfee00aaf3dd43e7de3d9b104c9f5bdb90a131f7bc0"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "8036643355409f753442050fdf30abb944420f935ee5bda6570a8cf6046420e2"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "f9a8f9108257ad21304f842d90e1dddf81902ed8175bda106edd8f584c269a6a"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:53ecdc8c280f9706b5969413b7609a9859f3d85792f00e5a8d52e75e81514f07",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "1942663760280250428",
+    "diskId": "7751903179000211516",
+    "runnerId": 31,
+    "vmCreatedAt": "2026-12-22T12:00:19.225-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "843ebab9ff20aad2ca8a85bbc73adda6b2d492f3",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-22T20:07:39.023624+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original cartservice dispatch covers one component; aggregate coverage is documented separately.",
+    "One successful normal build does not guarantee future memory/disk/time headroom; one pressure max event and peak at the cap are retained, not hidden.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "memoryBudget": {
+    "path": "cartservice.memory-budget.json",
+    "sha256": "4ba3fc19b49a70c0765d080858ef36306ab802faa1667251c123dbf1913c760c",
+    "version": 2,
+    "hostBefore": {
+      "availableBytes": 7413903360,
+      "totalBytes": 8324698112
+    },
+    "preflight": {
+      "reason": "sufficient-memory",
+      "requiredAvailableBytes": 3489660928,
+      "status": "passed"
+    },
+    "buildkitLimitBytes": 3221225472,
+    "swapLimitBytes": 0,
+    "eventsBefore": {
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "eventsAfter": {
+      "max": 1,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "peakBytes": 3221225472,
+    "status": "passed",
+    "limitsVerified": true,
+    "cleanup": "removed",
+    "guestAllowancesArePlanningEnvelopes": true,
+    "continuousGuestWatchdog": false
+  }
+}
