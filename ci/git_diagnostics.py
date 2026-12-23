@@ -9,13 +9,14 @@ STAGES = {'git', 'source-init', 'source-config', 'source-remote', 'source-fetch'
           'release-record-read', 'full-plan-git', 'selection-plan-git', 'legacy-plan-git'}
 
 _WINDOW = 8192
+_UNSET = object()
 _HTTP_TRANSPORT = re.compile(
     r'\b(?:http(?:/[0-9]+(?:\.[0-9]+)?)?\s+|http code\s*=\s*|'
     r'the requested url returned error:\s*)(?:429|5[0-9]{2})\b')
 
 
 def category(stderr):
-    raw = stderr or b''
+    raw = stderr if type(stderr) is bytes else b''
     # Keep the old prefix coverage and inspect terminal errors after progress.
     # Search separate windows: joining them could manufacture a marker across a gap.
     chunks = (raw,) if len(raw) <= 2 * _WINDOW else (raw[:_WINDOW], raw[-_WINDOW:])
@@ -39,9 +40,20 @@ def category(stderr):
     return 'unclassified'
 
 
+def capture_details(stdout, stderr):
+    """Only measured byte lengths; unavailable or non-byte output stays unknown."""
+    stdout_bytes = len(stdout) if type(stdout) is bytes else None
+    stderr_bytes = len(stderr) if type(stderr) is bytes else None
+    return dict(diagnosticVersion=2, stdoutBytes=stdout_bytes, stderrBytes=stderr_bytes,
+                stderrScanTruncated=stderr_bytes > 2 * _WINDOW if stderr_bytes is not None else None)
+
+
 class GitError(ValueError):
-    def __init__(self, stage, exit_code, reason):
+    def __init__(self, stage, exit_code, reason, *, stdout=_UNSET, stderr=_UNSET):
         self.details = dict(stage=stage, exitCode=exit_code, category=reason)
+        # Existing three-argument callers keep their original v1 details/message.
+        if stdout is not _UNSET or stderr is not _UNSET:
+            self.details.update(capture_details(stdout, stderr))
         super().__init__(f'Git operation failed: stage={stage}, exitCode={exit_code}, category={reason}')
 
 
@@ -52,9 +64,10 @@ def operation(stage):
     try:
         yield
     except subprocess.CalledProcessError as error:
-        raise GitError(stage, error.returncode, category(error.stderr)) from None
+        raise GitError(stage, error.returncode, category(error.stderr),
+                       stdout=error.stdout, stderr=error.stderr) from None
     except OSError:
-        raise GitError(stage, None, 'process-unavailable') from None
+        raise GitError(stage, None, 'process-unavailable', stdout=None, stderr=None) from None
 
 
 def run(command, cwd=None, input=None, stage='git'):

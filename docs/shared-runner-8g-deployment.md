@@ -16,7 +16,7 @@ nominal extra RAM is headroom, not permission to raise the cap or skip the guard
 
 The size change is deployed from exact main `843ebab9ff20aad2ca8a85bbc73adda6b2d492f3`.
 Verified controller digest: `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`.
-The image source remains that revision; both runtime pins now use c2e6a77, actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
+The image source remains that revision; both runtime pins now use 9761820, actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
 completed ordinary memory guard/build/push/identity/automatic cleanup and fresh gate-off/no-op.
 [Checkoutservice run 51185433841](evidence/issue-3/51185433841-1/README.md) subsequently passed normal publication/identity/cleanup on the same shared runner configuration with fresh capacity.
 Retained aggregate is partial 4/11, complete=false. The checklist below records the

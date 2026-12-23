@@ -18,6 +18,11 @@ SECRET = 'offline-secret-marker'
 COMMAND = ['git', 'fetch', 'https://user:' + SECRET + '@example.invalid/repo']
 
 
+def v2_details(stage, code, reason, stdout_bytes=None, stderr_bytes=None, truncated=None):
+    return dict(stage=stage, exitCode=code, category=reason, diagnosticVersion=2,
+                stdoutBytes=stdout_bytes, stderrBytes=stderr_bytes, stderrScanTruncated=truncated)
+
+
 class GitDiagnosticTests(unittest.TestCase):
     def test_failure_never_echoes_command_url_stdout_or_stderr(self):
         error = subprocess.CalledProcessError(128, COMMAND, output=SECRET.encode(),
@@ -30,7 +35,7 @@ class GitDiagnosticTests(unittest.TestCase):
                 producer.git(Path('.'), 'fetch', COMMAND[-1], stage='source-fetch')
             except diag.GitError as caught:
                 rendered = str(caught) + ''.join(traceback.format_exception(caught))
-                self.assertEqual(caught.details, dict(stage='source-fetch', exitCode=128, category='authentication'))
+                self.assertEqual(caught.details, v2_details('source-fetch', 128, 'authentication', len(error.stdout), len(error.stderr), False))
             else:
                 self.fail('Git failure was accepted')
         for forbidden in (SECRET, 'example.invalid', 'Authorization', '::error::', '\x1b'):
@@ -172,14 +177,14 @@ class ExtendedGitDiagnosticTests(unittest.TestCase):
                         diag.run(COMMAND, stage='handoff-fetch')
                     except diag.GitError as caught:
                         self.assertTrue(caught.__suppress_context__)
-                        self.assertEqual(caught.details, dict(stage='handoff-fetch', exitCode=code, category=expected))
+                        self.assertEqual(caught.details, v2_details('handoff-fetch', code, expected, len(error.stdout), len(error.stderr), True))
                         rendered = ''.join(traceback.format_exception(caught))
                         producer.record_failure(Path(directory), caught)
                     else:
                         self.fail('Git failure accepted')
                 record = json.loads((Path(directory) / 'failure.json').read_bytes())
                 self.assertEqual(set(record), {'status', 'errorType', 'diagnostic', 'git'})
-                self.assertEqual(set(record['git']), {'stage', 'exitCode', 'category'})
+                self.assertEqual(set(record['git']), {'stage', 'exitCode', 'category', 'diagnosticVersion', 'stdoutBytes', 'stderrBytes', 'stderrScanTruncated'})
                 for forbidden in (SECRET, 'example.invalid', 'Authorization', 'ENV=', '::error::',
                                   '\x1b', '\x00', 'CalledProcessError', 'early EOF', 'No space left'):
                     self.assertNotIn(forbidden, rendered + json.dumps(record))
@@ -202,12 +207,113 @@ class ExtendedGitDiagnosticTests(unittest.TestCase):
                     trail.main()
                 self.assertEqual(run.call_count, 2)  # No retry of the failing fetch.
                 plans.assert_not_called()
-            self.assertEqual(caught.exception.details, dict(stage='handoff-fetch', exitCode=128, category='transport'))
+            self.assertEqual(caught.exception.details, v2_details('handoff-fetch', 128, 'transport', len(failure.stdout), len(failure.stderr), True))
             self.assertEqual([p.name for p in output.iterdir()], ['failure.json'])
             record = json.loads((output / 'failure.json').read_bytes())
             self.assertEqual(record['git'], caught.exception.details)
             self.assertEqual(record['status'], 'failed')
             self.assertNotIn(SECRET, json.dumps(record))
+
+
+class GitCaptureV2Tests(unittest.TestCase):
+    def failure(self, stdout, stderr, stage='handoff-fetch'):
+        error = subprocess.CalledProcessError(128, COMMAND, output=stdout, stderr=stderr)
+        with patch.object(diag.subprocess, 'run', side_effect=error) as execute:
+            with self.assertRaises(diag.GitError) as caught:
+                diag.run(COMMAND, stage=stage)
+        execute.assert_called_once()
+        self.assertTrue(caught.exception.__suppress_context__)
+        return caught.exception
+
+    def test_unavailable_empty_and_present_capture_are_distinct(self):
+        for stdout, stderr, out_size, err_size, truncated in (
+                (None, None, None, None, None), (b'', b'', 0, 0, False),
+                (b'private', b'unknown private error', 7, 21, False)):
+            with self.subTest(out_size=out_size, err_size=err_size):
+                error = self.failure(stdout, stderr)
+                self.assertEqual(error.details, v2_details('handoff-fetch', 128, 'unclassified',
+                                                          out_size, err_size, truncated))
+                self.assertEqual(str(error), 'Git operation failed: stage=handoff-fetch, exitCode=128, category=unclassified')
+
+    def test_scan_boundary_reports_actual_omission(self):
+        for size, truncated in ((16384, False), (16385, True)):
+            with self.subTest(size=size):
+                error = self.failure(b'', b'x' * size)
+                self.assertEqual(error.details, v2_details('handoff-fetch', 128, 'unclassified',
+                                                          0, size, truncated))
+
+    def test_omitted_middle_does_not_become_a_classification(self):
+        stderr = b'x' * 8192 + b'early EOF' + b'x' * 8192
+        error = self.failure(None, stderr)
+        self.assertEqual(error.details, v2_details('handoff-fetch', 128, 'unclassified',
+                                                  None, 16393, True))
+        self.assertEqual(self.failure(None, b'x' * 20000 + b'early EOF').details['category'], 'transport')
+
+    def test_legacy_constructor_and_artifact_stay_v1(self):
+        error = diag.GitError('handoff-fetch', 128, 'unclassified')
+        expected = dict(stage='handoff-fetch', exitCode=128, category='unclassified')
+        self.assertEqual(error.details, expected)
+        with tempfile.TemporaryDirectory() as directory:
+            producer.record_failure(Path(directory), error)
+            self.assertEqual(json.loads((Path(directory) / 'failure.json').read_bytes())['git'], expected)
+
+    def test_nonbyte_capture_is_unknown_without_coercion(self):
+        class Hostile:
+            def __str__(self):
+                raise AssertionError('Subprocess-controlled text was coerced')
+
+            def __len__(self):
+                raise AssertionError('Unknown capture object was measured')
+
+        for value in (Hostile(), SECRET, bytearray(SECRET.encode())):
+            with self.subTest(capture_type=type(value).__name__):
+                self.assertEqual(self.failure(value, value).details,
+                                 v2_details('handoff-fetch', 128, 'unclassified'))
+
+    def test_spawn_failure_v2_has_null_exit_and_capture(self):
+        for error in (FileNotFoundError(SECRET), PermissionError(SECRET)):
+            with self.subTest(error=type(error).__name__), \
+                    patch.object(diag.subprocess, 'run', side_effect=error):
+                with self.assertRaises(diag.GitError) as caught:
+                    diag.run(COMMAND, stage='source-init')
+                self.assertEqual(caught.exception.details, v2_details('source-init', None, 'process-unavailable'))
+                self.assertNotIn(SECRET, ''.join(traceback.format_exception(caught.exception)))
+
+    def test_request_v2_failure_blocks_payload_plans_and_publication(self):
+        hostile = ('https://user:' + SECRET + '@example.invalid/ref\nAuthorization: Bearer ' +
+                   SECRET + '\n::error::\x00\x1b').encode()
+        failure = subprocess.CalledProcessError(128, COMMAND, output=hostile, stderr=hostile)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            event, output = root / 'event.json', root / 'output'
+            event.write_text(json.dumps({'inputs': {'mode': 'acceptance', 'profile': trail.COMPONENT_PROFILE['profile'],
+                                                    'components': 'currencyservice', 'reviewed': True}}))
+            with patch.object(sys, 'argv', ['trail', 'request', '--source', str(root / 'source'), '--output', str(output)]), \
+                    patch.object(trail.os, 'environ', dict(trail.os.environ, GITHUB_EVENT_PATH=str(event))), \
+                    patch.object(trail, 'policy', return_value={}), patch.object(producer, 'materialize'), \
+                    patch.object(diag.subprocess, 'run', side_effect=[subprocess.CompletedProcess([], 0, b''), failure]) as run, \
+                    patch.object(trail, 'plans') as plans, patch.object(trail, 'controller_request') as payload, \
+                    patch.object(producer, 'publish') as publish:
+                with self.assertRaises(diag.GitError) as caught:
+                    trail.main()
+                self.assertEqual(run.call_count, 2)  # release-tag fetch, then failed handoff; no retry.
+                plans.assert_not_called()
+                payload.assert_not_called()
+                publish.assert_not_called()
+            self.assertEqual([p.name for p in output.iterdir()], ['failure.json'])
+            record = json.loads((output / 'failure.json').read_bytes())
+            self.assertEqual(set(record), {'status', 'errorType', 'diagnostic', 'git'})
+            self.assertEqual(record['git'], v2_details('handoff-fetch', 128, 'unclassified',
+                                                     len(hostile), len(hostile), False))
+            rendered = str(caught.exception) + ''.join(traceback.format_exception(caught.exception)) + json.dumps(record)
+            for forbidden in (SECRET, 'example.invalid', 'Authorization', '::error::', '\x00', '\x1b', 'CalledProcessError'):
+                self.assertNotIn(forbidden, rendered)
+
+    def test_planner_uncaptured_stderr_remains_unknown(self):
+        for stage in ('full-plan-git', 'selection-plan-git'):
+            with self.subTest(stage=stage):
+                error = self.failure(b'private output', None, stage)
+                self.assertEqual(error.details, v2_details(stage, 128, 'unclassified', 14, None, None))
 
 
 @unittest.skipUnless(os.environ.get('TRAIL_SUPPLY_SOURCE'), 'Set TRAIL_SUPPLY_SOURCE to a pinned offline checkout')
@@ -255,14 +361,14 @@ class PinnedPlannerSpawnTests(unittest.TestCase):
                         trail.main()
                     except diag.GitError as error:
                         rendered = ''.join(traceback.format_exception(error))
-                        self.assertEqual(error.details, dict(stage=stage, exitCode=None, category='process-unavailable'))
+                        self.assertEqual(error.details, v2_details(stage, None, 'process-unavailable'))
                         self.assertTrue(error.__suppress_context__)
                     else:
                         self.fail('Planner spawn failure did not fail the request safely')
                 self.assertEqual(len(calls), failing_call)
                 self.assertEqual([p.name for p in output.iterdir()], ['failure.json'])
                 record = json.loads((output / 'failure.json').read_bytes())
-                self.assertEqual(record['git'], dict(stage=stage, exitCode=None, category='process-unavailable'))
+                self.assertEqual(record['git'], v2_details(stage, None, 'process-unavailable'))
                 self.assertEqual(record['status'], 'failed')
                 self.assertNotIn(SECRET, rendered + json.dumps(record))
 

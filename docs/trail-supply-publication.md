@@ -250,7 +250,7 @@ The deployed controller already contains both profiles. The measurement mode alo
 update: no new source/capacity privilege or HTTP wire
 field is introduced. Its pinned workflow implements the stricter measurement
 path; controller HTTP payload remains exact wire v2. Both runtime approvals now
-use c2e6a77 with gate=false. The shared 8 GiB runner rollout required a new
+use 9761820 with gate=false. The shared 8 GiB runner rollout required a new
 controller image because it embeds runner Terraform; that verified image is
 deployed at digest f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf.
 Adservice, cartservice and checkoutservice passed components-profile publication
@@ -391,3 +391,7 @@ provenance; no downstream implementation is performed here.
 ## Accepted checkoutservice slice
 
 [Run 51185433841](evidence/issue-3/51185433841-1/README.md) passed one ordinary acceptance on c2e6a77 with exact pinned Go Dockerfile/context/source checks, build/push, raw manifest/config, loaded/pulled identity, automatic cleanup and fresh gate-off/no-op. The public destination was created through the existing management session; PAT/IAM/secrets and source policy were unchanged. A local 2-CPU/6-GiB/swap=0 cold probe established readiness without adding a measurement-only stage or production guard. Its counters do not represent live E2 memory/disk measurements. The shared 8 GiB runner and cartservice-only memory policy remain unchanged. Retained aggregate: 4/11, complete=false; no full workload/runtime acceptance or release is claimed.
+
+## Safe request Git diagnostics v2
+
+[Diagnostic schema and limits](git-failure-diagnostics.md) define additive byte-count/scan-omission fields for new wrapper-generated failures. Legacy records/messages remain unchanged; raw process text and exception chaining remain suppressed. Run 51351065610 failed at handoff-fetch 128/unclassified before capacity; its root cause and missing observations remain unknown. This offline diagnostic improvement is not a currencyservice acceptance fix. Runtime pins/image and gate=false are unchanged; aggregate remains 4/11, complete=false.
