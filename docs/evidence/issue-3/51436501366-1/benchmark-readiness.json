@@ -1,0 +1,30 @@
+{
+  "evidenceKind": "local-cold-build-readiness",
+  "componentId": "emailservice",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "toolingRevision": "d6340e1918ac21226cc9d96c6d665b76266cb42d",
+  "benchmarkReused": false,
+  "acceptanceToolingRevision": "d6340e1918ac21226cc9d96c6d665b76266cb42d",
+  "coldCache": true,
+  "cpuLimit": 2,
+  "memoryLimitBytes": 6442450944,
+  "swapLimitBytes": 0,
+  "buildSeconds": 117.709,
+  "buildVerifyLoadSeconds": 138.73,
+  "memoryPeakBytes": 1149693952,
+  "conservativeStorageBytes": 1736072869,
+  "archiveBytes": 81726464,
+  "loadedImageSizeBytes": 296452773,
+  "oom": 0,
+  "oomKill": 0,
+  "localBuilderRemoved": true,
+  "pushPerformed": false,
+  "cloudProvisioning": false,
+  "productionLimitsChanged": false,
+  "liveGuestMemoryMeasured": false,
+  "limitations": [
+    "Probe is not an E2 guest or pd-standard emulator; live memory/free-disk counters are not inferred.",
+    "One successful live build/push is not a future headroom or rebuild reproducibility guarantee."
+  ],
+  "memoryPeakObservation": "Maximum sampled cgroup memory.peak during build; not a live cloud guest measurement."
+}

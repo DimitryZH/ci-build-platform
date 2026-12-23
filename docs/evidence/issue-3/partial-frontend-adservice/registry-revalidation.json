@@ -1,62 +1,74 @@
 [
   {
-    "componentId": "frontend",
-    "observedAt": "2026-12-23T15:08:27.2385867Z",
-    "producingRunId": 50694286565,
     "tagAndDigestBytesEqual": true,
+    "componentId": "frontend",
+    "configDigest": "sha256:83d298f0b5d8642b90acc9e9103292064a8e0d26311c836246fb8cdccd4c778d",
     "manifestDigest": "sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
     "rawManifestMatchesRetained": true,
-    "rawConfigEqualsRetainedExport": true,
     "reference": "docker.io/dmitryzhuravlev/trail-supply-frontend@sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987",
+    "rawConfigEqualsRetainedExport": true,
     "method": "anonymous registry GETs, no new image pull/build/push",
-    "configDigest": "sha256:83d298f0b5d8642b90acc9e9103292064a8e0d26311c836246fb8cdccd4c778d"
+    "producingRunId": 50694286565,
+    "observedAt": "2026-12-23T21:05:31.5070887Z"
   },
   {
-    "componentId": "adservice",
-    "observedAt": "2026-12-23T15:08:27.7172424Z",
-    "producingRunId": 50847413260,
     "tagAndDigestBytesEqual": true,
+    "componentId": "adservice",
+    "configDigest": "sha256:ee1f7490b863eed9f2731d2da701c5fb856665a99f8f68ec5e2e2712fbaf3926",
     "manifestDigest": "sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694",
     "rawManifestMatchesRetained": true,
-    "rawConfigEqualsRetainedExport": true,
     "reference": "docker.io/dmitryzhuravlev/trail-supply-adservice@sha256:d40f8f1ca5c1ff0ad323b83880ab77547a74ec6d65476f2900067c645fc6b694",
+    "rawConfigEqualsRetainedExport": true,
     "method": "anonymous registry GETs, no new image pull/build/push",
-    "configDigest": "sha256:ee1f7490b863eed9f2731d2da701c5fb856665a99f8f68ec5e2e2712fbaf3926"
+    "producingRunId": 50847413260,
+    "observedAt": "2026-12-23T21:05:32.0132417Z"
   },
   {
-    "componentId": "cartservice",
-    "observedAt": "2026-12-23T15:08:28.2445020Z",
-    "producingRunId": 51155762016,
     "tagAndDigestBytesEqual": true,
+    "componentId": "cartservice",
+    "configDigest": "sha256:53ecdc8c280f9706b5969413b7609a9859f3d85792f00e5a8d52e75e81514f07",
     "manifestDigest": "sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9",
     "rawManifestMatchesRetained": true,
-    "rawConfigEqualsRetainedExport": true,
     "reference": "docker.io/dmitryzhuravlev/trail-supply-cartservice@sha256:8b8fc5def79cdde8e4700effb718fc12ff492b1de6b1889fc3b4f3333def5bc9",
+    "rawConfigEqualsRetainedExport": true,
     "method": "anonymous registry GETs, no new image pull/build/push",
-    "configDigest": "sha256:53ecdc8c280f9706b5969413b7609a9859f3d85792f00e5a8d52e75e81514f07"
+    "producingRunId": 51155762016,
+    "observedAt": "2026-12-23T21:05:32.4785272Z"
   },
   {
-    "componentId": "checkoutservice",
-    "observedAt": "2026-12-23T15:08:28.8114066Z",
-    "producingRunId": 51185433841,
     "tagAndDigestBytesEqual": true,
+    "componentId": "checkoutservice",
+    "configDigest": "sha256:95f16e3691126bbd48a7d62336ab53649a826ab6977f9894304614bdcf3e91a3",
     "manifestDigest": "sha256:13c84726d8b121a348ec0968ccef821609236f90d9b16ccd584a6e41c9cd1bfc",
     "rawManifestMatchesRetained": true,
-    "rawConfigEqualsRetainedExport": true,
     "reference": "docker.io/dmitryzhuravlev/trail-supply-checkoutservice@sha256:13c84726d8b121a348ec0968ccef821609236f90d9b16ccd584a6e41c9cd1bfc",
+    "rawConfigEqualsRetainedExport": true,
     "method": "anonymous registry GETs, no new image pull/build/push",
-    "configDigest": "sha256:95f16e3691126bbd48a7d62336ab53649a826ab6977f9894304614bdcf3e91a3"
+    "producingRunId": 51185433841,
+    "observedAt": "2026-12-23T21:05:32.9875103Z"
   },
   {
-    "componentId": "currencyservice",
-    "observedAt": "2026-12-23T15:08:29.2852102Z",
-    "producingRunId": 51363020753,
     "tagAndDigestBytesEqual": true,
+    "componentId": "currencyservice",
+    "configDigest": "sha256:783d64b6cbabd020b3ef7bf2161703a358d12bed41f61cce304621bf7ad9c808",
     "manifestDigest": "sha256:9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5",
     "rawManifestMatchesRetained": true,
-    "rawConfigEqualsRetainedExport": true,
     "reference": "docker.io/dmitryzhuravlev/trail-supply-currencyservice@sha256:9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5",
+    "rawConfigEqualsRetainedExport": true,
     "method": "anonymous registry GETs, no new image pull/build/push",
-    "configDigest": "sha256:783d64b6cbabd020b3ef7bf2161703a358d12bed41f61cce304621bf7ad9c808"
+    "producingRunId": 51363020753,
+    "observedAt": "2026-12-23T21:05:33.4544436Z"
+  },
+  {
+    "tagAndDigestBytesEqual": true,
+    "componentId": "emailservice",
+    "configDigest": "sha256:5fe3dc13bc79ac5d0ed4f6a9e86dae39382027323ac10d131981864dccde42a9",
+    "manifestDigest": "sha256:74bfc1df44d93814f88092349909488ecdde236c5b12cb05086d807fbd08e58c",
+    "rawManifestMatchesRetained": true,
+    "reference": "docker.io/dmitryzhuravlev/trail-supply-emailservice@sha256:74bfc1df44d93814f88092349909488ecdde236c5b12cb05086d807fbd08e58c",
+    "rawConfigEqualsRetainedExport": true,
+    "method": "anonymous registry GETs, no new image pull/build/push",
+    "producingRunId": 51436501366,
+    "observedAt": "2026-12-23T21:05:33.9279975Z"
   }
 ]

@@ -1,0 +1,166 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51436501366,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51436501366",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "d6340e1918ac21226cc9d96c6d665b76266cb42d",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "emailservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:5fe3dc13bc79ac5d0ed4f6a9e86dae39382027323ac10d131981864dccde42a9",
+    "indexDigest": null,
+    "localImageId": "sha256:74bfc1df44d93814f88092349909488ecdde236c5b12cb05086d807fbd08e58c",
+    "manifestDigest": "sha256:74bfc1df44d93814f88092349909488ecdde236c5b12cb05086d807fbd08e58c",
+    "pulledImageId": "sha256:74bfc1df44d93814f88092349909488ecdde236c5b12cb05086d807fbd08e58c",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-emailservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51436501366a1-b51436501366a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-1b2b346d66cfd57bf74f51078e1d18cbec69ae10973515e4a2dbed5bf637ddd3",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "emailservice"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17707206032,
+      "name": "trail-supply-request-51436501366-1",
+      "digest": "sha256:5d889dd1efbd61b84456f9bda9b566ce2fc0207eb56e77e783381f28fe8b502a",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17706742091,
+      "name": "trail-supply-evidence-51436501366-1",
+      "digest": "sha256:4891d11c9cc5b57003ea78c74206334db578087c4eb0a3364adb5f38c839fc14",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "79befb04e4d9aec73906d12d08a94724dc688b49a2559e6e51a5a48993be7e5e"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "e93163e12640607fda172476b0d14a7b216aab5c32f25ea4ec2b9e6645b3da73"
+    },
+    {
+      "path": "emailservice.export-config.json",
+      "sha256": "5fe3dc13bc79ac5d0ed4f6a9e86dae39382027323ac10d131981864dccde42a9"
+    },
+    {
+      "path": "emailservice.export-manifest.json",
+      "sha256": "74bfc1df44d93814f88092349909488ecdde236c5b12cb05086d807fbd08e58c"
+    },
+    {
+      "path": "emailservice.registry-manifest.json",
+      "sha256": "74bfc1df44d93814f88092349909488ecdde236c5b12cb05086d807fbd08e58c"
+    },
+    {
+      "path": "emailservice.result.json",
+      "sha256": "be4d206617c041cf85e60a58a14b7a5aaa628073f6d1bbd5f41755badc66ed58"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "95fad2aa56d969d7f202de8bb3d79f643a85787219c08462ad5f93eb1f379338"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "afe998191e8d26d089c576cb4f4b33622d67e2662e940f704291ec1ed4d749fd"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "29f8be997177ad858a98857bb7407c52696a8d70d170a41b9d7410af6e573f6a"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:5fe3dc13bc79ac5d0ed4f6a9e86dae39382027323ac10d131981864dccde42a9",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "3170931644232207105",
+    "diskId": "6515585993758837505",
+    "runnerId": 34,
+    "vmCreatedAt": "2026-12-23T12:58:22.427-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "d6340e1918ac21226cc9d96c6d665b76266cb42d",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-23T21:04:05.303941+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original emailservice dispatch covers one component; aggregate coverage is documented separately.",
+    "Local probe counters are not live E2 guest/free-disk/pd-standard measurements or a future headroom guarantee.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "resourceReadiness": {
+    "path": "benchmark-readiness.json",
+    "sha256": "79befb04e4d9aec73906d12d08a94724dc688b49a2559e6e51a5a48993be7e5e",
+    "localProbePassed": true,
+    "nominalSharedRunnerGiB": 8,
+    "normalProducerUnchanged": true,
+    "newRuntimeMemoryGuard": false,
+    "liveGuestMemoryCountersCollected": false,
+    "note": "Existing cartservice-only memory budget does not apply to emailservice; no policy/guard change."
+  },
+  "repositoryPrerequisite": {
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-emailservice",
+    "public": true,
+    "createdDuringPreviousAuthorizedPreparation": false,
+    "repositoryCreatedInThisCycle": true,
+    "existingPatPullPushVerified": true,
+    "patOrSecretsChanged": false
+  }
+}
