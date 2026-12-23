@@ -45,8 +45,4 @@ V2 can distinguish capture states in a future failure; it does not establish or
 fix that run's cause. Do not infer authentication, network, ref or memory failure
 from unclassified or from the exit code alone.
 
-Gate remains false; runtime image/pins are unchanged by this implementation.
-Currencyservice publication is not accepted; the retained aggregate stays partial
-4/11, complete=false. Any future live diagnostic acceptance is pending and
-separately authorized, with no automatic rerun/redispatch. Issue #3 still covers
-all eleven publications; two-build concurrency remains separate v0.2.0 work.
+After owner-merged PR #22, currencyservice run 51363020753 passed one separately authorized acceptance on d714ce2. Both runtime pins now use that revision; controller image remains unchanged, gate=false and canonical no-op. Retained aggregate is partial 5/11, complete=false. Success does not establish the old failure cause or a fix. The failure-artifact branch was skipped; deliberate live diagnostic failure acceptance remains pending. No automatic rerun/redispatch is authorized. Issue #3 still covers all eleven publications; two-build concurrency remains separate v0.2.0 work.

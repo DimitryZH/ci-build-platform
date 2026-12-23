@@ -1,0 +1,14 @@
+{
+  "containerimage.digest": "sha256:9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5",
+  "containerimage.config.digest": "sha256:783d64b6cbabd020b3ef7bf2161703a358d12bed41f61cce304621bf7ad9c808",
+  "image.name": "docker.io/dmitryzhuravlev/trail-supply-currencyservice:sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51363020753a1-b51363020753a1",
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.oci.image.manifest.v1+json",
+    "digest": "sha256:9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5",
+    "size": 1625,
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  }
+}

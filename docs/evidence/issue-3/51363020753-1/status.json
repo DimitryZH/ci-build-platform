@@ -1,0 +1,166 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51363020753,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51363020753",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "d714ce25396829447ce46ca6739741123e763bbd",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "currencyservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:783d64b6cbabd020b3ef7bf2161703a358d12bed41f61cce304621bf7ad9c808",
+    "indexDigest": null,
+    "localImageId": "sha256:9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5",
+    "manifestDigest": "sha256:9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5",
+    "pulledImageId": "sha256:9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-currencyservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51363020753a1-b51363020753a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-69dd9513ebba2d866333b42a9c321a278b6d0ab424145d3c865c3118f637c56e",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "currencyservice"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17676580687,
+      "name": "trail-supply-evidence-51363020753-1",
+      "digest": "sha256:a4997a62ea1e5e8301c163c0c9464c04433dd8d8096c9cec91ec6977efc93087",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17675870642,
+      "name": "trail-supply-request-51363020753-1",
+      "digest": "sha256:5c3d1db78cbe1a4a3fdf05582a722cdf50188158a1d52f466338f1c4a826bc21",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "7eceaa6274ee44014d270f268c510a1a730f44023c1711aa3df099d948f82041"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "7c0337b8839fa533acdec1b327d863e40e37de48e9694f57268f3eaceec137e3"
+    },
+    {
+      "path": "currencyservice.export-config.json",
+      "sha256": "783d64b6cbabd020b3ef7bf2161703a358d12bed41f61cce304621bf7ad9c808"
+    },
+    {
+      "path": "currencyservice.export-manifest.json",
+      "sha256": "9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5"
+    },
+    {
+      "path": "currencyservice.registry-manifest.json",
+      "sha256": "9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5"
+    },
+    {
+      "path": "currencyservice.result.json",
+      "sha256": "51825764273578a3ffb82404ca112e7f06811363944ea23812f4456dfbf7c755"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "563d105e215fe4882f60b8205f4724b8c0a5982e2146fda795011d85715ac5c2"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "dd52e8c26656ccec6c475112110e5fd8b2ad76e2c735d67b11b7c3e7a8303282"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "5d694aff6d33c98949263ac545a4730e35ca313184b4e7255c43d3433158aa80"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:783d64b6cbabd020b3ef7bf2161703a358d12bed41f61cce304621bf7ad9c808",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "5106832563142810786",
+    "diskId": "5920579555491732642",
+    "runnerId": 33,
+    "vmCreatedAt": "2026-12-23T07:01:33.273-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "d714ce25396829447ce46ca6739741123e763bbd",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-23T15:07:20.965671+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original currencyservice dispatch covers one component; aggregate coverage is documented separately.",
+    "Local probe counters are not live E2 guest/free-disk/pd-standard measurements or a future headroom guarantee.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "resourceReadiness": {
+    "path": "benchmark-readiness.json",
+    "sha256": "7eceaa6274ee44014d270f268c510a1a730f44023c1711aa3df099d948f82041",
+    "localProbePassed": true,
+    "nominalSharedRunnerGiB": 8,
+    "normalProducerUnchanged": true,
+    "newRuntimeMemoryGuard": false,
+    "liveGuestMemoryCountersCollected": false,
+    "note": "Existing cartservice-only memory budget does not apply to currencyservice; no policy/guard change."
+  },
+  "repositoryPrerequisite": {
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-currencyservice",
+    "public": true,
+    "createdDuringPreviousAuthorizedPreparation": true,
+    "repositoryCreatedInThisCycle": false,
+    "existingPatPullPushVerified": true,
+    "patOrSecretsChanged": false
+  }
+}
