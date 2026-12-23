@@ -1,7 +1,7 @@
 {
   "evidenceVersion": 3,
   "issue": "https://github.com/DimitryZH/ci-build-platform/issues/3",
-  "scope": "partial frontend + adservice + cartservice + checkoutservice + currencyservice publication set; 5/11, complete=false",
+  "scope": "partial frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice publication set; 6/11, complete=false",
   "profiles": [
     "trail-supply-v1.0.0-frontend",
     "trail-supply-v1.0.0-components"
@@ -15,8 +15,8 @@
     "summary": "partial-frontend-adservice/status.json",
     "version": 2,
     "kind": "publication-set",
-    "publicationSetId": "trail-supply-1.0.0-set-sha256-f644c52f2efc56e73d990a8135f2707b193e2e10d77d1ebc2c586499c48b05b7",
-    "sha256": "41494ff95c5222f2abff1a8c0bb60247fd56df1fedf4c7ac6229a96d68df8dbb",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-644becf31c4387833bb0386fcdcd4cd3ac304fde5dcda7875af91bad7f99fead",
+    "sha256": "9b57b0215084aae5532eadf65a6b473883075c3de8d025259449beaeac26b7bf",
     "status": "partial",
     "complete": false,
     "publishedComponents": [
@@ -24,12 +24,12 @@
       "cartservice",
       "checkoutservice",
       "currencyservice",
+      "emailservice",
       "frontend"
     ],
-    "publishedComponentCount": 5,
+    "publishedComponentCount": 6,
     "expectedComponentCount": 11,
     "missingComponents": [
-      "emailservice",
       "loadgenerator",
       "paymentservice",
       "productcatalogservice",
@@ -38,8 +38,8 @@
     ]
   },
   "runtimeGate": false,
-  "latestRuntimeObservation": "51363020753-1/status.json",
-  "lastLiveAttempt": "51363020753-1/status.json",
+  "latestRuntimeObservation": "51436501366-1/status.json",
+  "lastLiveAttempt": "51436501366-1/status.json",
   "successfulFrontendCycles": [
     "50408381980-1/status.json",
     "50694286565-1/status.json"
@@ -51,14 +51,15 @@
     "50847413260-1/publication-index.json",
     "51155762016-1/publication-index.json",
     "51185433841-1/publication-index.json",
-    "51363020753-1/publication-index.json"
+    "51363020753-1/publication-index.json",
+    "51436501366-1/publication-index.json"
   ],
   "historicalFailure": "50676310478-1/status.json",
   "gitFailureDiagnosticLiveAcceptance": "pending; failure branch not exercised by successful cycles",
   "completeElevenComponentPublication": "pending",
   "allComponentExtension": {
     "implementation": "owner-merged PR #12, controller deployed; PR #13 identity correction owner-merged and exercised by adservice live acceptance",
-    "controllerDeployment": "Verified unchanged f23dcac controller image; workflow pins d714ce2; shared e2-standard-2; gate=false",
+    "controllerDeployment": "Verified unchanged f23dcac controller image; workflow pins d6340e1; shared e2-standard-2; gate=false",
     "membershipSource": "pinned AML contract/planner and verified canonical full plan; no second executable input inventory",
     "selection": "reviewed explicit contract IDs; sequential singleton execution",
     "versions": {
@@ -75,9 +76,10 @@
       "cartservice",
       "checkoutservice",
       "currencyservice",
+      "emailservice",
       "frontend"
     ],
-    "actualPublishedComponentCount": 5,
+    "actualPublishedComponentCount": 6,
     "expectedComponentCount": 11,
     "completeElevenComponentPublication": "pending"
   },
@@ -161,11 +163,11 @@
     }
   },
   "sanitizedEvidenceValidation": {
-    "successfulCyclesRetained": 6,
-    "artifactArchivesVerified": 12,
+    "successfulCyclesRetained": 7,
+    "artifactArchivesVerified": 14,
     "retainedHashesAndIndexAssociations": true,
     "allIndexesPartial": true,
-    "aggregatePublishedComponentCount": 5,
+    "aggregatePublishedComponentCount": 6,
     "expectedComponentCount": 11,
     "allFinalGatesFalse": true,
     "perComponentOriginalProducingReferences": true,
@@ -181,11 +183,11 @@
     "inputOrderIndependent": true,
     "requireCompleteRejectsPartial": true,
     "duplicateInputRejected": true,
-    "selectedInputArchiveHashesRechecked": 10,
+    "selectedInputArchiveHashesRechecked": 12,
     "context": "Evidence-only change; full implementation suite not rerun."
   },
   "limitations": [
-    "Frontend 50694286565, adservice 50847413260, cartservice 51155762016, checkoutservice 51185433841 and currencyservice 51363020753 cover five distinct components; all-eleven publication remains pending.",
+    "Frontend 50694286565, adservice 50847413260, cartservice 51155762016 checkoutservice 51185433841, currencyservice 51363020753 and emailservice 51436501366 cover six distinct components; all-eleven publication remains pending.",
     "Two frontend successes still represent one component; 50408381980 is retained historically and not duplicated in this aggregate.",
     "Run 50676310478 failed before capacity; exact Git cause remains unknown; success does not exercise failure diagnostics.",
     "Complete workload/runtime acceptance, approved release and v0.2.0 readiness are not claimed.",
@@ -195,12 +197,12 @@
     "Earlier currencyservice 51351065610 handoff-fetch cause remains unknown; success does not exercise Git failure-artifact branch."
   ],
   "currentReadOnlyRuntimeCheck": {
-    "observedAt": "2026-12-23T15:08:39.512975+00:00",
+    "observedAt": "2026-12-23T21:05:40.357142+00:00",
     "gate": false,
     "ready": true,
     "health": 200,
     "controller_digest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
-    "both_workflow_pins": "d714ce25396829447ce46ca6739741123e763bbd",
+    "both_workflow_pins": "d6340e1918ac21226cc9d96c6d665b76266cb42d",
     "locks_absent": true,
     "capacityCount": 0,
     "activeRunCount": 0,
@@ -208,5 +210,6 @@
   },
   "successfulCartserviceAcceptance": "51155762016-1/status.json",
   "successfulCheckoutserviceAcceptance": "51185433841-1/status.json",
-  "successfulCurrencyserviceAcceptance": "51363020753-1/status.json"
+  "successfulCurrencyserviceAcceptance": "51363020753-1/status.json",
+  "successfulEmailserviceAcceptance": "51436501366-1/status.json"
 }

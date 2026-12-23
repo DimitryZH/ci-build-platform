@@ -163,8 +163,8 @@ Cartservice was retained at partial 3/11; checkoutservice is now verified and
 aggregated as the fourth distinct component: partial 4/11, complete=false. No automatic per-run resizing is introduced.
 
 Issue #3 owns frontend followed by all eleven source components. Actual retained
-[frontend + adservice + cartservice + checkoutservice + currencyservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
-is **partial 5/11, complete=false**. Frontend's two cycles still cover one component.
+[frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
+is **partial 6/11, complete=false**. Frontend's two cycles still cover one component.
 Bounded two-build concurrency remains separate mandatory v0.2.0 work.
 
 ## Authoritative membership and destinations
@@ -250,11 +250,11 @@ The deployed controller already contains both profiles. The measurement mode alo
 update: no new source/capacity privilege or HTTP wire
 field is introduced. Its pinned workflow implements the stricter measurement
 path; controller HTTP payload remains exact wire v2. Both runtime approvals now
-use d714ce2 with gate=false. The shared 8 GiB runner rollout required a new
+use d6340e1 with gate=false. The shared 8 GiB runner rollout required a new
 controller image because it embeds runner Terraform; that verified image is
 deployed at digest f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf.
-Adservice, cartservice, checkoutservice and currencyservice passed components-profile publication
-cycles; the remaining six components still require separate acceptance. See the
+Adservice, cartservice, checkoutservice, currencyservice and emailservice passed components-profile publication
+cycles; the remaining five components still require separate acceptance. See the
 [completed rollout and protocol](shared-runner-8g-deployment.md).
 
 ## Metadata compatibility and identity
@@ -396,4 +396,6 @@ provenance; no downstream implementation is performed here.
 
 [Diagnostic schema and limits](git-failure-diagnostics.md) define additive byte-count/scan-omission fields for new wrapper-generated failures. Legacy records/messages remain unchanged; raw process text and exception chaining remain suppressed. Run 51351065610 failed at handoff-fetch 128/unclassified before capacity; its root cause and missing observations remain unknown. This offline diagnostic improvement is not a currencyservice acceptance fix. At that implementation stage runtime pins/image were unchanged and aggregate was 4/11, complete=false; current acceptance status follows below.
 
-Current currencyservice acceptance and five-component coverage are recorded in [run 51363020753](evidence/issue-3/51363020753-1/README.md). One dispatch passed build/push, identity checks and automatic cleanup, followed by gate=false/Ready200/canonical no-op. Both pins are d714ce25396829447ce46ca6739741123e763bbd; controller digest is unchanged. Original source readiness probe was reused, not measured anew. Historical 4/11 snapshots above describe the earlier cycle; current aggregate is 5/11, complete=false. Previous handoff-fetch cause remains unknown and deliberate live Git failure-artifact acceptance remains pending. No further dispatch or complete workload/release acceptance is implied.
+Earlier currencyservice acceptance and five-component coverage are recorded in [run 51363020753](evidence/issue-3/51363020753-1/README.md). One dispatch passed build/push, identity checks and automatic cleanup, followed by gate=false/Ready200/canonical no-op. At that cycle both pins used d714ce25396829447ce46ca6739741123e763bbd; controller digest stayed unchanged. Original source readiness probe was reused, not measured anew. Historical 4/11 snapshots above describe the earlier cycle; aggregate at that cycle was 5/11, complete=false. Previous handoff-fetch cause remains unknown and deliberate live Git failure-artifact acceptance remains pending. No further dispatch or complete workload/release acceptance is implied.
+
+Current emailservice [run 51436501366](evidence/issue-3/51436501366-1/README.md) passed one ordinary acceptance with build/push, identity verification and automatic cleanup. Final gate=false, Ready/200, both pins d6340e1, unchanged controller digest and canonical Terraform no-op. Current aggregate is **6/11, complete=false**; earlier 5/11 observations above are historical. No controller rebuild, IAM/secrets changes or retry/redispatch. Previous Git failure causes remain unknown and deliberate live failure-artifact acceptance remains pending. Five components still require acceptance; no full workload/runtime acceptance or release readiness is claimed.
