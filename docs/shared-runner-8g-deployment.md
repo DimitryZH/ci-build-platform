@@ -16,10 +16,10 @@ nominal extra RAM is headroom, not permission to raise the cap or skip the guard
 
 The size change is deployed from exact main `843ebab9ff20aad2ca8a85bbc73adda6b2d492f3`.
 Verified controller digest: `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`.
-The image source remains that revision; both runtime pins now use 9761820, actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
+The image source remains that revision; both runtime pins now use d714ce2, actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
 completed ordinary memory guard/build/push/identity/automatic cleanup and fresh gate-off/no-op.
 [Checkoutservice run 51185433841](evidence/issue-3/51185433841-1/README.md) subsequently passed normal publication/identity/cleanup on the same shared runner configuration with fresh capacity.
-Retained aggregate is partial 4/11, complete=false. The checklist below records the
+Retained aggregate is partial 5/11, complete=false. The checklist below records the
 reviewed rollout/protocol; it does not authorize another cycle or imply deployment is pending.
 
 ## Configuration and downgrade audit
@@ -110,6 +110,8 @@ acceptance run followed this protocol and is now verified by the evidence above:
    bounded cleanup and explicitly record any orphan blocker; no manual deletion
    without separate scope. Report acceptance only after all checks actually pass.
 
-The retained frontend/adservice/cartservice/checkoutservice aggregate is partial 4/11. Any later
+The retained frontend/adservice/cartservice/checkoutservice/currencyservice aggregate is partial 5/11. Any later
 component result needs separate verified retention/aggregation. Issue #3 still owns all eleven
 publications; two-build concurrency remains a separate required v0.2.0 track.
+
+Current currencyservice acceptance and five-component coverage are recorded in [run 51363020753](evidence/issue-3/51363020753-1/README.md). One dispatch passed build/push, identity checks and automatic cleanup, followed by gate=false/Ready200/canonical no-op. Both pins are d714ce25396829447ce46ca6739741123e763bbd; controller digest is unchanged. Original source readiness probe was reused, not measured anew. Historical 4/11 snapshots above describe the earlier cycle; current aggregate is 5/11, complete=false. Previous handoff-fetch cause remains unknown and deliberate live Git failure-artifact acceptance remains pending. No further dispatch or complete workload/release acceptance is implied.
