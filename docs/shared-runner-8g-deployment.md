@@ -16,10 +16,10 @@ nominal extra RAM is headroom, not permission to raise the cap or skip the guard
 
 The size change is deployed from exact main `843ebab9ff20aad2ca8a85bbc73adda6b2d492f3`.
 Verified controller digest: `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`.
-The image source remains that revision; both runtime pins now use 95eff7b, actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
+The image source remains that revision; both runtime pins now use ae4ade9, actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
 completed ordinary memory guard/build/push/identity/automatic cleanup and fresh gate-off/no-op.
 [Checkoutservice run 51185433841](evidence/issue-3/51185433841-1/README.md) subsequently passed normal publication/identity/cleanup on the same shared runner configuration with fresh capacity.
-Retained aggregate is partial 7/11, complete=false. The checklist below records the
+Retained aggregate is partial 8/11, complete=false. The checklist below records the
 reviewed rollout/protocol; it does not authorize another cycle or imply deployment is pending.
 
 ## Configuration and downgrade audit
@@ -110,10 +110,10 @@ acceptance run followed this protocol and is now verified by the evidence above:
    bounded cleanup and explicitly record any orphan blocker; no manual deletion
    without separate scope. Report acceptance only after all checks actually pass.
 
-The retained frontend/adservice/cartservice/checkoutservice/currencyservice/emailservice/loadgenerator aggregate is partial 7/11. Any later
+The retained frontend/adservice/cartservice/checkoutservice/currencyservice/emailservice/loadgenerator/paymentservice aggregate is partial 8/11. Any later
 component result needs separate verified retention/aggregation. Issue #3 still owns all eleven
 publications; two-build concurrency remains a separate required v0.2.0 track.
 
 Earlier currencyservice acceptance and five-component coverage are recorded in [run 51363020753](evidence/issue-3/51363020753-1/README.md). One dispatch passed build/push, identity checks and automatic cleanup, followed by gate=false/Ready200/canonical no-op. At that cycle both pins used d714ce25396829447ce46ca6739741123e763bbd; controller digest stayed unchanged. Original source readiness probe was reused, not measured anew. Historical 4/11 snapshots above describe the earlier cycle; aggregate at that cycle was 5/11, complete=false. Previous handoff-fetch cause remains unknown and deliberate live Git failure-artifact acceptance remains pending. No further dispatch or complete workload/release acceptance is implied.
 
-Current loadgenerator [run 51499862106](evidence/issue-3/51499862106-1/README.md) passed one publication acceptance. Gate=false, Ready/health 200/traffic 100%, both pins 95eff7b, unchanged f23dcac controller digest and canonical Terraform no-op. Automatic runner/VM/disk/IP cleanup was verified; capacity/active runs/locks are absent. PAT and IAM/secrets are unchanged; no controller rebuild/publication or retry/redispatch. Current aggregate is **7/11, complete=false**. Four components, complete workload/runtime acceptance and release readiness remain pending. Issue #3 remains open for all eleven publications; Redis stays external and bounded two-build concurrency remains separate mandatory v0.2.0 work. This is image publication acceptance, not execution of Locust or acceptance of workload load/performance. Earlier Git failure causes remain unknown; deliberate live failure-artifact acceptance is pending.
+Current paymentservice [run 51611451442](evidence/issue-3/51611451442-1/README.md) passed one publication acceptance. Gate=false, Ready/health 200/traffic 100%, both pins ae4ade9, unchanged f23dcac controller digest and canonical Terraform no-op. Automatic runner/VM/disk/IP cleanup was verified; capacity/active runs/locks are absent. PAT and IAM/secrets are unchanged; no controller rebuild/publication or retry/redispatch. Current aggregate is **8/11, complete=false**. Three components, complete workload/runtime acceptance and release readiness remain pending. Issue #3 remains open for all eleven publications; Redis stays external and bounded two-build concurrency remains separate mandatory v0.2.0 work. This is image publication acceptance; full workload/runtime or performance acceptance is not claimed. Earlier Git failure causes remain unknown; deliberate live failure-artifact acceptance is pending.

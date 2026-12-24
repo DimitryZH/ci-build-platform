@@ -1,7 +1,7 @@
 {
   "evidenceVersion": 3,
   "issue": "https://github.com/DimitryZH/ci-build-platform/issues/3",
-  "scope": "partial frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator publication set; 7/11, complete=false",
+  "scope": "partial frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice publication set; 8/11, complete=false",
   "profiles": [
     "trail-supply-v1.0.0-frontend",
     "trail-supply-v1.0.0-components"
@@ -15,8 +15,8 @@
     "summary": "partial-frontend-adservice/status.json",
     "version": 2,
     "kind": "publication-set",
-    "publicationSetId": "trail-supply-1.0.0-set-sha256-7a9efcf7d2eb874b34f4c0f6ee90d390c224c22b2f3b5ee722865375681de491",
-    "sha256": "1bb42ffb862fc2eaf316fedf945ae3bdf31a2872d06d8777b1cbfa7ea13c5dee",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-cc93856b7241845386a8d59bfdd4a5b8316f2d4365bf0051dd9e5771382c9c0e",
+    "sha256": "65c777ade428bdd6e4df000dbef51a4574157fcf427b887469238cd747dfa85f",
     "status": "partial",
     "complete": false,
     "publishedComponents": [
@@ -26,20 +26,20 @@
       "currencyservice",
       "emailservice",
       "frontend",
-      "loadgenerator"
+      "loadgenerator",
+      "paymentservice"
     ],
-    "publishedComponentCount": 7,
+    "publishedComponentCount": 8,
     "expectedComponentCount": 11,
     "missingComponents": [
-      "paymentservice",
       "productcatalogservice",
       "recommendationservice",
       "shippingservice"
     ]
   },
   "runtimeGate": false,
-  "latestRuntimeObservation": "51499862106-1/status.json",
-  "lastLiveAttempt": "51499862106-1/status.json",
+  "latestRuntimeObservation": "51611451442-1/status.json",
+  "lastLiveAttempt": "51611451442-1/status.json",
   "successfulFrontendCycles": [
     "50408381980-1/status.json",
     "50694286565-1/status.json"
@@ -53,14 +53,15 @@
     "51185433841-1/publication-index.json",
     "51363020753-1/publication-index.json",
     "51436501366-1/publication-index.json",
-    "51499862106-1/publication-index.json"
+    "51499862106-1/publication-index.json",
+    "51611451442-1/publication-index.json"
   ],
   "historicalFailure": "50676310478-1/status.json",
   "gitFailureDiagnosticLiveAcceptance": "pending; failure branch not exercised by successful cycles",
   "completeElevenComponentPublication": "pending",
   "allComponentExtension": {
     "implementation": "owner-merged PR #12, controller deployed; PR #13 identity correction owner-merged and exercised by adservice live acceptance",
-    "controllerDeployment": "Verified unchanged f23dcac controller image; workflow pins 95eff7b; shared e2-standard-2; gate=false",
+    "controllerDeployment": "Verified unchanged f23dcac controller image; workflow pins ae4ade9; shared e2-standard-2; gate=false",
     "membershipSource": "pinned AML contract/planner and verified canonical full plan; no second executable input inventory",
     "selection": "reviewed explicit contract IDs; sequential singleton execution",
     "versions": {
@@ -79,9 +80,10 @@
       "currencyservice",
       "emailservice",
       "frontend",
-      "loadgenerator"
+      "loadgenerator",
+      "paymentservice"
     ],
-    "actualPublishedComponentCount": 7,
+    "actualPublishedComponentCount": 8,
     "expectedComponentCount": 11,
     "completeElevenComponentPublication": "pending"
   },
@@ -165,11 +167,11 @@
     }
   },
   "sanitizedEvidenceValidation": {
-    "successfulCyclesRetained": 8,
-    "artifactArchivesVerified": 16,
+    "successfulCyclesRetained": 9,
+    "artifactArchivesVerified": 18,
     "retainedHashesAndIndexAssociations": true,
     "allIndexesPartial": true,
-    "aggregatePublishedComponentCount": 7,
+    "aggregatePublishedComponentCount": 8,
     "expectedComponentCount": 11,
     "allFinalGatesFalse": true,
     "perComponentOriginalProducingReferences": true,
@@ -185,11 +187,11 @@
     "inputOrderIndependent": true,
     "requireCompleteRejectsPartial": true,
     "duplicateInputRejected": true,
-    "selectedInputArchiveHashesRechecked": 14,
+    "selectedInputArchiveHashesRechecked": 16,
     "context": "Evidence-only change; full implementation suite not rerun."
   },
   "limitations": [
-    "Frontend 50694286565, adservice 50847413260, cartservice 51155762016 checkoutservice 51185433841, currencyservice 51363020753, emailservice 51436501366 and loadgenerator 51499862106 cover seven distinct components; all-eleven publication remains pending.",
+    "Frontend 50694286565, adservice 50847413260, cartservice 51155762016 checkoutservice 51185433841, currencyservice 51363020753, emailservice 51436501366, loadgenerator 51499862106 and paymentservice 51611451442 cover eight distinct components; all-eleven publication remains pending.",
     "Two frontend successes still represent one component; 50408381980 is retained historically and not duplicated in this aggregate.",
     "Run 50676310478 failed before capacity; exact Git cause remains unknown; success does not exercise failure diagnostics.",
     "Complete workload/runtime acceptance, approved release and v0.2.0 readiness are not claimed.",
@@ -199,12 +201,12 @@
     "Earlier currencyservice 51351065610 handoff-fetch cause remains unknown; success does not exercise Git failure-artifact branch."
   ],
   "currentReadOnlyRuntimeCheck": {
-    "observedAt": "2026-12-24T03:29:16.679659+00:00",
+    "observedAt": "2026-12-24T15:14:36.138357+00:00",
     "gate": false,
     "ready": true,
     "health": 200,
     "controller_digest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
-    "both_workflow_pins": "95eff7ba0265a412cf7638497c93fb11d1bba0f1",
+    "both_workflow_pins": "ae4ade9e12e164281afe2388c1412b5ceaa54b84",
     "locks_absent": true,
     "capacityCount": 0,
     "activeRunCount": 0,
@@ -214,5 +216,6 @@
   "successfulCheckoutserviceAcceptance": "51185433841-1/status.json",
   "successfulCurrencyserviceAcceptance": "51363020753-1/status.json",
   "successfulEmailserviceAcceptance": "51436501366-1/status.json",
-  "successfulLoadgeneratorAcceptance": "51499862106-1/status.json"
+  "successfulLoadgeneratorAcceptance": "51499862106-1/status.json",
+  "successfulPaymentserviceAcceptance": "51611451442-1/status.json"
 }
