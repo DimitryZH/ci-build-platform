@@ -40,6 +40,22 @@ def category(stderr):
     return 'unclassified'
 
 
+def stderr_prefixes(stderr):
+    """Return only fixed ASCII line-prefix labels from bounded original windows."""
+    if type(stderr) is not bytes:
+        return None
+    windows = ((0, stderr),) if len(stderr) <= 2 * _WINDOW else (
+        (0, stderr[:_WINDOW]), (len(stderr) - _WINDOW, stderr[-_WINDOW:]))
+    found = set()
+    for offset, chunk in windows:
+        for match in re.finditer(rb'(?:^|\n)(fatal|error|remote):', chunk):
+            # The tail window's first byte is not necessarily a real line start.
+            if match.start() == 0 and offset and stderr[offset - 1] != 10:
+                continue
+            found.add(match.group(1).decode('ascii'))
+    return sorted(found)
+
+
 def capture_details(stdout, stderr):
     """Only measured byte lengths; unavailable or non-byte output stays unknown."""
     stdout_bytes = len(stdout) if type(stdout) is bytes else None
@@ -49,11 +65,13 @@ def capture_details(stdout, stderr):
 
 
 class GitError(ValueError):
-    def __init__(self, stage, exit_code, reason, *, stdout=_UNSET, stderr=_UNSET):
+    def __init__(self, stage, exit_code, reason, *, stdout=_UNSET, stderr=_UNSET, include_prefixes=False):
         self.details = dict(stage=stage, exitCode=exit_code, category=reason)
         # Existing three-argument callers keep their original v1 details/message.
         if stdout is not _UNSET or stderr is not _UNSET:
             self.details.update(capture_details(stdout, stderr))
+        if include_prefixes:
+            self.details.update(diagnosticVersion=3, stderrPrefixes=stderr_prefixes(stderr))
         super().__init__(f'Git operation failed: stage={stage}, exitCode={exit_code}, category={reason}')
 
 
@@ -65,9 +83,10 @@ def operation(stage):
         yield
     except subprocess.CalledProcessError as error:
         raise GitError(stage, error.returncode, category(error.stderr),
-                       stdout=error.stdout, stderr=error.stderr) from None
+                       stdout=error.stdout, stderr=error.stderr,
+                       include_prefixes=True) from None
     except OSError:
-        raise GitError(stage, None, 'process-unavailable', stdout=None, stderr=None) from None
+        raise GitError(stage, None, 'process-unavailable', stdout=None, stderr=None, include_prefixes=True) from None
 
 
 def run(command, cwd=None, input=None, stage='git'):
