@@ -21,7 +21,7 @@ The accepted frontend [Trail Supply profile](docs/trail-supply-builds.md) adds a
 separately pinned manual execution path. It verifies the selected source release,
 build inputs and Docker Hub publication identity. Its controller workflow pin is
 empty by default. Two frontend publication cycles and automatic cleanup are
-verified; the retained frontend+adservice+cartservice+checkoutservice+currencyservice+emailservice aggregate is partial 6/11, complete=false. See the
+verified; the retained frontend+adservice+cartservice+checkoutservice+currencyservice+emailservice+loadgenerator aggregate is partial 7/11, complete=false. See the
 [sanitized evidence](docs/evidence/issue-3/README.md). The
 [all-component selection/aggregation extension](docs/trail-supply-publication.md)
 supports reviewed component publications; remaining components require separate acceptance.

@@ -26,6 +26,11 @@
       "sha256": "afe998191e8d26d089c576cb4f4b33622d67e2662e940f704291ec1ed4d749fd"
     },
     {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/publication-index.json",
+      "producerOutcome": "success",
+      "sha256": "d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0"
+    },
+    {
       "path": "bundles/dd52e8c26656ccec6c475112110e5fd8b2ad76e2c735d67b11b7c3e7a8303282/publication-index.json",
       "producerOutcome": "success",
       "sha256": "dd52e8c26656ccec6c475112110e5fd8b2ad76e2c735d67b11b7c3e7a8303282"
@@ -54,7 +59,6 @@
   "handoffRevision": "b9f7f5ca943de284cc751441586aa8fb3a47fc99",
   "indexKind": "publication-set",
   "missingComponents": [
-    "loadgenerator",
     "paymentservice",
     "productcatalogservice",
     "recommendationservice",
@@ -62,7 +66,7 @@
   ],
   "platform": "linux/amd64",
   "publicationIndexVersion": 2,
-  "publicationSetId": "trail-supply-1.0.0-set-sha256-644becf31c4387833bb0386fcdcd4cd3ac304fde5dcda7875af91bad7f99fead",
+  "publicationSetId": "trail-supply-1.0.0-set-sha256-7a9efcf7d2eb874b34f4c0f6ee90d390c224c22b2f3b5ee722865375681de491",
   "publicationSetIdentity": {
     "contractSha256": "f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
     "destinationPrefix": "docker.io/dmitryzhuravlev/trail-supply-",
@@ -96,6 +100,10 @@
       {
         "componentId": "frontend",
         "sha256": "599f24ef60ecf835677684098fdcf467bcce58cd7eb47653302c6257de1b95ea"
+      },
+      {
+        "componentId": "loadgenerator",
+        "sha256": "f078ca8e6a68754daea28e8165b81587b185e0fe0d53a58f4e87af2a709609fe"
       }
     ],
     "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
@@ -109,7 +117,8 @@
     "checkoutservice",
     "currencyservice",
     "emailservice",
-    "frontend"
+    "frontend",
+    "loadgenerator"
   ],
   "releaseRecord": {
     "path": "source-release.json",
@@ -370,6 +379,49 @@
         "sha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9"
       },
       "sha256": "599f24ef60ecf835677684098fdcf467bcce58cd7eb47653302c6257de1b95ea",
+      "sourceRepository": "https://github.com/DimitryZH/application-modernization-lab",
+      "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+      "workloadPath": "workloads/trail-supply"
+    },
+    {
+      "build": {
+        "attempt": 1,
+        "repository": "DimitryZH/ci-build-platform",
+        "runId": 51499862106,
+        "toolingRevision": "95eff7ba0265a412cf7638497c93fb11d1bba0f1",
+        "url": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51499862106",
+        "workflowRef": "DimitryZH/ci-build-platform/.github/workflows/trail-supply.yml@refs/heads/main",
+        "workflowRevision": "95eff7ba0265a412cf7638497c93fb11d1bba0f1"
+      },
+      "componentId": "loadgenerator",
+      "image": {
+        "configDigest": "sha256:ba9b8bcaa412e053efa2c723ac66997e90a3abe1efb9bc3fd4e6838654af96b4",
+        "indexDigest": null,
+        "localImageId": "sha256:d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972",
+        "manifestDigest": "sha256:d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972",
+        "pulledImageId": "sha256:d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972",
+        "repository": "docker.io/dmitryzhuravlev/trail-supply-loadgenerator",
+        "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51499862106a1-b51499862106a1"
+      },
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/loadgenerator.result.json",
+      "platform": "linux/amd64",
+      "profile": "trail-supply-v1.0.0-components",
+      "profileSha256": "f75d68e62231aa57ba7b5c11d5f8d43be5eb007cda16420455267df305fc5ae2",
+      "registryManifestRetained": true,
+      "request": {
+        "attempt": 1,
+        "repository": "DimitryZH/ci-build-platform",
+        "runId": 51499862106,
+        "toolingRevision": "95eff7ba0265a412cf7638497c93fb11d1bba0f1",
+        "url": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51499862106",
+        "workflowRef": "DimitryZH/ci-build-platform/.github/workflows/trail-supply.yml@refs/heads/main",
+        "workflowRevision": "95eff7ba0265a412cf7638497c93fb11d1bba0f1"
+      },
+      "selectionPlan": {
+        "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/plan.json",
+        "sha256": "b8148e949975ede4405a7cb07bee59086b9a0bf807212994326396753c69b8a3"
+      },
+      "sha256": "f078ca8e6a68754daea28e8165b81587b185e0fe0d53a58f4e87af2a709609fe",
       "sourceRepository": "https://github.com/DimitryZH/application-modernization-lab",
       "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
       "workloadPath": "workloads/trail-supply"

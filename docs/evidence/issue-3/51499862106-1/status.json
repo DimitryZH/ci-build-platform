@@ -1,0 +1,166 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51499862106,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51499862106",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "95eff7ba0265a412cf7638497c93fb11d1bba0f1",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "loadgenerator-publication-verified",
+  "image": {
+    "configDigest": "sha256:ba9b8bcaa412e053efa2c723ac66997e90a3abe1efb9bc3fd4e6838654af96b4",
+    "indexDigest": null,
+    "localImageId": "sha256:d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972",
+    "manifestDigest": "sha256:d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972",
+    "pulledImageId": "sha256:d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-loadgenerator",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51499862106a1-b51499862106a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-dd4a065939563659c37a542f8b8943ebcc5d8e9d7680a8a460889dcc8a78206d",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "loadgenerator"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17733585420,
+      "name": "trail-supply-evidence-51499862106-1",
+      "digest": "sha256:7d121b412ced6d13d613dd39d6acb2a35e679514afc8915fdf6d629007428a2d",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17733337436,
+      "name": "trail-supply-request-51499862106-1",
+      "digest": "sha256:b75ba42f3d9d3e3d14d6687745f21460720021329ea201a2d0aea466b7f393b9",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "1210a204e8bcb4d12c67f8e73b89a411e7be9f6483e00afc3aef8fed361b4389"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "ee3eef1ec78d69877722a4b41a00f40b91db578fd75eb142643bfa73e8d364ed"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "loadgenerator.export-config.json",
+      "sha256": "ba9b8bcaa412e053efa2c723ac66997e90a3abe1efb9bc3fd4e6838654af96b4"
+    },
+    {
+      "path": "loadgenerator.export-manifest.json",
+      "sha256": "d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972"
+    },
+    {
+      "path": "loadgenerator.registry-manifest.json",
+      "sha256": "d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972"
+    },
+    {
+      "path": "loadgenerator.result.json",
+      "sha256": "f078ca8e6a68754daea28e8165b81587b185e0fe0d53a58f4e87af2a709609fe"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "b8148e949975ede4405a7cb07bee59086b9a0bf807212994326396753c69b8a3"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "645550bd419527149f9b837398909b9e71a9125a47c272c2908776ff829c9ed9"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:ba9b8bcaa412e053efa2c723ac66997e90a3abe1efb9bc3fd4e6838654af96b4",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "1243669785749827289",
+    "diskId": "6186019254622564057",
+    "runnerId": 35,
+    "vmCreatedAt": "2026-12-23T19:23:34.353-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "95eff7ba0265a412cf7638497c93fb11d1bba0f1",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-24T03:28:39.122514+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original loadgenerator dispatch covers one component; aggregate coverage is documented separately.",
+    "Local probe counters are not live E2 guest/free-disk/pd-standard measurements or a future headroom guarantee.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "resourceReadiness": {
+    "path": "benchmark-readiness.json",
+    "sha256": "1210a204e8bcb4d12c67f8e73b89a411e7be9f6483e00afc3aef8fed361b4389",
+    "localProbePassed": true,
+    "nominalSharedRunnerGiB": 8,
+    "normalProducerUnchanged": true,
+    "newRuntimeMemoryGuard": false,
+    "liveGuestMemoryCountersCollected": false,
+    "note": "Existing cartservice-only memory budget does not apply to loadgenerator; no policy/guard change."
+  },
+  "repositoryPrerequisite": {
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-loadgenerator",
+    "public": true,
+    "createdDuringPreviousAuthorizedPreparation": false,
+    "repositoryCreatedInThisCycle": true,
+    "existingPatPullPushVerified": true,
+    "patOrSecretsChanged": false
+  }
+}

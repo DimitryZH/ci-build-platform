@@ -2,7 +2,7 @@
   "evidenceVersion": 3,
   "status": "partial",
   "complete": false,
-  "publishedComponentCount": 6,
+  "publishedComponentCount": 7,
   "expectedComponentCount": 11,
   "publishedComponents": [
     "adservice",
@@ -10,10 +10,10 @@
     "checkoutservice",
     "currencyservice",
     "emailservice",
-    "frontend"
+    "frontend",
+    "loadgenerator"
   ],
   "missingComponents": [
-    "loadgenerator",
     "paymentservice",
     "productcatalogservice",
     "recommendationservice",
@@ -23,8 +23,8 @@
     "path": "publication-index.json",
     "version": 2,
     "kind": "publication-set",
-    "sha256": "9b57b0215084aae5532eadf65a6b473883075c3de8d025259449beaeac26b7bf",
-    "publicationSetId": "trail-supply-1.0.0-set-sha256-644becf31c4387833bb0386fcdcd4cd3ac304fde5dcda7875af91bad7f99fead"
+    "sha256": "1bb42ffb862fc2eaf316fedf945ae3bdf31a2872d06d8777b1cbfa7ea13c5dee",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-7a9efcf7d2eb874b34f4c0f6ee90d390c224c22b2f3b5ee722865375681de491"
   },
   "producingRuns": [
     {
@@ -116,10 +116,25 @@
         "path": "bundles/71aeaf03cd3fd3d04c41f85697831e15e1834bb67a2bb2338033723d159544fe/plan.json",
         "sha256": "165644838ed03c04c4d1fe743a2413d1f7e4db49bd986c0e2103a7c190b0b5b9"
       }
+    },
+    {
+      "componentId": "loadgenerator",
+      "runId": 51499862106,
+      "attempt": 1,
+      "toolingRevision": "95eff7ba0265a412cf7638497c93fb11d1bba0f1",
+      "workflowRevision": "95eff7ba0265a412cf7638497c93fb11d1bba0f1",
+      "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51499862106",
+      "manifestDigest": "sha256:d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972",
+      "resultPath": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/loadgenerator.result.json",
+      "resultSha256": "f078ca8e6a68754daea28e8165b81587b185e0fe0d53a58f4e87af2a709609fe",
+      "selectionPlan": {
+        "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/plan.json",
+        "sha256": "b8148e949975ede4405a7cb07bee59086b9a0bf807212994326396753c69b8a3"
+      }
     }
   ],
   "commonBuildRun": null,
-  "assembly": "Offline assembly of original frontend 50694286565, adservice 50847413260, cartservice 51155762016 checkoutservice 51185433841, currencyservice 51363020753 and emailservice 51436501366 dispatch bundles; not a common build run or new publication.",
+  "assembly": "Offline assembly of original frontend 50694286565, adservice 50847413260, cartservice 51155762016 checkoutservice 51185433841, currencyservice 51363020753, emailservice 51436501366 and loadgenerator 51499862106 dispatch bundles; not a common build run or new publication.",
   "retainedFiles": [
     {
       "path": "bundles/39db135aaab63732cc6f521c1a721f4b706dd442be714aa7847e8cc7623603db/adservice.export-config.json",
@@ -282,6 +297,38 @@
       "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
     },
     {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/loadgenerator.export-config.json",
+      "sha256": "ba9b8bcaa412e053efa2c723ac66997e90a3abe1efb9bc3fd4e6838654af96b4"
+    },
+    {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/loadgenerator.export-manifest.json",
+      "sha256": "d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972"
+    },
+    {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/loadgenerator.registry-manifest.json",
+      "sha256": "d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972"
+    },
+    {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/loadgenerator.result.json",
+      "sha256": "f078ca8e6a68754daea28e8165b81587b185e0fe0d53a58f4e87af2a709609fe"
+    },
+    {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/plan.json",
+      "sha256": "b8148e949975ede4405a7cb07bee59086b9a0bf807212994326396753c69b8a3"
+    },
+    {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/publication-index.json",
+      "sha256": "d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0"
+    },
+    {
+      "path": "bundles/d58bcbd1b7a5f0efc78c582e8d01def2b53141d87d572fe8ec3165c288010da0/source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    },
+    {
       "path": "bundles/dd52e8c26656ccec6c475112110e5fd8b2ad76e2c735d67b11b7c3e7a8303282/currencyservice.export-config.json",
       "sha256": "783d64b6cbabd020b3ef7bf2161703a358d12bed41f61cce304621bf7ad9c808"
     },
@@ -319,11 +366,11 @@
     },
     {
       "path": "publication-index.json",
-      "sha256": "9b57b0215084aae5532eadf65a6b473883075c3de8d025259449beaeac26b7bf"
+      "sha256": "1bb42ffb862fc2eaf316fedf945ae3bdf31a2872d06d8777b1cbfa7ea13c5dee"
     },
     {
       "path": "registry-revalidation.json",
-      "sha256": "445c1f9c3c77a8c17cf050f9142c7f32955c26ae8f6b08d678709de83ce54020"
+      "sha256": "e6e1bd27417ce8a621f66e7f1d2ed47afea9f45e123f8463a7139ed2098e6f6a"
     },
     {
       "path": "source-release.json",
@@ -333,7 +380,7 @@
   "allInputFinalGatesFalse": true,
   "registryReadOnlyRevalidation": "raw tag/digest manifest and config bytes match retained originals",
   "limitations": [
-    "Five components are missing; complete=false is required.",
+    "Four components are missing; complete=false is required.",
     "This is neither an approved release nor signed provenance.",
     "No new live run, image publication or resource operation occurred during aggregation."
   ],
@@ -347,11 +394,11 @@
     "credentialAndHostPathScan": "passed"
   },
   "previousPublicationSet": {
-    "publicationSetId": "trail-supply-1.0.0-set-sha256-f644c52f2efc56e73d990a8135f2707b193e2e10d77d1ebc2c586499c48b05b7",
-    "indexSha256": "41494ff95c5222f2abff1a8c0bb60247fd56df1fedf4c7ac6229a96d68df8dbb",
-    "gitRevision": "d6340e1918ac21226cc9d96c6d665b76266cb42d",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-644becf31c4387833bb0386fcdcd4cd3ac304fde5dcda7875af91bad7f99fead",
+    "indexSha256": "9b57b0215084aae5532eadf65a6b473883075c3de8d025259449beaeac26b7bf",
+    "gitRevision": "95eff7ba0265a412cf7638497c93fb11d1bba0f1",
     "path": "docs/evidence/issue-3/partial-frontend-adservice/publication-index.json",
-    "note": "Historical 5/11 set retained in Git; stable aggregate path preserved."
+    "note": "Historical 6/11 set retained in Git; stable aggregate path preserved."
   },
   "previousPublicationSets": [
     {
@@ -374,6 +421,13 @@
       "gitRevision": "d714ce25396829447ce46ca6739741123e763bbd",
       "path": "docs/evidence/issue-3/partial-frontend-adservice/publication-index.json",
       "note": "Historical 4/11 set retained in Git; stable aggregate path preserved."
+    },
+    {
+      "publicationSetId": "trail-supply-1.0.0-set-sha256-f644c52f2efc56e73d990a8135f2707b193e2e10d77d1ebc2c586499c48b05b7",
+      "indexSha256": "41494ff95c5222f2abff1a8c0bb60247fd56df1fedf4c7ac6229a96d68df8dbb",
+      "gitRevision": "d6340e1918ac21226cc9d96c6d665b76266cb42d",
+      "path": "docs/evidence/issue-3/partial-frontend-adservice/publication-index.json",
+      "note": "Historical 5/11 set retained in Git; stable aggregate path preserved."
     }
   ]
 }
