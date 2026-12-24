@@ -1,0 +1,166 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51611451442,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51611451442",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "ae4ade9e12e164281afe2388c1412b5ceaa54b84",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "paymentservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:e65527f2f86045978072ba3f2a60550a1eeaf534c1a3221c25bab73061d49b92",
+    "indexDigest": null,
+    "localImageId": "sha256:7c8b533a5f406a6e2ab3b7d8c3e3ec076d4f2838734621d0d7e1ffc822a58c25",
+    "manifestDigest": "sha256:7c8b533a5f406a6e2ab3b7d8c3e3ec076d4f2838734621d0d7e1ffc822a58c25",
+    "pulledImageId": "sha256:7c8b533a5f406a6e2ab3b7d8c3e3ec076d4f2838734621d0d7e1ffc822a58c25",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-paymentservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51611451442a1-b51611451442a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-6381fee369c6da1095aeea78bcd9c9f136edc612e8d3897df0604a485d671131",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "paymentservice"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17778696384,
+      "name": "trail-supply-evidence-51611451442-1",
+      "digest": "sha256:684a455688fadee86950e1280a6f9b9fd51e3cb6c672c214e5e430f8af346936",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17778682587,
+      "name": "trail-supply-request-51611451442-1",
+      "digest": "sha256:6edeae4c52732070c419adc91a129f9649562b34041d5f6725cf7eb5a3ea3337",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "fe5949cdf23d51f3edb21065b3ae7916475b1a019004e6cf3a9b35a5a53b527d"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "29cf2ec645becfb89f81e844d325c2a3d8fc6bfa7f9414842ca12846c1683ee7"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "paymentservice.export-config.json",
+      "sha256": "e65527f2f86045978072ba3f2a60550a1eeaf534c1a3221c25bab73061d49b92"
+    },
+    {
+      "path": "paymentservice.export-manifest.json",
+      "sha256": "7c8b533a5f406a6e2ab3b7d8c3e3ec076d4f2838734621d0d7e1ffc822a58c25"
+    },
+    {
+      "path": "paymentservice.registry-manifest.json",
+      "sha256": "7c8b533a5f406a6e2ab3b7d8c3e3ec076d4f2838734621d0d7e1ffc822a58c25"
+    },
+    {
+      "path": "paymentservice.result.json",
+      "sha256": "b864f847d052266e80bf1b05af08206987535f92deac8eb1f62057943d44edfe"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "fe86697f5e1d85e68869c08e26adeaae857ff91723134ffea233fff48c4f0ae8"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "4997e6d0016922569b176369262edb4b536355e248883d538d61293cd4aed718"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "403e17b3923f37aca94df424a285e5f9d17f7b10d450f2c5ac681f44e0f0ebec"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:e65527f2f86045978072ba3f2a60550a1eeaf534c1a3221c25bab73061d49b92",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "1342769395826461584",
+    "diskId": "6820898940905360272",
+    "runnerId": 36,
+    "vmCreatedAt": "2026-12-24T07:08:48.072-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "ae4ade9e12e164281afe2388c1412b5ceaa54b84",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-24T15:14:00.361651+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original paymentservice dispatch covers one component; aggregate coverage is documented separately.",
+    "Local probe counters are not live E2 guest/free-disk/pd-standard measurements or a future headroom guarantee.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "resourceReadiness": {
+    "path": "benchmark-readiness.json",
+    "sha256": "fe5949cdf23d51f3edb21065b3ae7916475b1a019004e6cf3a9b35a5a53b527d",
+    "localProbePassed": true,
+    "nominalSharedRunnerGiB": 8,
+    "normalProducerUnchanged": true,
+    "newRuntimeMemoryGuard": false,
+    "liveGuestMemoryCountersCollected": false,
+    "note": "Existing cartservice-only memory budget does not apply to paymentservice; no policy/guard change."
+  },
+  "repositoryPrerequisite": {
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-paymentservice",
+    "public": true,
+    "createdDuringPreviousAuthorizedPreparation": false,
+    "repositoryCreatedInThisCycle": true,
+    "existingPatPullPushVerified": true,
+    "patOrSecretsChanged": false
+  }
+}
