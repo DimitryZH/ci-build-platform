@@ -334,6 +334,19 @@ class GitPrefixV3Tests(unittest.TestCase):
         self.assertEqual(diag.stderr_prefixes(b'x' * 8192 + b'\n' + tail), ['fatal'])
         self.assertEqual(diag.stderr_prefixes(b'x' * 20000 + b'\nfatal: private'), ['fatal'])
 
+    def test_tail_window_leading_lf_establishes_label_boundary(self):
+        for label in (b'fatal', b'error', b'remote'):
+            with self.subTest(label=label):
+                head = b'\n' + label + b': private'
+                tail = head + b'x' * (8192 - len(head))
+                raw = b'x' * 8193 + tail
+                self.assertEqual(raw[-8192], 10)
+                self.assertNotEqual(raw[-8193], 10)
+                self.assertEqual(diag.stderr_prefixes(raw), [label.decode('ascii')])
+                # A label at the window edge without an original LF stays invalid.
+                false_tail = label + b':' + b'x' * (8191 - len(label))
+                self.assertEqual(diag.stderr_prefixes(b'x' * 8193 + false_tail), [])
+
     def test_full_capture_boundary_and_omitted_middle(self):
         for size in (16384, 16385):
             raw = b'x' * 8189 + b'\nfatal: private\n'

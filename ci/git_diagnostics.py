@@ -49,8 +49,9 @@ def stderr_prefixes(stderr):
     found = set()
     for offset, chunk in windows:
         for match in re.finditer(rb'(?:^|\n)(fatal|error|remote):', chunk):
-            # The tail window's first byte is not necessarily a real line start.
-            if match.start() == 0 and offset and stderr[offset - 1] != 10:
+            # Check the original boundary before the label, not before its LF.
+            label_start = offset + match.start(1)
+            if label_start and stderr[label_start - 1] != 10:
                 continue
             found.add(match.group(1).decode('ascii'))
     return sorted(found)
