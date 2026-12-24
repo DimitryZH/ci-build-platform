@@ -1,0 +1,166 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51627639775,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51627639775",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "7f27115cea4ba3ee8586289b9554a622ab526183",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "productcatalogservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:c5bf2a98dee5dfda5d80d7f1e8d59852e88e6a4e9be808289462a33f039bf8f1",
+    "indexDigest": null,
+    "localImageId": "sha256:a83115675bfb956c80beb99168ed96534700ea5946e6fc0971ece5abcbc24563",
+    "manifestDigest": "sha256:a83115675bfb956c80beb99168ed96534700ea5946e6fc0971ece5abcbc24563",
+    "pulledImageId": "sha256:a83115675bfb956c80beb99168ed96534700ea5946e6fc0971ece5abcbc24563",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-productcatalogservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51627639775a1-b51627639775a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-696d8044fdcffeae59fecb7a248ad1cab48bdba6b9462ab905d5ad5bd7e99f04",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "productcatalogservice"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17785437202,
+      "name": "trail-supply-evidence-51627639775-1",
+      "digest": "sha256:ca2c4f6d332b3f559623b987b729f0b1906629093c4770c06e343d3e2c39af13",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17784412945,
+      "name": "trail-supply-request-51627639775-1",
+      "digest": "sha256:b36c238efb9668fbc5480c2bbeec5278fa7a0caa22f86006d51bc972d5a3ab4a",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "7641861731dc24869f4862148f4482b9647f879e3c2ae4c630d91605579a6d93"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "9f180db120dc2198ef78f16a8ffdad0014a9d930e7a3cf1be10a1765fd798db0"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "0e18422960001b87edf78565c8ade067ef0eeb20eec66c3507cbb16a3b4d495f"
+    },
+    {
+      "path": "productcatalogservice.export-config.json",
+      "sha256": "c5bf2a98dee5dfda5d80d7f1e8d59852e88e6a4e9be808289462a33f039bf8f1"
+    },
+    {
+      "path": "productcatalogservice.export-manifest.json",
+      "sha256": "a83115675bfb956c80beb99168ed96534700ea5946e6fc0971ece5abcbc24563"
+    },
+    {
+      "path": "productcatalogservice.registry-manifest.json",
+      "sha256": "a83115675bfb956c80beb99168ed96534700ea5946e6fc0971ece5abcbc24563"
+    },
+    {
+      "path": "productcatalogservice.result.json",
+      "sha256": "317aef38ea0e7dc163a7c2a61c63bc2821b71a10e2da61939e0a6f49ce33be3a"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "7aa7ae2a26ca01a500227bdae98c4bd39463f4c8ec476b8f0d85b9b3242d1f70"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "8374e2aa98ad1abf1317440be62d8696762346522ebec5af4aa4d207dbcc2fd6"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:c5bf2a98dee5dfda5d80d7f1e8d59852e88e6a4e9be808289462a33f039bf8f1",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "3788587760038769367",
+    "diskId": "2137727637127230167",
+    "runnerId": 37,
+    "vmCreatedAt": "2026-12-24T08:45:44.624-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "7f27115cea4ba3ee8586289b9554a622ab526183",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-24T16:53:59.046502+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original productcatalogservice dispatch covers one component; aggregate coverage is documented separately.",
+    "Local probe counters are not live E2 guest/free-disk/pd-standard measurements or a future headroom guarantee.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "resourceReadiness": {
+    "path": "benchmark-readiness.json",
+    "sha256": "7641861731dc24869f4862148f4482b9647f879e3c2ae4c630d91605579a6d93",
+    "localProbePassed": true,
+    "nominalSharedRunnerGiB": 8,
+    "normalProducerUnchanged": true,
+    "newRuntimeMemoryGuard": false,
+    "liveGuestMemoryCountersCollected": false,
+    "note": "Existing cartservice-only memory budget does not apply to productcatalogservice; no policy/guard change."
+  },
+  "repositoryPrerequisite": {
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-productcatalogservice",
+    "public": true,
+    "createdDuringPreviousAuthorizedPreparation": false,
+    "repositoryCreatedInThisCycle": true,
+    "existingPatPullPushVerified": true,
+    "patOrSecretsChanged": false
+  }
+}

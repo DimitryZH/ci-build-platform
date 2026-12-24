@@ -163,8 +163,8 @@ Cartservice was retained at partial 3/11; checkoutservice is now verified and
 aggregated as the fourth distinct component: partial 4/11, complete=false. No automatic per-run resizing is introduced.
 
 Issue #3 owns frontend followed by all eleven source components. Actual retained
-[frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
-is **partial 8/11, complete=false**. Frontend's two cycles still cover one component.
+[frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice + productcatalogservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
+is **partial 9/11, complete=false**. Frontend's two cycles still cover one component.
 Bounded two-build concurrency remains separate mandatory v0.2.0 work.
 
 ## Authoritative membership and destinations
@@ -250,11 +250,11 @@ The deployed controller already contains both profiles. The measurement mode alo
 update: no new source/capacity privilege or HTTP wire
 field is introduced. Its pinned workflow implements the stricter measurement
 path; controller HTTP payload remains exact wire v2. Both runtime approvals now
-use ae4ade9 with gate=false. The shared 8 GiB runner rollout required a new
+use 7f27115 with gate=false. The shared 8 GiB runner rollout required a new
 controller image because it embeds runner Terraform; that verified image is
 deployed at digest f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf.
-Adservice, cartservice, checkoutservice, currencyservice, emailservice, loadgenerator and paymentservice passed components-profile publication
-cycles; the remaining three components still require separate acceptance. See the
+Adservice, cartservice, checkoutservice, currencyservice, emailservice, loadgenerator, paymentservice and productcatalogservice passed components-profile publication
+cycles; the remaining two components still require separate acceptance. See the
 [completed rollout and protocol](shared-runner-8g-deployment.md).
 
 ## Metadata compatibility and identity
@@ -398,4 +398,4 @@ provenance; no downstream implementation is performed here.
 
 Earlier currencyservice acceptance and five-component coverage are recorded in [run 51363020753](evidence/issue-3/51363020753-1/README.md). One dispatch passed build/push, identity checks and automatic cleanup, followed by gate=false/Ready200/canonical no-op. At that cycle both pins used d714ce25396829447ce46ca6739741123e763bbd; controller digest stayed unchanged. Original source readiness probe was reused, not measured anew. Historical 4/11 snapshots above describe the earlier cycle; aggregate at that cycle was 5/11, complete=false. Previous handoff-fetch cause remains unknown and deliberate live Git failure-artifact acceptance remains pending. No further dispatch or complete workload/release acceptance is implied.
 
-Current paymentservice [run 51611451442](evidence/issue-3/51611451442-1/README.md) passed one publication acceptance. Gate=false, Ready/health 200/traffic 100%, both pins ae4ade9, unchanged f23dcac controller digest and canonical Terraform no-op. Automatic runner/VM/disk/IP cleanup was verified; capacity/active runs/locks are absent. PAT and IAM/secrets are unchanged; no controller rebuild/publication or retry/redispatch. Current aggregate is **8/11, complete=false**. Three components, complete workload/runtime acceptance and release readiness remain pending. Issue #3 remains open for all eleven publications; Redis stays external and bounded two-build concurrency remains separate mandatory v0.2.0 work. This is image publication acceptance; full workload/runtime or performance acceptance is not claimed. Earlier Git failure causes remain unknown; deliberate live failure-artifact acceptance is pending.
+Current productcatalogservice [run 51627639775](evidence/issue-3/51627639775-1/README.md) passed one publication acceptance. Gate=false, Ready/health 200/traffic 100%, both pins 7f27115, unchanged f23dcac controller digest and canonical Terraform no-op. Automatic runner/VM/disk/IP cleanup was verified; capacity/active runs/locks are absent. PAT and IAM/secrets are unchanged; no controller rebuild/publication or retry/redispatch. Current aggregate is **9/11, complete=false**. Two components, complete workload/runtime acceptance and release readiness remain pending. Issue #3 remains open for all eleven publications; Redis stays external and bounded two-build concurrency remains separate mandatory v0.2.0 work. This is image publication acceptance; full workload/runtime or performance acceptance is not claimed. Earlier Git failure causes remain unknown; deliberate live failure-artifact acceptance is pending.
