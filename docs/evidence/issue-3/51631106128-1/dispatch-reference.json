@@ -1,0 +1,15 @@
+{
+  "evidenceKind": "curated-dispatch-input-reference-not-request-envelope",
+  "runId": 51631106128,
+  "attempt": 1,
+  "toolingRevision": "c35a729d03f9b4defa53af61e3f8f18781e50b2d",
+  "workflowRevision": "c35a729d03f9b4defa53af61e3f8f18781e50b2d",
+  "profile": "trail-supply-v1.0.0-components",
+  "mode": "acceptance",
+  "components": [
+    "recommendationservice"
+  ],
+  "reviewed": true,
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "normalRequestArtifactCreated": false
+}
