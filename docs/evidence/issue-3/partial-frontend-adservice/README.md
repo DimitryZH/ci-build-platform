@@ -1,12 +1,12 @@
-# Partial frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice publication set
+# Partial seven-component publication set
 
-**6/11, complete=false.** Six original dispatch bundles, with five components missing. The historical directory name is retained for link compatibility. This is not a common build run, approved release or full-workload acceptance.
+**7/11, complete=false.** Seven original dispatch bundles; four components missing. The historical directory name remains for link compatibility. No common build run, approved release or full-workload acceptance is assigned.
 
-- Publication-set ID: `trail-supply-1.0.0-set-sha256-644becf31c4387833bb0386fcdcd4cd3ac304fde5dcda7875af91bad7f99fead`.
-- [publication-index.json](publication-index.json), SHA-256 `9b57b0215084aae5532eadf65a6b473883075c3de8d025259449beaeac26b7bf`.
+- Publication-set ID: `trail-supply-1.0.0-set-sha256-7a9efcf7d2eb874b34f4c0f6ee90d390c224c22b2f3b5ee722865375681de491`.
+- [publication-index.json](publication-index.json), SHA-256 `1bb42ffb862fc2eaf316fedf945ae3bdf31a2872d06d8777b1cbfa7ea13c5dee`.
 - Unchanged schemas: publicationIndexVersion=2, indexKind=publication-set, publicationSetIdentityVersion=1.
-- Shared source `e6a3be1aedebbca3573e7811bda8ceeb7f986c29`, linux/amd64, version 1.0.0.
-- Missing: `loadgenerator`, `paymentservice`, `productcatalogservice`, `recommendationservice`, `shippingservice`.
+- Shared source e6a3be1aedebbca3573e7811bda8ceeb7f986c29, linux/amd64, version 1.0.0.
+- Missing: `paymentservice`, `productcatalogservice`, `recommendationservice`, `shippingservice`.
 
 | Component | Producing run / attempt | Tooling and workflow revision | Manifest digest |
 |---|---|---|---|
@@ -16,19 +16,12 @@
 | currencyservice | [51363020753](https://github.com/DimitryZH/ci-build-platform/actions/runs/51363020753) / 1 | `d714ce25396829447ce46ca6739741123e763bbd` | `sha256:9fa27399bd04650c6d191755eb2559689e244e6e6190f838ada176c923a2dca5` |
 | emailservice | [51436501366](https://github.com/DimitryZH/ci-build-platform/actions/runs/51436501366) / 1 | `d6340e1918ac21226cc9d96c6d665b76266cb42d` | `sha256:74bfc1df44d93814f88092349909488ecdde236c5b12cb05086d807fbd08e58c` |
 | frontend | [50694286565](https://github.com/DimitryZH/ci-build-platform/actions/runs/50694286565) / 1 | `5e4d56f80ce7b5d12158460e60ae642b1ab32ca1` | `sha256:217f9928bc9c0adf00d608c523b3f871b58a6219d69996f92c75690e52af0987` |
+| loadgenerator | [51499862106](https://github.com/DimitryZH/ci-build-platform/actions/runs/51499862106) / 1 | `95eff7ba0265a412cf7638497c93fb11d1bba0f1` | `sha256:d3d8c78244240eb9f377ae1624e240e6164b93e1586baf3fc1f765fa51b20972` |
 
-## Original bytes and associations
+Every result retains its own producing source/run/attempt/tooling/workflow/digest. Original dispatch indexes, selected/full plans, release and raw manifest/config bytes remain resolvable under content-addressed bundles. Prior six components are byte-identical; original loadgenerator bytes are added. Frontend legacy v1 remains compatible with v2 components metadata. Rebuild from the seven standalone dispatch bundles, never an aggregate as dispatch input. Previous 6/11, 5/11, 4/11, 3/11 and 2/11 sets remain traceable through [status](status.json) and Git history.
 
-Results retain their own producing run/attempt/tooling/workflow revision. Selected/full plans, release records, original dispatch indexes and raw image manifests/configs resolve under content-addressed `bundles/<original-index-sha256>/`. Original frontend/adservice/cartservice/checkoutservice/currencyservice files are unchanged; the existing verifier adds emailservice original bytes. Frontend v1 remains compatible with components v2 dispatch bundles. The separately retained legacy frontend registry manifest is verified without rewriting its original result.
+Forward/reverse deterministic rebuilds, all file hashes and fourteen selected request/evidence ZIP digests are verified. Duplicate inputs and require-complete on this partial set are rejected without output. Twelve focused offline tests passed during exact-main preparation; evidence-only edits do not require repeating the full implementation/startup suite. [Registry GET revalidation](registry-revalidation.json) matches raw manifests/configs for all seven images. Original producer JSON bytes are protected from Git text normalization.
 
-Rebuild using the six original standalone dispatch bundles, never an aggregate as a dispatch input. Adding emailservice changes membership and the content-addressed set ID. [status.json](status.json) retains the preceding 5/11 set's revision/hash plus earlier 4/11, 3/11 and 2/11 history. Old cycle summaries describe their original acceptance observations; this aggregate is the current coverage reference. No common build identity or signed provenance is invented.
+[Loadgenerator run](../51499862106-1/README.md) was the one live dispatch in this cycle. Gate=false, Ready/health 200/traffic 100%, both pins 95eff7b, unchanged f23dcac controller digest and canonical Terraform no-op. Automatic runner/VM/disk/IP cleanup was verified; capacity/active runs/locks are absent. PAT and IAM/secrets are unchanged; no controller rebuild/publication or retry/redispatch. Offline assembly performs no additional dispatch/build/push/provisioning. Local probe counters remain distinct from live guest measurements; no future headroom or reproducible rebuild guarantee is claimed. Raw operational/credential/state data stays private; retained metadata is not signed provenance.
 
-## Verification and limits
-
-Forward/reverse deterministic rebuilds, original bytes and all relative hashes are checked; duplicate inputs and --require-complete on this partial set are rejected without output. Twelve selected request/evidence ZIP hashes match recorded GitHub digests. Twelve focused offline component/aggregation tests pass. Full implementation/startup tests are not rerun for evidence-only tracked changes. JSON raw bytes remain protected from Git text normalization.
-
-[Read-only registry revalidation](registry-revalidation.json) compares tag/digest manifests and raw configs for all six images. Emailservice [run 51436501366](../51436501366-1/README.md) was the one owner-authorized live acceptance in this pass. After successful publication/identity/automatic cleanup, fresh gate-off restored false and canonical no-op; assembly performs no additional dispatch/build/push/provisioning.
-
-New public projections omit raw requests, full Buildx provenance, ZIPs/logs, credentials, IP/host/resource URL dumps, state and Terraform plans. Local emailservice benchmark counters are explicitly distinct from live guest measurements and do not create a new runtime memory guard. A successful publication does not guarantee future headroom or byte-identical rebuilds.
-
-Gate=false. Issue #3 remains open for frontend followed by all eleven publications; Redis stays external. Bounded two-build concurrency remains separate mandatory v0.2.0 work. Five components, complete workload/runtime acceptance and release readiness remain pending.
+Four components, complete workload/runtime acceptance and release readiness remain pending. Issue #3 remains open for all eleven publications; Redis stays external and bounded two-build concurrency remains separate mandatory v0.2.0 work. This is image publication acceptance, not execution of Locust or acceptance of workload load/performance. Earlier Git failure causes remain unknown; deliberate live failure-artifact acceptance is pending.
