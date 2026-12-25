@@ -163,8 +163,8 @@ Cartservice was retained at partial 3/11; checkoutservice is now verified and
 aggregated as the fourth distinct component: partial 4/11, complete=false. No automatic per-run resizing is introduced.
 
 Issue #3 owns frontend followed by all eleven source components. Actual retained
-[frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice + productcatalogservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
-is **partial 9/11, complete=false**. Frontend's two cycles still cover one component.
+[frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice + productcatalogservice + recommendationservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
+is **partial 10/11, complete=false**. Frontend's two cycles still cover one component.
 Bounded two-build concurrency remains separate mandatory v0.2.0 work.
 
 ## Authoritative membership and destinations
@@ -402,3 +402,6 @@ Recommendationservice [run 51631106128](evidence/issue-3/51631106128-1/README.md
 
 
 Recommendationservice [run 51810297719](evidence/issue-3/51810297719-1/README.md) failed hosted handoff-fetch on f83fcdc, before capacity. One new dispatch, attempt 1; no retry/rerun/redispatch. Diagnostic v3 records exit 128/unclassified, stdoutBytes=0, stderrBytes=49, no truncation and stderrPrefixes=[fatal]. This is a format observation, not a cause or proof of a fix. Safe 30-day failure artifact upload succeeded; normal upload/capacity/build/measure were skipped. No capacity or application image/result/index was produced. Gate=false, Ready/200/traffic 100%, both pins f83fcdc, unchanged f23dcac controller digest and canonical no-op were restored. No capacity/runs/locks or IP usage remains; no manual deletion or IAM/secrets change. Original historical failure and nine-component aggregate bytes remain unchanged at **9/11, complete=false**. Recommendationservice and shippingservice remain pending; issue #3 remains open and bounded two-build concurrency stays separate mandatory v0.2.0 work.
+
+
+Recommendationservice [run 51821903445](evidence/issue-3/51821903445-1/README.md) passed exactly one owner-authorized publication acceptance on 6a1eabd: build/push, source/plan/run references, raw manifest/config hashes and loaded/runner-pulled/operator-pulled identity verified. Automatic runner/VM/disk/IP cleanup was confirmed under the runner identity, with no remaining capacity/active runs/locks. Fresh gate-off restored gate=false, Ready/health 200/traffic 100%, both pins 6a1eabd, unchanged f23dcac controller digest and canonical no-op. Existing repository/PAT and exact-source c35a729 local benchmark were reused; no resources/guards/source policy or IAM/secrets changed. No controller rebuild/publication, Smoke, rerun/retry/redispatch or shippingservice dispatch occurred. The ten original dispatch bundles now aggregate to **10/11, complete=false**, preserving separate source/run/attempt/tooling/workflow/digest references. Shippingservice remains pending. Historical failures 51631106128 and 51810297719 remain unchanged; success does not establish or fix their cause, and the v4 failure-artifact branch was not exercised. Issue #3 stays open; bounded two-build concurrency remains separate mandatory v0.2.0 work. Full workload/runtime acceptance and release readiness are not claimed.

@@ -1,6 +1,6 @@
 # CI Build Platform Roadmap
 
-Verified remote main: `594d6653808b004d26c4ee9cbf4234f7da4d1302` (owner-merged PR #30). Last verified runtime approvals remain `f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404`; this documentation/diagnostics update does not change pins. Controller digest remains `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`; gate=false, Ready/health 200 and canonical Terraform no-op. Shared singleton remains e2-standard-2 (2 vCPU/8 GiB). Latest recommendationservice run 51810297719 failed hosted handoff-fetch before capacity; retained coverage remains **9/11, complete=false**. Recommendationservice, shippingservice, complete workload/runtime acceptance and release readiness remain pending.
+Verified remote main and both runtime approvals: `6a1eabd576978f0a4f8fab6e49e47ec5f043b36b` (owner-merged PR #31). Controller digest remains `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`; gate=false, Ready/health 200/traffic 100% and canonical Terraform no-op. Shared singleton remains e2-standard-2 (2 vCPU/8 GiB). Recommendationservice run 51821903445 passed full publication/identity/automatic cleanup; retained coverage is **10/11, complete=false**. Shippingservice, complete workload/runtime acceptance and release readiness remain pending.
 
 ## Release direction
 
@@ -12,7 +12,7 @@ The target is a capability commitment, not a release announcement. Changes merge
 |---|---|---|
 | Platform foundation and runner lifecycle | Accepted for sample smoke | Two successful fresh-capacity cycles with independently observed automatic cleanup |
 | Trail Supply frontend | Two successful cycles with distinct fresh capacity, verified publication and automatic cleanup; partial 1/11; gate=false | Completed for the frontend slice; extend through reviewed all-eleven publication |
-| Complete Trail Supply publication | Nine components live-verified, including productcatalogservice; retained aggregate 9/11, complete=false; two pending; issue #3 open | All 11 source components, complete publication index and reusable source/build associations |
+| Complete Trail Supply publication | Ten components live-verified, including recommendationservice; retained aggregate 10/11, complete=false; shippingservice pending; issue #3 open | All 11 source components, complete publication index and reusable source/build associations |
 | Two-build concurrency | Planned; design and implementation pending | Two overlapping builds, a third accepted request waiting at capacity, execution isolation and cleanup |
 | v0.2.0 publication | Pending | Both complete Trail Supply publication and concurrent-execution acceptance |
 
@@ -223,10 +223,12 @@ Categories, exception suppression, v1/v2/v3 compatibility and source/failure
 barriers are preserved. Recommendationservice run 51810297719 on f83fcdc failed
 handoff-fetch before capacity; v3 observed only fatal, 49 stderr bytes, no
 truncation and an unclassified category. Its raw message and historical cause
-remain unknown; none of the v4 templates or a fix is established. The last
-verified runtime approvals are f83fcdc with gate=false/no-op and unchanged
+remain unknown; none of the v4 templates or a fix is established. At implementation, the last
+verified runtime approvals were f83fcdc with gate=false/no-op and unchanged
 f23dcac controller digest; this implementation changes no runtime pins or gate.
-Retained coverage remains partial **9/11, complete=false**. Live v4 validation,
-recommendationservice and shippingservice publications remain pending. Issue #3
+At implementation, retained coverage was partial **9/11, complete=false**. The later
+recommendationservice success is recorded below; v4 failure-path validation remains pending. Issue #3
 continues to cover all eleven publications; bounded two-build concurrency stays
 the separate required v0.2.0 track. No workload acceptance or release is claimed.
+
+Recommendationservice [run 51821903445](docs/evidence/issue-3/51821903445-1/README.md) passed exactly one owner-authorized publication acceptance on 6a1eabd: build/push, source/plan/run references, raw manifest/config hashes and loaded/runner-pulled/operator-pulled identity verified. Automatic runner/VM/disk/IP cleanup was confirmed under the runner identity, with no remaining capacity/active runs/locks. Fresh gate-off restored gate=false, Ready/health 200/traffic 100%, both pins 6a1eabd, unchanged f23dcac controller digest and canonical no-op. Existing repository/PAT and exact-source c35a729 local benchmark were reused; no resources/guards/source policy or IAM/secrets changed. No controller rebuild/publication, Smoke, rerun/retry/redispatch or shippingservice dispatch occurred. The ten original dispatch bundles now aggregate to **10/11, complete=false**, preserving separate source/run/attempt/tooling/workflow/digest references. Shippingservice remains pending. Historical failures 51631106128 and 51810297719 remain unchanged; success does not establish or fix their cause, and the v4 failure-artifact branch was not exercised. Issue #3 stays open; bounded two-build concurrency remains separate mandatory v0.2.0 work. Full workload/runtime acceptance and release readiness are not claimed.

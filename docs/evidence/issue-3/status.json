@@ -1,7 +1,7 @@
 {
   "evidenceVersion": 3,
   "issue": "https://github.com/DimitryZH/ci-build-platform/issues/3",
-  "scope": "partial frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice + productcatalogservice publication set; 9/11, complete=false",
+  "scope": "partial frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice + productcatalogservice + recommendationservice publication set; 10/11, complete=false",
   "profiles": [
     "trail-supply-v1.0.0-frontend",
     "trail-supply-v1.0.0-components"
@@ -15,8 +15,8 @@
     "summary": "partial-frontend-adservice/status.json",
     "version": 2,
     "kind": "publication-set",
-    "publicationSetId": "trail-supply-1.0.0-set-sha256-1d1e3fab9ac3c33f1bbd7c72b452c7ce65a3f409c3364742c98f7db8cd3c92bf",
-    "sha256": "8fe3b363ed7398fce2b0c58a028a548a35b393158b90839e9b811c9683b07829",
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-7ff58785f903d84863ba5b667c03e16f46d595d3482937b1c3adafecdcf91846",
+    "sha256": "62f443bb3369996ee7dd62d8c4d3b56f0b64e76ec1bdd4e88a432c4e34df0ead",
     "status": "partial",
     "complete": false,
     "publishedComponents": [
@@ -28,18 +28,18 @@
       "frontend",
       "loadgenerator",
       "paymentservice",
-      "productcatalogservice"
+      "productcatalogservice",
+      "recommendationservice"
     ],
-    "publishedComponentCount": 9,
+    "publishedComponentCount": 10,
     "expectedComponentCount": 11,
     "missingComponents": [
-      "recommendationservice",
       "shippingservice"
     ]
   },
   "runtimeGate": false,
-  "latestRuntimeObservation": "51810297719-1/status.json",
-  "lastLiveAttempt": "51810297719-1/status.json",
+  "latestRuntimeObservation": "51821903445-1/status.json",
+  "lastLiveAttempt": "51821903445-1/status.json",
   "successfulFrontendCycles": [
     "50408381980-1/status.json",
     "50694286565-1/status.json"
@@ -55,14 +55,15 @@
     "51436501366-1/publication-index.json",
     "51499862106-1/publication-index.json",
     "51611451442-1/publication-index.json",
-    "51627639775-1/publication-index.json"
+    "51627639775-1/publication-index.json",
+    "51821903445-1/publication-index.json"
   ],
   "historicalFailure": "50676310478-1/status.json",
   "gitFailureDiagnosticLiveAcceptance": "Observed v2 safe artifact and blocked capacity/build in authorized run 51631106128; deliberate injection/broader failure matrix remains pending.",
   "completeElevenComponentPublication": "pending",
   "allComponentExtension": {
     "implementation": "owner-merged PR #12, controller deployed; PR #13 identity correction owner-merged and exercised by adservice live acceptance",
-    "controllerDeployment": "Unchanged f23dcac controller image; both pins c35a729; gate=false, Ready/200, canonical no-op; recommendationservice attempt failed before capacity.",
+    "controllerDeployment": "Verified unchanged f23dcac controller image; workflow pins 6a1eabd; shared e2-standard-2; gate=false",
     "membershipSource": "pinned AML contract/planner and verified canonical full plan; no second executable input inventory",
     "selection": "reviewed explicit contract IDs; sequential singleton execution",
     "versions": {
@@ -83,9 +84,10 @@
       "frontend",
       "loadgenerator",
       "paymentservice",
-      "productcatalogservice"
+      "productcatalogservice",
+      "recommendationservice"
     ],
-    "actualPublishedComponentCount": 9,
+    "actualPublishedComponentCount": 10,
     "expectedComponentCount": 11,
     "completeElevenComponentPublication": "pending"
   },
@@ -169,11 +171,11 @@
     }
   },
   "sanitizedEvidenceValidation": {
-    "successfulCyclesRetained": 10,
-    "artifactArchivesVerified": 20,
+    "successfulCyclesRetained": 11,
+    "artifactArchivesVerified": 22,
     "retainedHashesAndIndexAssociations": true,
     "allIndexesPartial": true,
-    "aggregatePublishedComponentCount": 9,
+    "aggregatePublishedComponentCount": 10,
     "expectedComponentCount": 11,
     "allFinalGatesFalse": true,
     "perComponentOriginalProducingReferences": true,
@@ -189,34 +191,33 @@
     "inputOrderIndependent": true,
     "requireCompleteRejectsPartial": true,
     "duplicateInputRejected": true,
-    "selectedInputArchiveHashesRechecked": 18,
-    "context": "Existing aggregate bytes unchanged; new failure artifact hash/retention verified; 72 offline tests passed with pinned source.",
+    "selectedInputArchiveHashesRechecked": 20,
+    "context": "Fresh ten-input aggregation/hash/sanitization and focused components checks; prior 78 exact-merged-code offline tests reused.",
     "failureArtifactArchivesVerified": 2
   },
   "limitations": [
-    "Frontend 50694286565, adservice 50847413260, cartservice 51155762016 checkoutservice 51185433841, currencyservice 51363020753, emailservice 51436501366, loadgenerator 51499862106, paymentservice 51611451442 and productcatalogservice 51627639775 cover nine distinct components; all-eleven publication remains pending.",
+    "Frontend 50694286565, adservice 50847413260, cartservice 51155762016 checkoutservice 51185433841, currencyservice 51363020753, emailservice 51436501366, loadgenerator 51499862106, paymentservice 51611451442, productcatalogservice 51627639775 and recommendationservice 51821903445 cover ten distinct components; all-eleven publication remains pending.",
     "Two frontend successes still represent one component; 50408381980 is retained historically and not duplicated in this aggregate.",
     "Run 50676310478 failed before capacity; exact Git cause remains unknown; success does not exercise failure diagnostics.",
     "Complete workload/runtime acceptance, approved release and v0.2.0 readiness are not claimed.",
     "Metadata is not signed provenance; no byte-identical rebuild guarantee.",
     "Raw operational logs/state/credentials remain private.",
     "Concurrency remains a separate mandatory v0.2.0 track; issue #3 stays open.",
-    "Earlier currencyservice 51351065610 handoff-fetch cause remains unknown; success does not exercise Git failure-artifact branch.",
+    "Earlier currencyservice 51351065610 handoff-fetch cause remains unknown; success does not establish the old cause or exercise that failure branch.",
     "Recommendationservice 51631106128 failed hosted handoff-fetch before capacity; diagnostic v2 captured stdoutBytes=0, stderrBytes=49, no truncation. Root cause unknown; coverage remains 9/11.",
     "Recommendationservice 51810297719 failed hosted handoff-fetch before capacity; v3 observes fatal prefix, stdoutBytes=0, stderrBytes=49, no truncation. Cause unknown; coverage remains 9/11."
   ],
   "currentReadOnlyRuntimeCheck": {
-    "observedAt": "2026-12-25T15:58:22.837354+00:00",
-    "main": "f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404",
+    "observedAt": "2026-12-25T17:37:13.105747+00:00",
     "gate": false,
     "ready": true,
     "health": 200,
     "controller_digest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
-    "both_workflow_pins": "f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404",
+    "both_workflow_pins": "6a1eabd576978f0a4f8fab6e49e47ec5f043b36b",
     "locks_absent": true,
     "capacityCount": 0,
     "activeRunCount": 0,
-    "verification": "Read-only final check after pins-only/gate-only apply and canonical no-op"
+    "verification": "Final read-only verification after authorized pins-only/gate-only apply and canonical Terraform no-op"
   },
   "successfulCartserviceAcceptance": "51155762016-1/status.json",
   "successfulCheckoutserviceAcceptance": "51185433841-1/status.json",
@@ -242,5 +243,6 @@
     "stderrPrefixes": [
       "fatal"
     ]
-  }
+  },
+  "successfulRecommendationserviceAcceptance": "51821903445-1/status.json"
 }

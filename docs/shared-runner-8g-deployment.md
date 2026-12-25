@@ -19,7 +19,7 @@ Verified controller digest: `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3
 The image source remains that revision; both runtime pins now use c35a729, actual gate=false. [Cartservice run 51155762016](evidence/issue-3/51155762016-1/README.md)
 completed ordinary memory guard/build/push/identity/automatic cleanup and fresh gate-off/no-op.
 [Checkoutservice run 51185433841](evidence/issue-3/51185433841-1/README.md) subsequently passed normal publication/identity/cleanup on the same shared runner configuration with fresh capacity.
-Retained aggregate is partial 9/11, complete=false. The checklist below records the
+Retained aggregate is partial 10/11, complete=false. The checklist below records the
 reviewed rollout/protocol; it does not authorize another cycle or imply deployment is pending.
 
 ## Configuration and downgrade audit
@@ -110,7 +110,7 @@ acceptance run followed this protocol and is now verified by the evidence above:
    bounded cleanup and explicitly record any orphan blocker; no manual deletion
    without separate scope. Report acceptance only after all checks actually pass.
 
-The retained frontend/adservice/cartservice/checkoutservice/currencyservice/emailservice/loadgenerator/paymentservice/productcatalogservice aggregate is partial 9/11. Any later
+The retained frontend/adservice/cartservice/checkoutservice/currencyservice/emailservice/loadgenerator/paymentservice/productcatalogservice/recommendationservice aggregate is partial 10/11. Any later
 component result needs separate verified retention/aggregation. Issue #3 still owns all eleven
 publications; two-build concurrency remains a separate required v0.2.0 track.
 
@@ -120,3 +120,6 @@ Recommendationservice [run 51631106128](evidence/issue-3/51631106128-1/README.md
 
 
 Recommendationservice [run 51810297719](evidence/issue-3/51810297719-1/README.md) failed hosted handoff-fetch on f83fcdc, before capacity. One new dispatch, attempt 1; no retry/rerun/redispatch. Diagnostic v3 records exit 128/unclassified, stdoutBytes=0, stderrBytes=49, no truncation and stderrPrefixes=[fatal]. This is a format observation, not a cause or proof of a fix. Safe 30-day failure artifact upload succeeded; normal upload/capacity/build/measure were skipped. No capacity or application image/result/index was produced. Gate=false, Ready/200/traffic 100%, both pins f83fcdc, unchanged f23dcac controller digest and canonical no-op were restored. No capacity/runs/locks or IP usage remains; no manual deletion or IAM/secrets change. Original historical failure and nine-component aggregate bytes remain unchanged at **9/11, complete=false**. Recommendationservice and shippingservice remain pending; issue #3 remains open and bounded two-build concurrency stays separate mandatory v0.2.0 work.
+
+
+Recommendationservice [run 51821903445](evidence/issue-3/51821903445-1/README.md) passed exactly one owner-authorized publication acceptance on 6a1eabd: build/push, source/plan/run references, raw manifest/config hashes and loaded/runner-pulled/operator-pulled identity verified. Automatic runner/VM/disk/IP cleanup was confirmed under the runner identity, with no remaining capacity/active runs/locks. Fresh gate-off restored gate=false, Ready/health 200/traffic 100%, both pins 6a1eabd, unchanged f23dcac controller digest and canonical no-op. Existing repository/PAT and exact-source c35a729 local benchmark were reused; no resources/guards/source policy or IAM/secrets changed. No controller rebuild/publication, Smoke, rerun/retry/redispatch or shippingservice dispatch occurred. The ten original dispatch bundles now aggregate to **10/11, complete=false**, preserving separate source/run/attempt/tooling/workflow/digest references. Shippingservice remains pending. Historical failures 51631106128 and 51810297719 remain unchanged; success does not establish or fix their cause, and the v4 failure-artifact branch was not exercised. Issue #3 stays open; bounded two-build concurrency remains separate mandatory v0.2.0 work. Full workload/runtime acceptance and release readiness are not claimed.

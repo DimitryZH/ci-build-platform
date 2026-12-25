@@ -106,5 +106,17 @@
     "configDigest": "sha256:c5bf2a98dee5dfda5d80d7f1e8d59852e88e6a4e9be808289462a33f039bf8f1",
     "manifestDigest": "sha256:a83115675bfb956c80beb99168ed96534700ea5946e6fc0971ece5abcbc24563",
     "rawManifestMatchesRetained": true
+  },
+  {
+    "componentId": "recommendationservice",
+    "producingRunId": 51821903445,
+    "reference": "docker.io/dmitryzhuravlev/trail-supply-recommendationservice@sha256:dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d",
+    "manifestDigest": "sha256:dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d",
+    "configDigest": "sha256:e7f4faa358cad735f7742e446e7dbb031e9212d697032853d1d2ef894368a7db",
+    "rawConfigEqualsRetainedExport": true,
+    "rawManifestMatchesRetained": true,
+    "tagAndDigestBytesEqual": true,
+    "method": "anonymous registry GETs and independent read-only digest pull; no additional build/push",
+    "observedAt": "2026-12-25T17:34:34.248756+00:00"
   }
 ]

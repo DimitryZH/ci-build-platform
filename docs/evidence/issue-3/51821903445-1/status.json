@@ -1,0 +1,166 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51821903445,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51821903445",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "6a1eabd576978f0a4f8fab6e49e47ec5f043b36b",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "recommendationservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:e7f4faa358cad735f7742e446e7dbb031e9212d697032853d1d2ef894368a7db",
+    "indexDigest": null,
+    "localImageId": "sha256:dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d",
+    "manifestDigest": "sha256:dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d",
+    "pulledImageId": "sha256:dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-recommendationservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51821903445a1-b51821903445a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-31bbc3820948fd5a1c71953ea5013d002801b4117d6ba04ac7a0ab42ab31b922",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "recommendationservice"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17862977276,
+      "name": "trail-supply-evidence-51821903445-1",
+      "digest": "sha256:b4b1949e1c102ac9d3c87c54225f5c60d85bfaba60b90c6f3ad13efea1554803",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17862926639,
+      "name": "trail-supply-request-51821903445-1",
+      "digest": "sha256:ae9c493ea939362e068fd06303f75818a925957b4c58a8a9ecf94ee5c37c00d3",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "09667f6494080bfeb7a98cbb9b4fad8f6136ac93804615ccbfcb27c3c03d2c79"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "28343c331d50078a5f1e3dee74348a9df9a6894eb3c870737a2636c6eb8ca6e6"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "db3749044d956a96c105aade38bee352637ccdbaf780e999060791504ca678d8"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "267749dc836e78aed5b09256bbb50887823093a66d76ccf1acdb3babfdd97844"
+    },
+    {
+      "path": "recommendationservice.export-config.json",
+      "sha256": "e7f4faa358cad735f7742e446e7dbb031e9212d697032853d1d2ef894368a7db"
+    },
+    {
+      "path": "recommendationservice.export-manifest.json",
+      "sha256": "dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d"
+    },
+    {
+      "path": "recommendationservice.registry-manifest.json",
+      "sha256": "dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d"
+    },
+    {
+      "path": "recommendationservice.result.json",
+      "sha256": "272723a528721389db5ade639eca7f96255b34935f74b6d59f1e213f89a3ef4f"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "95bc6d4a7714ee550b873a0539272354d116033ad59eaecdc4c2ac17b8941d63"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:e7f4faa358cad735f7742e446e7dbb031e9212d697032853d1d2ef894368a7db",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "6329066804023073109",
+    "diskId": "2611931179527641429",
+    "runnerId": 38,
+    "vmCreatedAt": "2026-12-25T09:28:26.329-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "6a1eabd576978f0a4f8fab6e49e47ec5f043b36b",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-25T17:34:34.248756+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original recommendationservice dispatch covers one component; aggregate coverage is documented separately.",
+    "Local probe counters are not live E2 guest/free-disk/pd-standard measurements or a future headroom guarantee.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "resourceReadiness": {
+    "path": "benchmark-readiness.json",
+    "sha256": "09667f6494080bfeb7a98cbb9b4fad8f6136ac93804615ccbfcb27c3c03d2c79",
+    "localProbePassed": true,
+    "nominalSharedRunnerGiB": 8,
+    "normalProducerUnchanged": true,
+    "newRuntimeMemoryGuard": false,
+    "liveGuestMemoryCountersCollected": false,
+    "note": "Existing cartservice-only memory budget does not apply to recommendationservice; no policy/guard change."
+  },
+  "repositoryPrerequisite": {
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-recommendationservice",
+    "public": true,
+    "createdDuringPreviousAuthorizedPreparation": true,
+    "repositoryCreatedInThisCycle": false,
+    "existingPatPullPushVerified": true,
+    "patOrSecretsChanged": false
+  }
+}
