@@ -57,6 +57,31 @@ def stderr_prefixes(stderr):
     return sorted(found)
 
 
+# Literal, case-sensitive templates. Export only their closed identifiers.
+_MESSAGE_IDS = (
+    (b'fatal: unable to access ', 'url-access-failed'),
+    (b'fatal: Could not read from remote repository.', 'remote-read-failed'),
+    (b'fatal: fetch-pack: invalid index-pack output', 'pack-output-invalid'),
+)
+
+
+def stderr_message_ids(stderr):
+    """Recognize fixed message families without exporting any message text."""
+    if type(stderr) is not bytes:
+        return None
+    windows = ((0, stderr),) if len(stderr) <= 2 * _WINDOW else (
+        (0, stderr[:_WINDOW]), (len(stderr) - _WINDOW, stderr[-_WINDOW:]))
+    found = set()
+    for offset, chunk in windows:
+        for template, identifier in _MESSAGE_IDS:
+            for match in re.finditer(rb'(?:^|\n)(' + re.escape(template) + rb')', chunk):
+                label_start = offset + match.start(1)
+                if label_start and stderr[label_start - 1] != 10:
+                    continue
+                found.add(identifier)
+    return sorted(found)
+
+
 def capture_details(stdout, stderr):
     """Only measured byte lengths; unavailable or non-byte output stays unknown."""
     stdout_bytes = len(stdout) if type(stdout) is bytes else None
@@ -66,13 +91,16 @@ def capture_details(stdout, stderr):
 
 
 class GitError(ValueError):
-    def __init__(self, stage, exit_code, reason, *, stdout=_UNSET, stderr=_UNSET, include_prefixes=False):
+    def __init__(self, stage, exit_code, reason, *, stdout=_UNSET, stderr=_UNSET,
+                 include_prefixes=False, include_message_ids=False):
         self.details = dict(stage=stage, exitCode=exit_code, category=reason)
         # Existing three-argument callers keep their original v1 details/message.
         if stdout is not _UNSET or stderr is not _UNSET:
             self.details.update(capture_details(stdout, stderr))
-        if include_prefixes:
+        if include_prefixes or include_message_ids:
             self.details.update(diagnosticVersion=3, stderrPrefixes=stderr_prefixes(stderr))
+        if include_message_ids:
+            self.details.update(diagnosticVersion=4, stderrMessageIds=stderr_message_ids(stderr))
         super().__init__(f'Git operation failed: stage={stage}, exitCode={exit_code}, category={reason}')
 
 
@@ -85,9 +113,9 @@ def operation(stage):
     except subprocess.CalledProcessError as error:
         raise GitError(stage, error.returncode, category(error.stderr),
                        stdout=error.stdout, stderr=error.stderr,
-                       include_prefixes=True) from None
+                       include_message_ids=True) from None
     except OSError:
-        raise GitError(stage, None, 'process-unavailable', stdout=None, stderr=None, include_prefixes=True) from None
+        raise GitError(stage, None, 'process-unavailable', stdout=None, stderr=None, include_message_ids=True) from None
 
 
 def run(command, cwd=None, input=None, stage='git'):
