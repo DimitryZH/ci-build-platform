@@ -1,0 +1,14 @@
+{
+  "containerimage.digest": "sha256:dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d",
+  "containerimage.config.digest": "sha256:e7f4faa358cad735f7742e446e7dbb031e9212d697032853d1d2ef894368a7db",
+  "image.name": "docker.io/dmitryzhuravlev/trail-supply-recommendationservice:sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51821903445a1-b51821903445a1",
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.oci.image.manifest.v1+json",
+    "digest": "sha256:dd19c657a22aaa30e2cb1dbacf7975980520fcc9b168400e7b433d788c71946d",
+    "size": 1626,
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  }
+}
