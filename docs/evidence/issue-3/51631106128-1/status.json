@@ -1,0 +1,143 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51631106128,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51631106128",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "c35a729d03f9b4defa53af61e3f8f18781e50b2d",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "profile": "trail-supply-v1.0.0-components",
+  "components": [
+    "recommendationservice"
+  ],
+  "status": "failed-before-capacity",
+  "failure": {
+    "job": "request",
+    "step": "Verify pinned source, release record and both plans before capacity",
+    "diagnostic": {
+      "diagnostic": "Git operation failed: stage=handoff-fetch, exitCode=128, category=unclassified",
+      "errorType": "GitError",
+      "git": {
+        "category": "unclassified",
+        "diagnosticVersion": 2,
+        "exitCode": 128,
+        "stage": "handoff-fetch",
+        "stderrBytes": 49,
+        "stderrScanTruncated": false,
+        "stdoutBytes": 0
+      },
+      "status": "failed"
+    },
+    "rootCause": "unknown; category is a hint, raw stderr is not retained; byte count cannot establish cause"
+  },
+  "artifact": {
+    "id": 17786870828,
+    "name": "trail-supply-request-failure-51631106128-1",
+    "digest": "sha256:a8f2c24681805dc342224c392e5a9218bab7b83cd294f3311861ec6eb9ebfaec",
+    "created_at": "2026-12-24T17:07:11Z",
+    "expires_at": "2027-01-23T17:07:11Z"
+  },
+  "artifactVerification": {
+    "zipSha256MatchesGithub": true,
+    "onlyFailureJson": true,
+    "retentionDays": 30,
+    "originalFailureJsonBytesUnchanged": true
+  },
+  "workflow": {
+    "request": "failure",
+    "failureUpload": "success",
+    "normalPayloadUpload": "skipped",
+    "capacityRequest": "skipped",
+    "build": "skipped",
+    "measure": "skipped"
+  },
+  "publication": {
+    "accepted": false,
+    "newTagCount": 0,
+    "result": null,
+    "dispatchIndex": null,
+    "verifiedImageDigest": null
+  },
+  "cleanup": {
+    "capacityProvisioned": false,
+    "vmObserved": false,
+    "automaticDeletion": "not applicable; no capacity allocated",
+    "inventory": {
+      "instances": 0,
+      "disks": 0,
+      "addresses": 0,
+      "runners": 0
+    },
+    "activeRuns": {
+      "queued": 0,
+      "in_progress": 0,
+      "waiting": 0,
+      "pending": 0,
+      "requested": 0
+    },
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "manualDeletion": false,
+    "blocker": null
+  },
+  "final": {
+    "gate": false,
+    "ready": true,
+    "healthHttp": 200,
+    "trafficPercent": 100,
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "c35a729d03f9b4defa53af61e3f8f18781e50b2d",
+    "canonicalTerraform": "no-op",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-24T17:08:34.765933+00:00"
+  },
+  "repositoryPrerequisite": {
+    "public": true,
+    "createdWithExistingManagementSession": true,
+    "patUnchanged": true,
+    "existingPatPullPushVerified": true
+  },
+  "coverage": {
+    "published": 9,
+    "expected": 11,
+    "complete": false,
+    "aggregateUnchanged": true
+  },
+  "validation": {
+    "componentTests": {
+      "run": 12,
+      "passed": 12
+    },
+    "gitDiagnosticsTests": {
+      "run": 26,
+      "passed": 24,
+      "skipped": 2
+    },
+    "safeDiagnosticV2Observed": true
+  },
+  "limitations": [
+    "No rerun/retry/redispatch; no source-policy bypass or producer/workflow/controller change.",
+    "No recommendationservice acceptance or new image publication is claimed.",
+    "Observed failure artifact v2 and skipped capacity/build are verified; broad or deliberately injected failure acceptance is not claimed.",
+    "Raw logs/ZIPs/commands/stderr/credentials/host data/state/plans remain private."
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "81d37f6a54f3883c3733f0627214fed52249e3a1c50b9e6effd6c80c73a076bc"
+    },
+    {
+      "path": "dispatch-reference.json",
+      "sha256": "5407d2babe9040ac20be64d8b37c5229d23e458f76627c3123e9bffbba91f85d"
+    },
+    {
+      "path": "failure.json",
+      "sha256": "8cfbe746e7ac936e69ec0bbf8d5d3493baa53ef5305378346e25db3412cde6a2"
+    },
+    {
+      "path": "no-publication.json",
+      "sha256": "693d7d8899258fb1fce4e18f6446581da0aadde4c32bbfdf4db627cf8683edfd"
+    }
+  ]
+}
