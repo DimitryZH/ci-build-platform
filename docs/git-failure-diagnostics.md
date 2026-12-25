@@ -1,6 +1,6 @@
 # Safe Git failure diagnostics
 
-New failures raised by the shared Git wrapper retain additive v2 metadata in
+New failures raised by the shared Git wrapper retain additive v3 metadata in
 `failure.json.git`. The fixed exception/CLI message still contains only the
 allowlisted stage, exit code and category. No command, URL/path/ref, credentials,
 headers, environment or raw stdout/stderr is retained in these diagnostics.
@@ -8,7 +8,8 @@ headers, environment or raw stdout/stderr is retained in these diagnostics.
 | Field | Meaning |
 |---|---|
 | `stage`, `exitCode`, `category` | Existing fields and category precedence, unchanged. Categories are hints, not established causes. |
-| `diagnosticVersion` | `2` for new wrapper-generated failures with capture metadata. |
+| `diagnosticVersion` | `3` for new wrapper-generated failures; historical v1/v2 records remain unchanged. |
+| `stderrPrefixes` | Sorted unique labels from `error`, `fatal`, `remote`; `[]` for empty/no match, `null` for unavailable/non-exact bytes. Formatting hints only, not cause or server/client attribution. |
 | `stdoutBytes` | Length of captured bytes; `0` for empty bytes, `null` if unavailable or not exact `bytes`. |
 | `stderrBytes` | Same semantics for stderr; never an inferred or encoded string length. |
 | `stderrScanTruncated` | `false` through 16384 stderr bytes; `true` above that size, when the middle is omitted. `null` if stderr bytes are unavailable. |
@@ -29,9 +30,10 @@ request cannot proceed to normal payload creation, capacity or build.
 ## Compatibility and the failed currencyservice cycle
 
 Existing three-argument `GitError(stage, code, category)` callers preserve their
-original three-field details and fixed message. Explicit capture keywords opt
-into v2; the shared wrapper supplies them for subprocess/spawn failures. Existing
-v1 artifacts are not rewritten, backfilled or assigned zero/false observations.
+original three-field details and fixed message. Explicit capture keywords retain
+v2; the shared wrapper additionally opts into v3 prefix observations for
+subprocess/spawn failures. Existing v1/v2 artifacts are not rewritten, backfilled
+or assigned zero/false observations.
 Normal request/profile/controller wire, producer results and publication-index
 schemas are unchanged. No controller-image rebuild is required by this CI-module
 change; later workflow-pin updates still need reviewed merged main and explicit
@@ -48,3 +50,22 @@ from unclassified or from the exit code alone.
 After owner-merged PR #22, currencyservice run 51363020753 passed one separately authorized acceptance on d714ce2. At that cycle both runtime pins used that revision, controller image stayed unchanged and gate=false/no-op was restored; retained coverage was partial 5/11, complete=false. Success does not establish the old failure cause or a fix. The failure-artifact branch was skipped; deliberate live diagnostic failure acceptance remains pending. No automatic rerun/redispatch is authorized. Issue #3 still covers all eleven publications; two-build concurrency remains separate v0.2.0 work.
 
 Recommendationservice [run 51631106128](evidence/issue-3/51631106128-1/README.md) failed during hosted handoff-fetch on c35a729, before capacity. Exit 128/category unclassified; diagnostic v2 records stdoutBytes=0, stderrBytes=49, stderrScanTruncated=false. Raw stderr is not retained, so the exact cause remains unknown. The separate 30-day artifact contains only safe failure.json; normal request upload/capacity/build/measure were skipped. No VM/disk/runner/IP was allocated, registry tag count remains zero, and no result/index/image was published. Fresh gate-off restored gate=false, Ready/200/traffic 100%, both pins c35a729, unchanged f23dcac controller digest and canonical Terraform no-op. No rerun/redispatch or IAM/secrets change. Aggregate remains **9/11, complete=false**; recommendationservice and shippingservice remain pending. Observed safe v2 artifact and blocked capacity/build are verified; deliberately injected/broader failure acceptance is not claimed. No fix or prior Git cause is established.
+
+## V3 bounded format observations
+
+Only literal lowercase ASCII `fatal:`, `error:` and `remote:` at the original
+start or immediately after LF are recognized. The same full/first-last windows
+are used. The original byte before the captured label (`match.start(1)`) must be LF
+unless the label starts the original capture. An LF at the first byte of a tail
+window is a valid boundary for the following label; a label at a false window
+boundary is rejected. Windows are never joined. No ANSI stripping, case normalization,
+arbitrary excerpts or output hashes are added. Labels may originate in untrusted
+remote output and do not identify the responsible system or establish a cause.
+
+Recommendationservice run 51631106128 reported v2 exit 128/unclassified at
+handoff-fetch, stdoutBytes=0, stderrBytes=49 and stderrScanTruncated=false.
+All captured stderr was scanned; no existing category marker matched. Raw stderr
+was not retained, so neither its prefixes nor the failure cause can be recovered.
+V3 improves future observations only; no cause or fix is established. Coverage
+remains partial 9/11, complete=false. Live v3 acceptance remains pending.
+This change does not update runtime pins or open the gate.
