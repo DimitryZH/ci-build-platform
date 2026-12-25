@@ -1,6 +1,6 @@
 # CI Build Platform Roadmap
 
-Verified remote main and both runtime approvals: `c35a729d03f9b4defa53af61e3f8f18781e50b2d` (owner-merged PR #27). Controller digest remains `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`; gate=false, Ready/health 200 and canonical Terraform no-op. Shared singleton remains e2-standard-2 (2 vCPU/8 GiB). Recommendationservice run 51631106128 failed hosted handoff-fetch before capacity; the retained aggregate is unchanged at **9/11, complete=false**. Recommendationservice, shippingservice, complete workload/runtime acceptance and release readiness remain pending.
+Verified remote main and last verified runtime approvals: `f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404` (owner-merged PR #29; runtime observation from the separately authorized run 51810297719 cycle). Controller digest remains `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`; gate=false, Ready/health 200 and canonical Terraform no-op. Shared singleton remains e2-standard-2 (2 vCPU/8 GiB). Recommendationservice run 51631106128 failed hosted handoff-fetch before capacity; the retained aggregate is unchanged at **9/11, complete=false**. Recommendationservice, shippingservice, complete workload/runtime acceptance and release readiness remain pending.
 
 ## Release direction
 
@@ -214,3 +214,18 @@ is claimed. Retained publication coverage stays partial **9/11, complete=false**
 Runtime approvals and gate are unchanged by this implementation; gate stays
 false. Issue #3 still covers all eleven publications; bounded two-build
 concurrency remains separate required v0.2.0 work. Live v3 validation is pending.
+
+
+Git diagnostics v4 adds only closed allowlisted `stderrMessageIds` for future
+Git failures, with bounded original-line matching and offline regression.
+Categories, exception suppression, v1/v2/v3 compatibility and source/failure
+barriers are preserved. Recommendationservice run 51810297719 on f83fcdc failed
+handoff-fetch before capacity; v3 observed only fatal, 49 stderr bytes, no
+truncation and an unclassified category. Its raw message and historical cause
+remain unknown; none of the v4 templates or a fix is established. The last
+verified runtime approvals are f83fcdc with gate=false/no-op and unchanged
+f23dcac controller digest; this implementation changes no runtime pins or gate.
+Retained coverage remains partial **9/11, complete=false**. Live v4 validation,
+recommendationservice and shippingservice publications remain pending. Issue #3
+continues to cover all eleven publications; bounded two-build concurrency stays
+the separate required v0.2.0 track. No workload acceptance or release is claimed.

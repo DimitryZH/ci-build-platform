@@ -1,6 +1,6 @@
 # Safe Git failure diagnostics
 
-New failures raised by the shared Git wrapper retain additive v3 metadata in
+New failures raised by the shared Git wrapper retain additive v4 metadata in
 `failure.json.git`. The fixed exception/CLI message still contains only the
 allowlisted stage, exit code and category. No command, URL/path/ref, credentials,
 headers, environment or raw stdout/stderr is retained in these diagnostics.
@@ -8,8 +8,9 @@ headers, environment or raw stdout/stderr is retained in these diagnostics.
 | Field | Meaning |
 |---|---|
 | `stage`, `exitCode`, `category` | Existing fields and category precedence, unchanged. Categories are hints, not established causes. |
-| `diagnosticVersion` | `3` for new wrapper-generated failures; historical v1/v2 records remain unchanged. |
+| `diagnosticVersion` | `4` for new wrapper-generated failures; historical v1/v2/v3 records remain unchanged. |
 | `stderrPrefixes` | Sorted unique labels from `error`, `fatal`, `remote`; `[]` for empty/no match, `null` for unavailable/non-exact bytes. Formatting hints only, not cause or server/client attribution. |
+| `stderrMessageIds` | Sorted unique closed message-family IDs; `[]` for empty/no recognized template, `null` for unavailable/non-exact bytes. Hints only, not causes. |
 | `stdoutBytes` | Length of captured bytes; `0` for empty bytes, `null` if unavailable or not exact `bytes`. |
 | `stderrBytes` | Same semantics for stderr; never an inferred or encoded string length. |
 | `stderrScanTruncated` | `false` through 16384 stderr bytes; `true` above that size, when the middle is omitted. `null` if stderr bytes are unavailable. |
@@ -18,8 +19,9 @@ Only exact `bytes` captures are measured/classified. Unexpected capture types ar
 left unknown without string conversion or calling their length methods. The
 classifier still inspects full stderr through 16384 bytes, otherwise separate
 first/last 8192-byte windows. Windows are not joined; omitted markers do not become
-matches. Stdout is counted, not classified. No new speculative markers/categories,
-extra Git commands, fetches, retries or source-policy bypasses are introduced.
+matches. Stdout is counted, not classified. Category markers/precedence are
+unchanged; v4 message-family matching is separate. No extra Git commands, fetches,
+retries or source-policy bypasses are introduced.
 
 For `OSError`, exitCode remains null and category remains process-unavailable;
 all capture observations are null. Original exception rendering remains suppressed
@@ -31,8 +33,9 @@ request cannot proceed to normal payload creation, capacity or build.
 
 Existing three-argument `GitError(stage, code, category)` callers preserve their
 original three-field details and fixed message. Explicit capture keywords retain
-v2; the shared wrapper additionally opts into v3 prefix observations for
-subprocess/spawn failures. Existing v1/v2 artifacts are not rewritten, backfilled
+v2; `include_prefixes=True` retains v3 prefix observations. The shared wrapper
+opts into v4 message IDs and prefix observations for subprocess/spawn failures.
+Existing v1/v2/v3 artifacts are not rewritten, backfilled
 or assigned zero/false observations.
 Normal request/profile/controller wire, producer results and publication-index
 schemas are unchanged. No controller-image rebuild is required by this CI-module
@@ -69,3 +72,43 @@ was not retained, so neither its prefixes nor the failure cause can be recovered
 V3 improves future observations only; no cause or fix is established. Coverage
 remains partial 9/11, complete=false. Live v3 acceptance remains pending.
 This change does not update runtime pins or open the gate.
+
+
+## V4 closed message-family observations
+
+The shared wrapper now adds `stderrMessageIds` without changing category
+precedence, the fixed message or exception suppression. Only these literal,
+case-sensitive ASCII prefixes at the original capture start or after LF match:
+
+| Literal Git message prefix (not exported) | Exported ID |
+|---|---|
+| `fatal: unable to access ` (trailing ASCII space required) | `url-access-failed` |
+| `fatal: Could not read from remote repository.` | `remote-read-failed` |
+| `fatal: fetch-pack: invalid index-pack output` | `pack-output-invalid` |
+
+IDs are sorted and deduplicated. Matching uses complete stderr through 16384
+bytes, otherwise separate first/last 8192-byte windows. The original byte before
+the captured template must be LF unless its offset is zero. A leading LF inside
+a tail window is valid even when its predecessor is not LF; a false window edge
+is rejected. Templates must fit entirely inside one scanned window. Omitted
+middle bytes and disconnected fragments are never joined into a match.
+
+No arbitrary suffix, command, URL/path/ref, headers, environment, stdout/stderr
+text, output hashes, ANSI normalization or extra Git commands are added. Prefix
+matches deliberately do not classify the suffix. IDs identify message families
+only; remotely controlled text can mimic them. They do not establish a root
+cause, client/server attribution or remediation. Unknown messages remain
+unknown and v4 may still report an empty ID list.
+
+[Run 51810297719](https://github.com/DimitryZH/ci-build-platform/actions/runs/51810297719)
+on f83fcdc failed hosted handoff-fetch before capacity. V3 retained exit 128,
+unclassified, stdoutBytes=0, stderrBytes=49, no truncation and prefix fatal.
+Raw stderr was not retained; none of the proposed v4 templates is established
+for that run. V4 cannot backfill its message IDs or establish equivalence to
+historical run 51631106128. No cause or fix is claimed.
+
+Request/profile/controller wire and publication schemas remain unchanged. The
+failure artifact still contains only safe failure.json, and a failed request
+cannot proceed to payload/capacity/build. No workflow/controller image change
+or rebuild is required. Gate stays false and runtime pins are not changed here.
+Live v4 validation remains pending; coverage stays 9/11, complete=false.

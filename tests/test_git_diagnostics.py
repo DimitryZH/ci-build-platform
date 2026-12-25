@@ -18,8 +18,9 @@ SECRET = 'offline-secret-marker'
 COMMAND = ['git', 'fetch', 'https://user:' + SECRET + '@example.invalid/repo']
 
 
-def v3_details(stage, code, reason, stdout_bytes=None, stderr_bytes=None, truncated=None, prefixes=None):
-    return dict(stage=stage, exitCode=code, category=reason, diagnosticVersion=3,
+def v4_details(stage, code, reason, stdout_bytes=None, stderr_bytes=None, truncated=None, prefixes=None):
+    return dict(stage=stage, exitCode=code, category=reason, diagnosticVersion=4,
+                stderrMessageIds=[] if stderr_bytes is not None else None,
                 stderrPrefixes=prefixes if prefixes is not None else ([] if stderr_bytes is not None else None),
                 stdoutBytes=stdout_bytes, stderrBytes=stderr_bytes, stderrScanTruncated=truncated)
 
@@ -36,7 +37,7 @@ class GitDiagnosticTests(unittest.TestCase):
                 producer.git(Path('.'), 'fetch', COMMAND[-1], stage='source-fetch')
             except diag.GitError as caught:
                 rendered = str(caught) + ''.join(traceback.format_exception(caught))
-                self.assertEqual(caught.details, v3_details('source-fetch', 128, 'authentication', len(error.stdout), len(error.stderr), False, ['fatal']))
+                self.assertEqual(caught.details, v4_details('source-fetch', 128, 'authentication', len(error.stdout), len(error.stderr), False, ['fatal']))
             else:
                 self.fail('Git failure was accepted')
         for forbidden in (SECRET, 'example.invalid', 'Authorization', '::error::', '\x1b'):
@@ -178,14 +179,14 @@ class ExtendedGitDiagnosticTests(unittest.TestCase):
                         diag.run(COMMAND, stage='handoff-fetch')
                     except diag.GitError as caught:
                         self.assertTrue(caught.__suppress_context__)
-                        self.assertEqual(caught.details, v3_details('handoff-fetch', code, expected, len(error.stdout), len(error.stderr), True))
+                        self.assertEqual(caught.details, v4_details('handoff-fetch', code, expected, len(error.stdout), len(error.stderr), True))
                         rendered = ''.join(traceback.format_exception(caught))
                         producer.record_failure(Path(directory), caught)
                     else:
                         self.fail('Git failure accepted')
                 record = json.loads((Path(directory) / 'failure.json').read_bytes())
                 self.assertEqual(set(record), {'status', 'errorType', 'diagnostic', 'git'})
-                self.assertEqual(set(record['git']), {'stage', 'exitCode', 'category', 'diagnosticVersion', 'stdoutBytes', 'stderrBytes', 'stderrScanTruncated', 'stderrPrefixes'})
+                self.assertEqual(set(record['git']), {'stage', 'exitCode', 'category', 'diagnosticVersion', 'stdoutBytes', 'stderrBytes', 'stderrScanTruncated', 'stderrPrefixes', 'stderrMessageIds'})
                 for forbidden in (SECRET, 'example.invalid', 'Authorization', 'ENV=', '::error::',
                                   '\x1b', '\x00', 'CalledProcessError', 'early EOF', 'No space left'):
                     self.assertNotIn(forbidden, rendered + json.dumps(record))
@@ -208,7 +209,7 @@ class ExtendedGitDiagnosticTests(unittest.TestCase):
                     trail.main()
                 self.assertEqual(run.call_count, 2)  # No retry of the failing fetch.
                 plans.assert_not_called()
-            self.assertEqual(caught.exception.details, v3_details('handoff-fetch', 128, 'transport', len(failure.stdout), len(failure.stderr), True, ['remote']))
+            self.assertEqual(caught.exception.details, v4_details('handoff-fetch', 128, 'transport', len(failure.stdout), len(failure.stderr), True, ['remote']))
             self.assertEqual([p.name for p in output.iterdir()], ['failure.json'])
             record = json.loads((output / 'failure.json').read_bytes())
             self.assertEqual(record['git'], caught.exception.details)
@@ -232,7 +233,7 @@ class GitCaptureTests(unittest.TestCase):
                 (b'private', b'unknown private error', 7, 21, False)):
             with self.subTest(out_size=out_size, err_size=err_size):
                 error = self.failure(stdout, stderr)
-                self.assertEqual(error.details, v3_details('handoff-fetch', 128, 'unclassified',
+                self.assertEqual(error.details, v4_details('handoff-fetch', 128, 'unclassified',
                                                           out_size, err_size, truncated))
                 self.assertEqual(str(error), 'Git operation failed: stage=handoff-fetch, exitCode=128, category=unclassified')
 
@@ -240,13 +241,13 @@ class GitCaptureTests(unittest.TestCase):
         for size, truncated in ((16384, False), (16385, True)):
             with self.subTest(size=size):
                 error = self.failure(b'', b'x' * size)
-                self.assertEqual(error.details, v3_details('handoff-fetch', 128, 'unclassified',
+                self.assertEqual(error.details, v4_details('handoff-fetch', 128, 'unclassified',
                                                           0, size, truncated))
 
     def test_omitted_middle_does_not_become_a_classification(self):
         stderr = b'x' * 8192 + b'early EOF' + b'x' * 8192
         error = self.failure(None, stderr)
-        self.assertEqual(error.details, v3_details('handoff-fetch', 128, 'unclassified',
+        self.assertEqual(error.details, v4_details('handoff-fetch', 128, 'unclassified',
                                                   None, 16393, True))
         self.assertEqual(self.failure(None, b'x' * 20000 + b'early EOF').details['category'], 'transport')
 
@@ -269,7 +270,7 @@ class GitCaptureTests(unittest.TestCase):
         for value in (Hostile(), SECRET, bytearray(SECRET.encode())):
             with self.subTest(capture_type=type(value).__name__):
                 self.assertEqual(self.failure(value, value).details,
-                                 v3_details('handoff-fetch', 128, 'unclassified'))
+                                 v4_details('handoff-fetch', 128, 'unclassified'))
 
     def test_spawn_failure_v3_has_null_exit_and_capture(self):
         for error in (FileNotFoundError(SECRET), PermissionError(SECRET)):
@@ -277,7 +278,7 @@ class GitCaptureTests(unittest.TestCase):
                     patch.object(diag.subprocess, 'run', side_effect=error):
                 with self.assertRaises(diag.GitError) as caught:
                     diag.run(COMMAND, stage='source-init')
-                self.assertEqual(caught.exception.details, v3_details('source-init', None, 'process-unavailable'))
+                self.assertEqual(caught.exception.details, v4_details('source-init', None, 'process-unavailable'))
                 self.assertNotIn(SECRET, ''.join(traceback.format_exception(caught.exception)))
 
     def test_request_v3_failure_blocks_payload_plans_and_publication(self):
@@ -304,7 +305,7 @@ class GitCaptureTests(unittest.TestCase):
             self.assertEqual([p.name for p in output.iterdir()], ['failure.json'])
             record = json.loads((output / 'failure.json').read_bytes())
             self.assertEqual(set(record), {'status', 'errorType', 'diagnostic', 'git'})
-            self.assertEqual(record['git'], v3_details('handoff-fetch', 128, 'unclassified',
+            self.assertEqual(record['git'], v4_details('handoff-fetch', 128, 'unclassified',
                                                      len(hostile), len(hostile), False))
             rendered = str(caught.exception) + ''.join(traceback.format_exception(caught.exception)) + json.dumps(record)
             for forbidden in (SECRET, 'example.invalid', 'Authorization', '::error::', '\x00', '\x1b', 'CalledProcessError'):
@@ -314,7 +315,7 @@ class GitCaptureTests(unittest.TestCase):
         for stage in ('full-plan-git', 'selection-plan-git'):
             with self.subTest(stage=stage):
                 error = self.failure(b'private output', None, stage)
-                self.assertEqual(error.details, v3_details(stage, 128, 'unclassified', 14, None, None))
+                self.assertEqual(error.details, v4_details(stage, 128, 'unclassified', 14, None, None))
 
 
 class GitPrefixV3Tests(unittest.TestCase):
@@ -372,7 +373,7 @@ class GitPrefixV3Tests(unittest.TestCase):
             try:
                 diag.run(COMMAND, stage='handoff-fetch')
             except diag.GitError as error:
-                self.assertEqual(error.details['diagnosticVersion'], 3)
+                self.assertEqual(error.details['diagnosticVersion'], 4)
                 self.assertEqual(error.details['stderrPrefixes'], ['error', 'fatal', 'remote'])
                 self.assertEqual(error.details['category'], 'unclassified')
                 self.assertTrue(error.__suppress_context__)
@@ -382,6 +383,90 @@ class GitPrefixV3Tests(unittest.TestCase):
                 self.fail('Git failure accepted')
         for forbidden in (SECRET, 'example.invalid', 'Authorization', '::error::', '\x00', '\x1b', 'CalledProcessError'):
             self.assertNotIn(forbidden, rendered)
+
+
+class GitMessageV4Tests(unittest.TestCase):
+    TEMPLATES = (
+        (b'fatal: unable to access ', 'url-access-failed'),
+        (b'fatal: Could not read from remote repository.', 'remote-read-failed'),
+        (b'fatal: fetch-pack: invalid index-pack output', 'pack-output-invalid'),
+    )
+
+    def test_closed_message_ids_are_sorted_unique_and_category_unchanged(self):
+        raw = b'\n'.join(t + b' private details' for t, _ in self.TEMPLATES) * 2
+        self.assertEqual(diag.stderr_message_ids(raw),
+                         ['pack-output-invalid', 'remote-read-failed', 'url-access-failed'])
+        self.assertEqual(diag.category(raw), 'unclassified')
+        self.assertEqual(diag.category(raw + b'\nAuthentication failed'), 'authentication')
+
+    def test_templates_require_original_boundaries_in_both_windows(self):
+        for template, identifier in self.TEMPLATES:
+            with self.subTest(identifier=identifier):
+                for first in (template, b'\n' + template):
+                    tail = first + b'x' * (8192 - len(first))
+                    prefix = b'x' * 8193
+                    expected = [identifier] if first.startswith(b'\n') else []
+                    self.assertEqual(diag.stderr_message_ids(prefix + tail), expected)
+                    if not first.startswith(b'\n'):
+                        self.assertEqual(diag.stderr_message_ids(b'x' * 8192 + b'\n' + tail), [identifier])
+                self.assertEqual(diag.stderr_message_ids(template + b'x' * 20000), [identifier])
+                self.assertEqual(diag.stderr_message_ids(b'x' * 20000 + b'\n' + template), [identifier])
+
+    def test_full_capture_boundary_and_omission_never_manufacture_templates(self):
+        for template, identifier in self.TEMPLATES:
+            for size in (16384, 16385):
+                raw = b'x' * 8189 + b'\n' + template
+                raw += b'x' * (size - len(raw))
+                self.assertEqual(diag.stderr_message_ids(raw), [identifier] if size == 16384 else [])
+            self.assertEqual(diag.stderr_message_ids(b'x' * 8192 + b'\n' + template + b'x' * 8192), [])
+            split = 8
+            raw = b'x' * (8192 - split) + template[:split] + b'x' * 20000 + template[split:]
+            raw += b'x' * (8192 - len(template[split:]))
+            self.assertEqual(diag.stderr_message_ids(raw), [])
+
+    def test_unknown_and_nonbyte_capture_are_not_coerced(self):
+        class Hostile:
+            def __str__(self):
+                raise AssertionError('coercion')
+            def __len__(self):
+                raise AssertionError('measurement')
+        for value in (None, Hostile(), 'fatal: unable to access ', bytearray(b'fatal: unable to access ')):
+            self.assertIsNone(diag.stderr_message_ids(value))
+        for raw in (b'', b'fatal: unknown', b' fatal: unable to access ',
+                    b'FATAL: unable to access ', b'\x1b[31mfatal: unable to access ',
+                    b'x\rfatal: unable to access ', b'fatal: Could not read from remote repositoryX'):
+            self.assertEqual(diag.stderr_message_ids(raw), [])
+
+    def test_message_ids_never_export_suffixes_or_exception_context(self):
+        hostile = ('https://user:' + SECRET + '@example.invalid/private/ref\n'
+                   'Authorization: Bearer ' + SECRET + '\nENV=' + SECRET + '\n::error::\x00\x1b').encode()
+        for template, identifier in self.TEMPLATES:
+            failure = subprocess.CalledProcessError(128, COMMAND, output=hostile, stderr=template + hostile)
+            with self.subTest(identifier=identifier), tempfile.TemporaryDirectory() as directory, \
+                    patch.object(diag.subprocess, 'run', side_effect=failure):
+                try:
+                    diag.run(COMMAND, stage='handoff-fetch')
+                except diag.GitError as error:
+                    self.assertEqual(error.details['diagnosticVersion'], 4)
+                    self.assertEqual(error.details['stderrMessageIds'], [identifier])
+                    self.assertEqual(error.details['category'], 'unclassified')
+                    self.assertTrue(error.__suppress_context__)
+                    producer.record_failure(Path(directory), error)
+                    rendered = ''.join(traceback.format_exception(error)) + (Path(directory) / 'failure.json').read_text()
+                else:
+                    self.fail('failure accepted')
+                for forbidden in (SECRET, 'example.invalid', 'Authorization', 'ENV=', '::error::',
+                                  '\x00', '\x1b', 'CalledProcessError', template.decode()):
+                    self.assertNotIn(forbidden, rendered)
+
+    def test_explicit_v3_constructor_remains_v3_and_has_no_message_ids(self):
+        error = diag.GitError('handoff-fetch', 128, 'unclassified', stdout=b'',
+                             stderr=b'fatal: unable to access private', include_prefixes=True)
+        self.assertEqual(error.details, dict(stage='handoff-fetch', exitCode=128, category='unclassified',
+            diagnosticVersion=3, stdoutBytes=0, stderrBytes=31, stderrScanTruncated=False, stderrPrefixes=['fatal']))
+        with tempfile.TemporaryDirectory() as directory:
+            producer.record_failure(Path(directory), error)
+            self.assertEqual(json.loads((Path(directory) / 'failure.json').read_bytes())['git'], error.details)
 
 
 @unittest.skipUnless(os.environ.get('TRAIL_SUPPLY_SOURCE'), 'Set TRAIL_SUPPLY_SOURCE to a pinned offline checkout')
@@ -429,14 +514,14 @@ class PinnedPlannerSpawnTests(unittest.TestCase):
                         trail.main()
                     except diag.GitError as error:
                         rendered = ''.join(traceback.format_exception(error))
-                        self.assertEqual(error.details, v3_details(stage, None, 'process-unavailable'))
+                        self.assertEqual(error.details, v4_details(stage, None, 'process-unavailable'))
                         self.assertTrue(error.__suppress_context__)
                     else:
                         self.fail('Planner spawn failure did not fail the request safely')
                 self.assertEqual(len(calls), failing_call)
                 self.assertEqual([p.name for p in output.iterdir()], ['failure.json'])
                 record = json.loads((output / 'failure.json').read_bytes())
-                self.assertEqual(record['git'], v3_details(stage, None, 'process-unavailable'))
+                self.assertEqual(record['git'], v4_details(stage, None, 'process-unavailable'))
                 self.assertEqual(record['status'], 'failed')
                 self.assertNotIn(SECRET, rendered + json.dumps(record))
 
