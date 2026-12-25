@@ -38,8 +38,8 @@
     ]
   },
   "runtimeGate": false,
-  "latestRuntimeObservation": "51631106128-1/status.json",
-  "lastLiveAttempt": "51631106128-1/status.json",
+  "latestRuntimeObservation": "51810297719-1/status.json",
+  "lastLiveAttempt": "51810297719-1/status.json",
   "successfulFrontendCycles": [
     "50408381980-1/status.json",
     "50694286565-1/status.json"
@@ -190,8 +190,8 @@
     "requireCompleteRejectsPartial": true,
     "duplicateInputRejected": true,
     "selectedInputArchiveHashesRechecked": 18,
-    "context": "Evidence-only change; full implementation suite not rerun.",
-    "failureArtifactArchivesVerified": 1
+    "context": "Existing aggregate bytes unchanged; new failure artifact hash/retention verified; 72 offline tests passed with pinned source.",
+    "failureArtifactArchivesVerified": 2
   },
   "limitations": [
     "Frontend 50694286565, adservice 50847413260, cartservice 51155762016 checkoutservice 51185433841, currencyservice 51363020753, emailservice 51436501366, loadgenerator 51499862106, paymentservice 51611451442 and productcatalogservice 51627639775 cover nine distinct components; all-eleven publication remains pending.",
@@ -202,19 +202,21 @@
     "Raw operational logs/state/credentials remain private.",
     "Concurrency remains a separate mandatory v0.2.0 track; issue #3 stays open.",
     "Earlier currencyservice 51351065610 handoff-fetch cause remains unknown; success does not exercise Git failure-artifact branch.",
-    "Recommendationservice 51631106128 failed hosted handoff-fetch before capacity; diagnostic v2 captured stdoutBytes=0, stderrBytes=49, no truncation. Root cause unknown; coverage remains 9/11."
+    "Recommendationservice 51631106128 failed hosted handoff-fetch before capacity; diagnostic v2 captured stdoutBytes=0, stderrBytes=49, no truncation. Root cause unknown; coverage remains 9/11.",
+    "Recommendationservice 51810297719 failed hosted handoff-fetch before capacity; v3 observes fatal prefix, stdoutBytes=0, stderrBytes=49, no truncation. Cause unknown; coverage remains 9/11."
   ],
   "currentReadOnlyRuntimeCheck": {
-    "observedAt": "2026-12-24T17:13:09.014885+00:00",
+    "observedAt": "2026-12-25T15:58:22.837354+00:00",
+    "main": "f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404",
     "gate": false,
     "ready": true,
     "health": 200,
     "controller_digest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
-    "both_workflow_pins": "c35a729d03f9b4defa53af61e3f8f18781e50b2d",
+    "both_workflow_pins": "f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404",
     "locks_absent": true,
     "capacityCount": 0,
     "activeRunCount": 0,
-    "noInfrastructureChanges": true
+    "verification": "Read-only final check after pins-only/gate-only apply and canonical no-op"
   },
   "successfulCartserviceAcceptance": "51155762016-1/status.json",
   "successfulCheckoutserviceAcceptance": "51185433841-1/status.json",
@@ -230,5 +232,15 @@
     "capacityBuildBlocked": true,
     "rootCause": "unknown"
   },
-  "failedRecommendationserviceAttempt": "51631106128-1/status.json"
+  "failedRecommendationserviceAttempt": "51810297719-1/status.json",
+  "observedGitFailureDiagnosticV3": {
+    "runId": 51810297719,
+    "status": "51810297719-1/status.json",
+    "safeArtifactObserved": true,
+    "capacityBuildBlocked": true,
+    "rootCause": "unknown",
+    "stderrPrefixes": [
+      "fatal"
+    ]
+  }
 }
