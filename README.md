@@ -15,16 +15,16 @@ The project demonstrates practical Platform Engineering and CI concepts, includi
 - separation between CI infrastructure and downstream CD/runtime systems;
 - explicit documentation and historical validation evidence.
 
-> **Current operating mode:** owner-only deployment preparation. Provisioning is disabled by default. Platform smoke requires a reviewed workload SHA and separate deployment approval; legacy request/build jobs are retained but quarantined.
+> **Current operating mode:** owner-only execution; the last verified gate is false outside separately authorized cycles. Provisioning is disabled by default. Platform smoke requires a reviewed workload SHA and separate deployment approval; legacy request/build jobs are retained but quarantined.
 
 The accepted frontend [Trail Supply profile](docs/trail-supply-builds.md) adds a
 separately pinned manual execution path. It verifies the selected source release,
 build inputs and Docker Hub publication identity. Its controller workflow pin is
 empty by default. Two frontend publication cycles and automatic cleanup are
-verified; the retained frontend+adservice+cartservice+checkoutservice+currencyservice+emailservice+loadgenerator+paymentservice+productcatalogservice aggregate is partial 9/11, complete=false. See the
+verified; the retained frontend+adservice+cartservice+checkoutservice+currencyservice+emailservice+loadgenerator+paymentservice+productcatalogservice+recommendationservice aggregate combines ten original dispatch bundles: 10/11, complete=false. See the
 [sanitized evidence](docs/evidence/issue-3/README.md). The
 [all-component selection/aggregation extension](docs/trail-supply-publication.md)
-supports reviewed component publications; remaining components require separate acceptance.
+supports reviewed component publications; only shippingservice publication remains pending. Complete workload/runtime acceptance and release readiness remain pending.
 
 The retained legacy flow supports sample and explicit AML Online Shop build requests.
 See [Online Shop builds](docs/online-shop-builds.md) for request inputs, immutable
