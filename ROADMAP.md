@@ -1,6 +1,6 @@
 # CI Build Platform Roadmap
 
-Verified remote main and both runtime approvals: `c35a729d03f9b4defa53af61e3f8f18781e50b2d` (owner-merged PR #27). Controller digest remains `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`; gate=false, Ready/health 200 and canonical Terraform no-op. Shared singleton remains e2-standard-2 (2 vCPU/8 GiB). Recommendationservice run 51631106128 failed hosted handoff-fetch before capacity; the retained aggregate is unchanged at **9/11, complete=false**. Recommendationservice, shippingservice, complete workload/runtime acceptance and release readiness remain pending.
+Verified remote main and both runtime approvals: `f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404` (owner-merged PR #29). Controller digest remains `sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf`; gate=false, Ready/health 200 and canonical Terraform no-op. Shared singleton remains e2-standard-2 (2 vCPU/8 GiB). Latest recommendationservice run 51810297719 failed hosted handoff-fetch before capacity; retained coverage remains **9/11, complete=false**. Recommendationservice, shippingservice, complete workload/runtime acceptance and release readiness remain pending.
 
 ## Release direction
 
@@ -213,4 +213,6 @@ of recommendationservice run 51631106128 remains unknown; no fix or acceptance
 is claimed. Retained publication coverage stays partial **9/11, complete=false**.
 Runtime approvals and gate are unchanged by this implementation; gate stays
 false. Issue #3 still covers all eleven publications; bounded two-build
-concurrency remains separate required v0.2.0 work. Live v3 validation is pending.
+concurrency remains separate required v0.2.0 work. At implementation, live v3 validation was pending; the subsequent observed failure path is recorded below.
+
+Recommendationservice [run 51810297719](docs/evidence/issue-3/51810297719-1/README.md) failed hosted handoff-fetch on f83fcdc, before capacity. One new dispatch, attempt 1; no retry/rerun/redispatch. Diagnostic v3 records exit 128/unclassified, stdoutBytes=0, stderrBytes=49, no truncation and stderrPrefixes=[fatal]. This is a format observation, not a cause or proof of a fix. Safe 30-day failure artifact upload succeeded; normal upload/capacity/build/measure were skipped. No capacity or application image/result/index was produced. Gate=false, Ready/200/traffic 100%, both pins f83fcdc, unchanged f23dcac controller digest and canonical no-op were restored. No capacity/runs/locks or IP usage remains; no manual deletion or IAM/secrets change. Original historical failure and nine-component aggregate bytes remain unchanged at **9/11, complete=false**. Recommendationservice and shippingservice remain pending; issue #3 remains open and bounded two-build concurrency stays separate mandatory v0.2.0 work.
