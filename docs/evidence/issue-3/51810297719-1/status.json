@@ -1,0 +1,146 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51810297719,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51810297719",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "profile": "trail-supply-v1.0.0-components",
+  "components": [
+    "recommendationservice"
+  ],
+  "status": "failed-before-capacity",
+  "failure": {
+    "job": "request",
+    "step": "Verify pinned source, release record and both plans before capacity",
+    "diagnostic": {
+      "diagnostic": "Git operation failed: stage=handoff-fetch, exitCode=128, category=unclassified",
+      "errorType": "GitError",
+      "git": {
+        "category": "unclassified",
+        "diagnosticVersion": 3,
+        "exitCode": 128,
+        "stage": "handoff-fetch",
+        "stderrBytes": 49,
+        "stderrPrefixes": [
+          "fatal"
+        ],
+        "stderrScanTruncated": false,
+        "stdoutBytes": 0
+      },
+      "status": "failed"
+    },
+    "rootCause": "unknown; fatal is a format label, not a cause or server/client attribution; raw stderr is not retained"
+  },
+  "artifact": {
+    "id": 17858216117,
+    "name": "trail-supply-request-failure-51810297719-1",
+    "digest": "sha256:51882af5131dfefa3ebeda45a66a0244fe0d1f0943bd35085b08352e7d7c70ed",
+    "created_at": "2026-12-25T15:54:04Z",
+    "expires_at": "2027-01-24T15:54:03Z"
+  },
+  "artifactVerification": {
+    "zipSha256MatchesGithub": true,
+    "onlyFailureJson": true,
+    "retentionDays": 29,
+    "originalFailureJsonBytesUnchanged": true
+  },
+  "workflow": {
+    "request": "failure",
+    "failureUpload": "success",
+    "normalPayloadUpload": "skipped",
+    "capacityRequest": "skipped",
+    "build": "skipped",
+    "measure": "skipped"
+  },
+  "publication": {
+    "accepted": false,
+    "newTagCount": 0,
+    "result": null,
+    "dispatchIndex": null,
+    "verifiedImageDigest": null
+  },
+  "cleanup": {
+    "capacityProvisioned": false,
+    "vmObserved": false,
+    "automaticDeletion": "not applicable; no capacity allocated",
+    "inventory": {
+      "instances": 0,
+      "disks": 0,
+      "addresses": 0,
+      "runners": 0
+    },
+    "activeRuns": {
+      "queued": 0,
+      "in_progress": 0,
+      "waiting": 0,
+      "pending": 0,
+      "requested": 0
+    },
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "manualDeletion": false,
+    "blocker": null
+  },
+  "final": {
+    "gate": false,
+    "ready": true,
+    "healthHttp": 200,
+    "trafficPercent": 100,
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "f83fcdceb24b406dd60bcfd8f5e4aaa4a39c0404",
+    "canonicalTerraform": "no-op",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-25T15:55:23.883494+00:00"
+  },
+  "repositoryPrerequisite": {
+    "public": true,
+    "createdWithExistingManagementSession": false,
+    "patUnchanged": true,
+    "existingPatPullPushVerified": true,
+    "createdBeforeThisCycle": true,
+    "repositoryCreatedInThisCycle": false
+  },
+  "coverage": {
+    "published": 9,
+    "expected": 11,
+    "complete": false,
+    "aggregateUnchanged": true
+  },
+  "validation": {
+    "offlineTests": {
+      "run": 72,
+      "passed": 72,
+      "skipped": 0,
+      "pinnedSourceSupplied": true
+    },
+    "safeDiagnosticV3Observed": true
+  },
+  "limitations": [
+    "No rerun/retry/redispatch; no source-policy bypass or producer/workflow/controller change.",
+    "No recommendationservice acceptance or new image publication is claimed.",
+    "Observed failure artifact v3 and skipped capacity/build are verified; broad or deliberately injected failure acceptance is not claimed.",
+    "Raw logs/ZIPs/commands/stderr/credentials/host data/state/plans remain private.",
+    "The historical handoff-fetch cause is not established or fixed; same size/label does not prove the same cause."
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "db8c2bd2dbc03decfb313d49092fbec3e7ca450274995da99ed9b44e1dd84edd"
+    },
+    {
+      "path": "dispatch-reference.json",
+      "sha256": "a00e70e926af84c1a364607b2257da3a59c1a68b62e14957600b907d69c68f5a"
+    },
+    {
+      "path": "failure.json",
+      "sha256": "f7a0640281d3e2790a2484995bc5838f4acf1a11d66ffa487d5729bc435e08f9"
+    },
+    {
+      "path": "no-publication.json",
+      "sha256": "5fc23a751c12781063447842a182ac94d3f4170bbb876fca56b2b0712903533b"
+    }
+  ]
+}

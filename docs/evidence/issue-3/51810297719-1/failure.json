@@ -1,0 +1,17 @@
+{
+  "diagnostic": "Git operation failed: stage=handoff-fetch, exitCode=128, category=unclassified",
+  "errorType": "GitError",
+  "git": {
+    "category": "unclassified",
+    "diagnosticVersion": 3,
+    "exitCode": 128,
+    "stage": "handoff-fetch",
+    "stderrBytes": 49,
+    "stderrPrefixes": [
+      "fatal"
+    ],
+    "stderrScanTruncated": false,
+    "stdoutBytes": 0
+  },
+  "status": "failed"
+}

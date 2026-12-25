@@ -67,5 +67,8 @@ handoff-fetch, stdoutBytes=0, stderrBytes=49 and stderrScanTruncated=false.
 All captured stderr was scanned; no existing category marker matched. Raw stderr
 was not retained, so neither its prefixes nor the failure cause can be recovered.
 V3 improves future observations only; no cause or fix is established. Coverage
-remains partial 9/11, complete=false. Live v3 acceptance remains pending.
+remains partial 9/11, complete=false. Broad/deliberately injected live v3 failure acceptance remains pending; the subsequent observed failure path is recorded below.
 This change does not update runtime pins or open the gate.
+
+
+Recommendationservice [run 51810297719](evidence/issue-3/51810297719-1/README.md) failed hosted handoff-fetch on f83fcdc, before capacity. One new dispatch, attempt 1; no retry/rerun/redispatch. Diagnostic v3 records exit 128/unclassified, stdoutBytes=0, stderrBytes=49, no truncation and stderrPrefixes=[fatal]. This is a format observation, not a cause or proof of a fix. Safe 30-day failure artifact upload succeeded; normal upload/capacity/build/measure were skipped. No capacity or application image/result/index was produced. Gate=false, Ready/200/traffic 100%, both pins f83fcdc, unchanged f23dcac controller digest and canonical no-op were restored. No capacity/runs/locks or IP usage remains; no manual deletion or IAM/secrets change. Original historical failure and nine-component aggregate bytes remain unchanged at **9/11, complete=false**. Recommendationservice and shippingservice remain pending; issue #3 remains open and bounded two-build concurrency stays separate mandatory v0.2.0 work.
