@@ -118,5 +118,17 @@
     "tagAndDigestBytesEqual": true,
     "method": "anonymous registry GETs and independent read-only digest pull; no additional build/push",
     "observedAt": "2026-12-25T17:34:34.248756+00:00"
+  },
+  {
+    "componentId": "shippingservice",
+    "producingRunId": 51973213629,
+    "reference": "docker.io/dmitryzhuravlev/trail-supply-shippingservice@sha256:3ec0245e06af3f527a2568c4a5444c928436dc9a477360f59df51fdd87f53abc",
+    "manifestDigest": "sha256:3ec0245e06af3f527a2568c4a5444c928436dc9a477360f59df51fdd87f53abc",
+    "configDigest": "sha256:9e6a32d7bed55b147fc380d36e25c3146e2cc2b231b76e7cf7a98dfe765034be",
+    "rawConfigEqualsRetainedExport": true,
+    "rawManifestMatchesRetained": true,
+    "tagAndDigestBytesEqual": true,
+    "method": "anonymous registry GETs and independent read-only digest pull; no additional build/push",
+    "observedAt": "2026-12-26T16:17:30.971107+00:00"
   }
 ]

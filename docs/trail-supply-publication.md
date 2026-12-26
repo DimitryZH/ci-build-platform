@@ -163,8 +163,8 @@ Cartservice was retained at partial 3/11; checkoutservice is now verified and
 aggregated as the fourth distinct component: partial 4/11, complete=false. No automatic per-run resizing is introduced.
 
 Issue #3 owns frontend followed by all eleven source components. Actual retained
-[frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice + productcatalogservice + recommendationservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
-is **partial 10/11, complete=false**. Frontend's two cycles still cover one component.
+[frontend + adservice + cartservice + checkoutservice + currencyservice + emailservice + loadgenerator + paymentservice + productcatalogservice + recommendationservice + shippingservice coverage](evidence/issue-3/partial-frontend-adservice/README.md)
+is **11/11, complete=true, missingComponents=[]**, from eleven original dispatch bundles. Frontend's two cycles still cover one component.
 Bounded two-build concurrency remains separate mandatory v0.2.0 work.
 
 ## Authoritative membership and destinations
@@ -250,14 +250,15 @@ The deployed controller already contains both profiles. The measurement mode alo
 update: no new source/capacity privilege or HTTP wire
 field is introduced. Its pinned workflow implements the stricter measurement
 path; controller HTTP payload remains exact wire v2. Both runtime approvals were
-last verified at `6a1eabd576978f0a4f8fab6e49e47ec5f043b36b` with gate=false
-in recommendationservice run 51821903445. The shared 8 GiB runner rollout required a new
+last verified at `debaa9308f78bb46060dd2597135397f6f0c402a` with gate=false
+in shippingservice run 51973213629. The shared 8 GiB runner rollout required a new
 controller image because it embeds runner Terraform; that verified image is
 deployed at digest f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf.
 Adservice, cartservice, checkoutservice, currencyservice, emailservice, loadgenerator,
-paymentservice, productcatalogservice and recommendationservice passed components-profile
-publication cycles. Together with frontend, ten original dispatch bundles provide
-10/11 coverage, complete=false; only shippingservice publication remains pending. See the
+paymentservice, productcatalogservice, recommendationservice and shippingservice passed components-profile
+publication cycles. Together with frontend, eleven original dispatch bundles provide
+11/11, complete=true, missingComponents=[]. Image publication is complete; workload/runtime
+acceptance, downstream deployment and two-build concurrency remain separate. See the
 [completed rollout and protocol](shared-runner-8g-deployment.md).
 
 ## Metadata compatibility and identity
@@ -407,4 +408,7 @@ Recommendationservice [run 51631106128](evidence/issue-3/51631106128-1/README.md
 Recommendationservice [run 51810297719](evidence/issue-3/51810297719-1/README.md) failed hosted handoff-fetch on f83fcdc, before capacity. One new dispatch, attempt 1; no retry/rerun/redispatch. Diagnostic v3 records exit 128/unclassified, stdoutBytes=0, stderrBytes=49, no truncation and stderrPrefixes=[fatal]. This is a format observation, not a cause or proof of a fix. Safe 30-day failure artifact upload succeeded; normal upload/capacity/build/measure were skipped. No capacity or application image/result/index was produced. Gate=false, Ready/200/traffic 100%, both pins f83fcdc, unchanged f23dcac controller digest and canonical no-op were restored. No capacity/runs/locks or IP usage remains; no manual deletion or IAM/secrets change. At that cycle, the earlier failure and nine-component aggregate bytes were unchanged at **9/11, complete=false**. Recommendationservice and shippingservice were pending; issue #3 remains open and bounded two-build concurrency stays separate mandatory v0.2.0 work.
 
 
-Recommendationservice [run 51821903445](evidence/issue-3/51821903445-1/README.md) passed exactly one owner-authorized publication acceptance on 6a1eabd: build/push, source/plan/run references, raw manifest/config hashes and loaded/runner-pulled/operator-pulled identity verified. Automatic runner/VM/disk/IP cleanup was confirmed under the runner identity, with no remaining capacity/active runs/locks. Fresh gate-off restored gate=false, Ready/health 200/traffic 100%, both pins 6a1eabd, unchanged f23dcac controller digest and canonical no-op. Existing repository/PAT and exact-source c35a729 local benchmark were reused; no resources/guards/source policy or IAM/secrets changed. No controller rebuild/publication, Smoke, rerun/retry/redispatch or shippingservice dispatch occurred. The ten original dispatch bundles now aggregate to **10/11, complete=false**, preserving separate source/run/attempt/tooling/workflow/digest references. Shippingservice remains pending. Historical failures 51631106128 and 51810297719 remain unchanged; success does not establish or fix their cause, and the v4 failure-artifact branch was not exercised. Issue #3 stays open; bounded two-build concurrency remains separate mandatory v0.2.0 work. Full workload/runtime acceptance and release readiness are not claimed.
+Recommendationservice [run 51821903445](evidence/issue-3/51821903445-1/README.md) passed exactly one owner-authorized publication acceptance on 6a1eabd: build/push, source/plan/run references, raw manifest/config hashes and loaded/runner-pulled/operator-pulled identity verified. Automatic runner/VM/disk/IP cleanup was confirmed under the runner identity, with no remaining capacity/active runs/locks. Fresh gate-off restored gate=false, Ready/health 200/traffic 100%, both pins 6a1eabd, unchanged f23dcac controller digest and canonical no-op. Existing repository/PAT and exact-source c35a729 local benchmark were reused; no resources/guards/source policy or IAM/secrets changed. No controller rebuild/publication, Smoke, rerun/retry/redispatch or shippingservice dispatch occurred. At that cycle, ten original dispatch bundles aggregated to **10/11, complete=false**, preserving separate source/run/attempt/tooling/workflow/digest references. At that cycle, shippingservice remained pending. Historical failures 51631106128 and 51810297719 remain unchanged; success does not establish or fix their cause, and the v4 failure-artifact branch was not exercised. Issue #3 stays open; bounded two-build concurrency remains separate mandatory v0.2.0 work. Full workload/runtime acceptance and release readiness are not claimed.
+
+
+Shippingservice [run 51973213629](evidence/issue-3/51973213629-1/README.md) passed exactly one owner-authorized acceptance on debaa93: build/push, raw manifest/config, source/plan/run references and loaded/runner-pulled/operator-pulled identity verified. Automatic runner/VM/disk/IP cleanup was independently observed under runner identity; capacity/active runs/locks and IP usage are zero. Fresh gate-off restored gate=false, Ready/health 200/traffic 100%, both pins debaa93, unchanged f23dcac controller digest and canonical Terraform no-op. Public shippingservice repository was created through the existing management session after manual login; PAT and IAM/secrets were unchanged. A constrained exact-source local cold probe passed; its counters are not live E2 guest measurements. No resources/guards/concurrency/source-policy/controller image changed; no Smoke, measurement-only, retry/rerun/redispatch, release/tag or downstream execution. Eleven original dispatch bundles now form **11/11, complete=true, missingComponents=[]**, preserving separate producing references and original bytes/hashes, with no common build run. This completes image publication only: full workload/runtime acceptance, downstream deployment and v0.2.0 readiness remain pending; bounded two-build concurrency is separate mandatory work. Historical failure evidence is preserved, causes remain unknown and no fix is claimed. [Issue #3 completion assessment](issue-3-completion-assessment.md) is for owner review; the issue remains open.
