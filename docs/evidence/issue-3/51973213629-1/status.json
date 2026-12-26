@@ -1,0 +1,171 @@
+{
+  "evidenceVersion": 3,
+  "runId": 51973213629,
+  "runUrl": "https://github.com/DimitryZH/ci-build-platform/actions/runs/51973213629",
+  "attempt": 1,
+  "dispatchCount": 1,
+  "main": "debaa9308f78bb46060dd2597135397f6f0c402a",
+  "profile": "trail-supply-v1.0.0-components",
+  "sourceRevision": "e6a3be1aedebbca3573e7811bda8ceeb7f986c29",
+  "status": "shippingservice-publication-verified",
+  "image": {
+    "configDigest": "sha256:9e6a32d7bed55b147fc380d36e25c3146e2cc2b231b76e7cf7a98dfe765034be",
+    "indexDigest": null,
+    "localImageId": "sha256:3ec0245e06af3f527a2568c4a5444c928436dc9a477360f59df51fdd87f53abc",
+    "manifestDigest": "sha256:3ec0245e06af3f527a2568c4a5444c928436dc9a477360f59df51fdd87f53abc",
+    "pulledImageId": "sha256:3ec0245e06af3f527a2568c4a5444c928436dc9a477360f59df51fdd87f53abc",
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-shippingservice",
+    "tag": "sha-e6a3be1aedebbca3573e7811bda8ceeb7f986c29-q51973213629a1-b51973213629a1"
+  },
+  "publicationIndex": {
+    "path": "publication-index.json",
+    "version": 2,
+    "kind": "dispatch",
+    "expectedComponentCount": 11,
+    "publicationSetId": "trail-supply-1.0.0-set-sha256-16d99b19fb5dbf31c57edfae97f6bfe81a0ad141eeed629ef0020bd46dd2e31f",
+    "status": "partial",
+    "complete": false,
+    "publishedComponents": [
+      "shippingservice"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 17922052430,
+      "name": "trail-supply-evidence-51973213629-1",
+      "digest": "sha256:6d368ee4c88a475501d14abc46440233a134acf0c40ffd7715c5f8b85c939846",
+      "downloadedArchiveDigestVerified": true
+    },
+    {
+      "id": 17921683020,
+      "name": "trail-supply-request-51973213629-1",
+      "digest": "sha256:a77cb12b09cf83cd67d30ce3d24a4194feefe18c80b004efc12c728815672e46",
+      "downloadedArchiveDigestVerified": true
+    }
+  ],
+  "retainedFiles": [
+    {
+      "path": "benchmark-readiness.json",
+      "sha256": "00dd3595d79fe8c4c4dd0933e01ca266c3a93df82263730e25545501580f7fc3"
+    },
+    {
+      "path": "buildx-identity.json",
+      "sha256": "fd8164286004cdf52d85d0e07f8b62e43c1fec5b19b9c70321580f9bb3058f8a"
+    },
+    {
+      "path": "full-plan.json",
+      "sha256": "ab58fe8b61a73959f70a11de18d855df5ccb9e9970943aa116900893982335c8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "45e97e49474eb7c442076459bc1cba195bd76157a6c5c37237cc80e82eba4c67"
+    },
+    {
+      "path": "publication-index.json",
+      "sha256": "0875b99a20b227ca3110c8e70e06784fd6a772a7501efcc418430d08cf2432b5"
+    },
+    {
+      "path": "request-reference.json",
+      "sha256": "741b26be6d799980d973ab7f07e1c383f6a654e9b39a349170a02c29b7ac30c5"
+    },
+    {
+      "path": "shippingservice.export-config.json",
+      "sha256": "9e6a32d7bed55b147fc380d36e25c3146e2cc2b231b76e7cf7a98dfe765034be"
+    },
+    {
+      "path": "shippingservice.export-manifest.json",
+      "sha256": "3ec0245e06af3f527a2568c4a5444c928436dc9a477360f59df51fdd87f53abc"
+    },
+    {
+      "path": "shippingservice.registry-manifest.json",
+      "sha256": "3ec0245e06af3f527a2568c4a5444c928436dc9a477360f59df51fdd87f53abc"
+    },
+    {
+      "path": "shippingservice.result.json",
+      "sha256": "e3864d9a9389626bc440b7ab8a505478bd1b3973025364291bc75159a4e34d6c"
+    },
+    {
+      "path": "source-release.json",
+      "sha256": "7991ee1c220e79958ebbbb68c2e830c1825447403447d405a5a0aa7325166db0"
+    },
+    {
+      "path": "validation-summary.json",
+      "sha256": "99c45dc6f6d82267f3902385773fd09fcfb73d0861946e5bd9a38240cabcc84e"
+    }
+  ],
+  "verification": {
+    "artifactArchiveHashes": true,
+    "retainedFileAndIndexHashes": true,
+    "rawRegistryManifestAndConfigHashes": true,
+    "registryConfigEqualsExportBytes": true,
+    "immutablePull": true,
+    "runnerLoadedPulledIdentity": true,
+    "fullConfigRootfsPlatformSource": true,
+    "operatorImageId": "sha256:9e6a32d7bed55b147fc380d36e25c3146e2cc2b231b76e7cf7a98dfe765034be",
+    "productionInspectComparisonUsed": true,
+    "observedDefaultFieldsOnly": true
+  },
+  "cleanup": {
+    "automatic": true,
+    "vmId": "1191300811423111673",
+    "diskId": "1223658738548890105",
+    "runnerId": 39,
+    "vmCreatedAt": "2026-12-26T08:11:02.970-08:00",
+    "vmAbsent": true,
+    "diskAbsent": true,
+    "runnerRegistrations": 0,
+    "externalAddressUsage": 0,
+    "locksAbsent": true,
+    "deleteCompletedByRunnerIdentity": true,
+    "manualDeletion": false
+  },
+  "final": {
+    "gate": false,
+    "cloudRunReady": true,
+    "healthHttp": 200,
+    "readyTrafficPercent": 100,
+    "canonicalTerraform": "no-op",
+    "controllerDigest": "sha256:f23dcacdcc114d6e549d25f5d7eee194ce9f9c54cae3a596943624865e21efdf",
+    "bothWorkflowPins": "debaa9308f78bb46060dd2597135397f6f0c402a",
+    "iamUnchanged": true,
+    "secretsUnchanged": true,
+    "observedAt": "2026-12-26T16:17:30.971107+00:00"
+  },
+  "automaticCleanup": true,
+  "finalGate": false,
+  "limitations": [
+    "This original shippingservice dispatch covers one component; complete image-publication set is assembled separately, without runtime/release acceptance.",
+    "Local probe counters are not live E2 guest/free-disk/pd-standard measurements or a future headroom guarantee.",
+    "No complete eleven-component/workload/runtime acceptance or release is claimed.",
+    "Raw logs, full requests/Buildx provenance, credentials, state/plans, IPs and cloud resource URLs remain private."
+  ],
+  "mode": "acceptance",
+  "runner": {
+    "machineType": "e2-standard-2",
+    "nominalVcpu": 2,
+    "nominalMemoryMiB": 8192,
+    "sharedSingleton": true,
+    "bootDiskGb": 30,
+    "bootDiskType": "pd-standard",
+    "ephemeralIpCount": 1
+  },
+  "resourceReadiness": {
+    "path": "benchmark-readiness.json",
+    "sha256": "00dd3595d79fe8c4c4dd0933e01ca266c3a93df82263730e25545501580f7fc3",
+    "localProbePassed": true,
+    "nominalSharedRunnerGiB": 8,
+    "normalProducerUnchanged": true,
+    "newRuntimeMemoryGuard": false,
+    "liveGuestMemoryCountersCollected": false,
+    "note": "Shippingservice normal producer path unchanged; local probe is not an E2 guest measurement."
+  },
+  "repositoryPrerequisite": {
+    "repository": "docker.io/dmitryzhuravlev/trail-supply-shippingservice",
+    "public": true,
+    "createdDuringPreviousAuthorizedPreparation": false,
+    "repositoryCreatedInThisCycle": true,
+    "existingPatPullPushVerified": true,
+    "patOrSecretsChanged": false,
+    "creationMethod": "Docker Hub UI using existing owner management session after manual login"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "evidenceKind": "operator-offline-validation-summary",
+  "publishedComponents": 11,
+  "complete": true,
+  "missingComponents": [],
+  "requireCompleteCLI": "PASS",
+  "selectedArtifactArchiveHashesVerified": 22,
+  "sourceReleaseContractPlatformCompatible": true,
+  "originalStandaloneBytesPreserved": true,
+  "separateProducingReferences": true,
+  "commonBuildRunAssigned": false,
+  "freshFocusedOfflineTests": {
+    "passed": 21,
+    "skipped": 0,
+    "pinnedSourceSupplied": true
+  },
+  "actionlint": "PASS",
+  "sanitization": "PASS",
+  "historicalEvidencePreserved": true,
+  "limitations": "No full workload/runtime acceptance, downstream deployment, release/tag or v0.2.0 readiness claimed"
+}
